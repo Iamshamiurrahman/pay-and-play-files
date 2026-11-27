@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Store content (products, categories, banners, site settings) lives in the database and is edited from /admin; never hardcode catalog data. Why: the owner manages everything through the CMS.
+- Orders are created and tracked only through server functions in src/lib/orders.functions.ts; download links are returned only for paid orders. Why: download_url must never reach the browser for unpaid buyers.
+- The first account to sign up becomes admin (database trigger); roles live in user_roles. Why: bootstraps the owner without a manual step.
