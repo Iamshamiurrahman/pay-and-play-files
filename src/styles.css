@@ -157,31 +157,51 @@
   }
 }
 
-/* Store theme: dark terminal look */
+/* Store theme: midnight + electric lime/violet */
 :root {
-  --background: oklch(0.16 0.01 250);
-  --foreground: oklch(0.95 0.01 250);
-  --card: oklch(0.2 0.012 250);
-  --card-foreground: oklch(0.95 0.01 250);
-  --popover: oklch(0.2 0.012 250);
-  --popover-foreground: oklch(0.95 0.01 250);
-  --primary: oklch(0.86 0.2 145);
-  --primary-foreground: oklch(0.16 0.02 145);
-  --secondary: oklch(0.26 0.015 250);
-  --secondary-foreground: oklch(0.95 0.01 250);
-  --muted: oklch(0.24 0.012 250);
-  --muted-foreground: oklch(0.7 0.02 250);
-  --accent: oklch(0.3 0.03 145);
-  --accent-foreground: oklch(0.95 0.01 250);
-  --border: oklch(0.3 0.015 250);
-  --input: oklch(0.3 0.015 250);
-  --ring: oklch(0.86 0.2 145);
-  --accent-glow: oklch(0.8 0.15 195);
-  --radius: 0.875rem;
+  --background: oklch(0.13 0.02 280);
+  --foreground: oklch(0.97 0.01 280);
+  --card: oklch(0.17 0.025 280);
+  --card-foreground: oklch(0.97 0.01 280);
+  --popover: oklch(0.17 0.025 280);
+  --popover-foreground: oklch(0.97 0.01 280);
+  --primary: oklch(0.9 0.2 125);
+  --primary-foreground: oklch(0.15 0.03 125);
+  --secondary: oklch(0.22 0.03 280);
+  --secondary-foreground: oklch(0.97 0.01 280);
+  --muted: oklch(0.2 0.025 280);
+  --muted-foreground: oklch(0.7 0.03 280);
+  --accent: oklch(0.28 0.08 295);
+  --accent-foreground: oklch(0.97 0.01 280);
+  --border: oklch(0.28 0.03 280);
+  --input: oklch(0.28 0.03 280);
+  --ring: oklch(0.9 0.2 125);
+  --accent-glow: oklch(0.68 0.22 300);
+  --radius: 1rem;
 }
 @utility bg-hero {
-  background: radial-gradient(60% 80% at 15% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%),
-    radial-gradient(50% 70% at 90% 100%, color-mix(in oklab, var(--accent-glow) 22%, transparent), transparent 70%), var(--card);
+  background: radial-gradient(55% 80% at 10% 0%, color-mix(in oklab, var(--accent-glow) 35%, transparent), transparent 70%),
+    radial-gradient(45% 70% at 95% 100%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%), var(--card);
 }
-body { font-family: "Space Grotesk", sans-serif; background: var(--background); color: var(--foreground); }
+@utility bg-grid {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 50% 0%, black 30%, transparent 75%);
+}
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--primary), var(--accent-glow));
+  background-clip: text;
+  color: transparent;
+}
+@utility glass {
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+  backdrop-filter: blur(16px);
+}
+@keyframes marquee { to { transform: translateX(-50%); } }
+@keyframes floaty { 50% { transform: translateY(-10px) rotate(-2deg); } }
+@utility animate-marquee { animation: marquee 30s linear infinite; }
+@utility animate-floaty { animation: floaty 6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .animate-marquee, .animate-floaty { animation: none; } }
+body { font-family: "Space Grotesk", "Hind Siliguri", sans-serif; background: var(--background); color: var(--foreground); }
 .font-mono { font-family: "JetBrains Mono", monospace; }

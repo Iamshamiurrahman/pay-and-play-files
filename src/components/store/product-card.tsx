@@ -4,7 +4,7 @@ import { taka, type Product } from "@/lib/queries";
 export function ProductCard({ p, category }: { p: Pick<Product, "slug" | "name" | "tagline" | "price" | "old_price" | "image_url" | "version">; category?: string | undefined }) {
   const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
   return (
-    <Link to="/products/$slug" params={{ slug: p.slug }} className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-1 hover:border-primary/60 hover:shadow-glow">
+    <Link to="/products/$slug" params={{ slug: p.slug }} className="group relative flex flex-col overflow-hidden rounded-3xl border border-border bg-card/70 transition duration-300 hover:-translate-y-1.5 hover:border-primary/60 hover:shadow-glow">
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-secondary to-accent">
         {p.image_url ? (
           <img src={p.image_url} alt={p.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
@@ -20,7 +20,7 @@ export function ProductCard({ p, category }: { p: Pick<Product, "slug" | "name" 
         <h3 className="mt-2 font-semibold group-hover:text-primary">{p.name}</h3>
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.tagline}</p>
         <div className="mt-auto flex items-baseline gap-2 pt-4">
-          <span className="text-xl font-bold text-primary">{taka(p.price)}</span>
+          <span className="text-xl font-bold text-gradient">{taka(p.price)}</span>
           {off > 0 && <span className="text-sm text-muted-foreground line-through">{taka(p.old_price!)}</span>}
         </div>
       </div>

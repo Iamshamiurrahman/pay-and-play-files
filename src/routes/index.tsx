@@ -42,11 +42,11 @@ function BannerSlider() {
       <div className="flex transition-transform duration-700" style={{ transform: `translateX(-${i * 100}%)` }}>
         {banners.map((b) => (
           <a key={b.id} href={b.link ?? "/shop"} className="relative block min-w-full">
-            <div className="relative aspect-[21/8] min-h-[220px] bg-hero">
+            <div className="relative aspect-[21/6] min-h-[200px] bg-hero">
               {b.image_url && <img src={b.image_url} alt={b.title} className="absolute inset-0 h-full w-full object-cover opacity-70" />}
               <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/40 to-transparent" />
               <div className="relative flex h-full flex-col justify-center p-8 sm:p-14">
-                <h2 className="max-w-xl text-3xl font-bold sm:text-5xl">{b.title}</h2>
+                <h2 className="max-w-xl text-3xl font-bold sm:text-4xl">{b.title}</h2>
                 {b.subtitle && <p className="mt-3 max-w-md text-muted-foreground">{b.subtitle}</p>}
                 <span className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">এখনই দেখুন <ArrowRight className="h-4 w-4" /></span>
               </div>
@@ -75,7 +75,44 @@ function Index() {
     <div className="min-h-screen">
       <SiteHeader />
       <main className="mx-auto max-w-7xl px-5">
-        <section className="pt-8"><BannerSlider /></section>
+        <section className="relative -mx-5 overflow-hidden px-5 pb-10 pt-16 sm:pt-24">
+          <div className="pointer-events-none absolute inset-0 bg-grid" />
+          <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[48rem] -translate-x-1/2 rounded-full bg-accent-glow/25 blur-3xl" />
+          <div className="relative grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <span className="glass inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-primary" /> {active.length}+ প্রিমিয়াম ডিজিটাল পণ্য
+              </span>
+              <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
+                কোড কিনুন,<br /><span className="text-gradient">মুহূর্তেই চালান।</span>
+              </h1>
+              <p className="mt-6 max-w-lg text-lg text-muted-foreground">সফটওয়্যার, স্ক্রিপ্ট, টেমপ্লেট ও প্লাগইন — bKash/Nagad-এ পেমেন্ট, যাচাইয়ের পরই নিরাপদ ডাউনলোড।</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/shop" search={{ c: undefined, q: undefined }} className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground shadow-glow transition hover:scale-105">শপ ঘুরে দেখুন <ArrowRight className="h-4 w-4" /></Link>
+                <Link to="/track" className="glass inline-flex items-center rounded-full border border-border px-6 py-3 font-semibold hover:border-primary">অর্ডার ট্র্যাক</Link>
+              </div>
+            </div>
+            <div className="relative hidden h-[380px] lg:block">
+              {featured.slice(0, 3).map((p, k) => (
+                <Link key={p.id} to="/products/$slug" params={{ slug: p.slug }}
+                  className={`glass animate-floaty absolute w-64 rounded-3xl border border-border p-5 shadow-glow transition hover:border-primary ${["left-0 top-6 rotate-[-6deg]", "right-0 top-0 rotate-[5deg]", "bottom-0 left-16 rotate-[2deg]"][k]}`}
+                  style={{ animationDelay: `${k * 1.2}s` }}>
+                  <div className="grid h-24 place-items-center rounded-2xl bg-gradient-to-br from-accent to-secondary font-mono text-2xl font-bold text-primary">{p.name.slice(0, 2).toUpperCase()}</div>
+                  <p className="mt-4 font-semibold">{p.name}</p>
+                  <p className="font-mono text-sm text-primary">৳{p.price}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <div className="-mx-5 overflow-hidden border-y border-border py-4">
+          <div className="flex w-max animate-marquee gap-10 font-mono text-sm uppercase tracking-widest text-muted-foreground">
+            {[...Array(2)].flatMap((_, r) => [...cats.map((c) => `${c.icon} ${c.name}`), "⚡ ইনস্ট্যান্ট ডেলিভারি", "🔒 নিরাপদ ডাউনলোড", "★ লাইফটাইম আপডেট"].map((t, k) => <span key={`${r}-${k}`}>{t}</span>))}
+          </div>
+        </div>
+
+        <section className="pt-10"><BannerSlider /></section>
 
         <section className="grid grid-cols-3 gap-3 py-8">
           {[{ i: Zap, t: "দ্রুত ডেলিভারি", d: "পেমেন্ট যাচাইয়ের পরই" }, { i: ShieldCheck, t: "নিরাপদ পেমেন্ট", d: "bKash / Nagad" }, { i: Download, t: "লাইফটাইম ডাউনলোড", d: "অর্ডার ট্র্যাক থেকে" }].map(({ i: I, t, d }) => (
