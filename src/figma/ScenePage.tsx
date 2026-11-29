@@ -120,6 +120,7 @@ export default function ScenePage({frame}:{frame:string}){
 
  const faqList=original.nodes.find(n=>(graph.children.get(n.id)||[]).filter(c=>c.component==='3:275').length>=3);
  function renderNode(n:DesignNode,interactiveParent=false,contextProduct?:Product,amount=1,override?:CSSProperties,skipCart=false):ReactNode{
+  if(frame==='3:318'&&n.id==='3:392'&&!override){const kids=graph.children.get(n.id)||[];return <div key={n.id} data-node-id={n.id} className="brand-marquee" style={{...n.style,overflow:'hidden',maskImage:'linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)'}}><div className="brand-track">{[0,1,2].map(k=><span key={k} style={{position:'absolute',left:k*1423,top:0}}>{kids.map(c=>renderNode(c))}</span>)}</div></div>;}
   if(dynamicSearch&&searchRow&&n.id===searchRow.id)return <div key={n.id} style={{...n.style,height:381+searchExtra,overflow:'visible'}}>{searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,${i%4*318},${Math.floor(i/4)*405})`})}</span>)}</div>;
   if(frame==='19:944'&&n.id==='19:977'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
   if(dynamicGrid&&n.name.startsWith('Results row')&&n.id!=='5:527')return null;
