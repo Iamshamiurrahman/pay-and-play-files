@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ActivationGuideRouteImport } from './routes/activation-guide'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as MenuRouteImport } from './routes/menu'
 import { Route as ScreensRouteImport } from './routes/screens'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TrackRouteImport } from './routes/track'
@@ -55,6 +56,11 @@ const ActivationGuideRoute = ActivationGuideRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuRoute = MenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreensRoute = ScreensRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/menu': typeof MenuRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
@@ -216,6 +223,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/menu': typeof MenuRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/menu': typeof MenuRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
@@ -277,6 +286,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activation-guide'
     | '/auth'
+    | '/menu'
     | '/screens'
     | '/shop'
     | '/track'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/'
     | '/activation-guide'
     | '/auth'
+    | '/menu'
     | '/screens'
     | '/shop'
     | '/track'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/activation-guide'
     | '/auth'
+    | '/menu'
     | '/screens'
     | '/shop'
     | '/track'
@@ -366,6 +378,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ActivationGuideRoute: typeof ActivationGuideRoute
   AuthRoute: typeof AuthRoute
+  MenuRoute: typeof MenuRoute
   ScreensRoute: typeof ScreensRoute
   ShopRoute: typeof ShopRoute
   TrackRoute: typeof TrackRoute
@@ -413,6 +426,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu': {
+      id: '/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof MenuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screens': {
@@ -623,6 +643,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ActivationGuideRoute: ActivationGuideRoute,
   AuthRoute: AuthRoute,
+  MenuRoute: MenuRoute,
   ScreensRoute: ScreensRoute,
   ShopRoute: ShopRoute,
   TrackRoute: TrackRoute,

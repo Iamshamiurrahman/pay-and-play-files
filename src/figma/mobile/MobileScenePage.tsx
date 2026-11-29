@@ -1,0 +1,145 @@
+// @ts-nocheck
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from '@tanstack/react-router';
+import { Minus } from 'lucide-react';
+import type { DesignNode, DesignScene } from '../scene-types';
+import { bySlug, money, products, productSlug, type Product } from '../products';
+import { frameToPath } from './screens';
+import { useStore } from '../store';
+import { urlParts } from '../Helpers';
+const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import:'default'});
+const buttonComponents=new Set(['3:190','3:192','3:194','29:96']);
+const categoryNames=['AI Builders','AI Assistants','Design & Creative','Entertainment','Productivity'];
+const faqAnswers=['Your purchased login information appears after payment and stays saved in My orders. Open the order and copy all details together.','Each product explains its access type. Read the product details to check whether a supplied account, profile or workspace seat is included.','Choose bKash, Nagad or cards on the payment step. Prices are shown in Bangladeshi Taka.','Open My orders and contact our team with your order number. Never include your password in support messages.'];
+function matrix(s:CSSProperties){const m=String(s.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);return m?m[1].split(',').map(Number):[1,0,0,1,0,0];}
+function shift(s:CSSProperties,y:number){const a=matrix(s);a[5]+=y;return {...s,transform:`matrix(${a.join(',')})`};}
+function FittedText({width,text,children}:{width:number;text:string;children:ReactNode}){
+ const ref=useRef<HTMLSpanElement>(null);const [ratio,setRatio]=useState(1);
+ useEffect(()=>{let alive=true;void document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(alive&&ref.current?.scrollWidth)setRatio(Math.max(.8,Math.min(1.2,width/ref.current.scrollWidth)));}));return()=>{alive=false;};},[width,text]);
+ return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;
+}
+export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing mobile Figma frame ${id}`);return v;}
+export default function MobileScenePage({frame}:{frame:string}){
+ const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
+ const params=new URL(location.href,'https://5xtools.local').searchParams;
+ const query=params.get('q')||'',category=params.get('category')||'All products';
+ const [search,setSearch]=useState(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));
+ const [faq,setFaq]=useState<string|null>(null);const viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
+ const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
+ const orderId=frame==='28:880'?'TL-1049':frame==='28:935'?'TL-1050':'TL-1048';
+ const savedOrder=store.orders.find(o=>o.id===orderId);
+ const orderProduct=frame==='28:880'?products[0]:frame==='28:935'?products[3]:savedOrder?products.find(p=>p.id===savedOrder.product)||products[1]:products[1];
+ const cartProduct=store.items[0]?.product||products[1];
+ const isOrder=['19:2256','19:2440','28:880','28:935'].includes(frame),isPayment=['64:887','64:971','64:1055'].includes(frame),isCheckout=isPayment||frame==='19:2165';
+ const active=frame==='19:1798'?selected:isOrder?orderProduct:cartProduct;
+ useEffect(()=>{setSearch(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));setFaq(null);document.title=original.name+' | 5xtools';},[frame,query,original.name]);
+ useEffect(()=>{const el=viewport.current;if(!el)return;const resize=()=>setScale(Math.min(1,el.clientWidth/390));resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();},[]);
+ const graph=useMemo(()=>{const byId=new Map(original.nodes.map(n=>[n.id,n]));const children=new Map<string,DesignNode[]>();for(const n of original.nodes){if(n.parent){const a=children.get(n.parent)||[];a.push(n);children.set(n.parent,a);}}for(const a of children.values())a.sort((x,y)=>(x.order??0)-(y.order??0));const cache=new Map<string,string>();const text=(n:DesignNode):string=>{if(cache.has(n.id))return cache.get(n.id)!;const s=n.text??(children.get(n.id)||[]).map(text).join(' ').replace(/\s+/g,' ').trim();cache.set(n.id,s);return s;};return {byId,children,text};},[original]);
+ function ancestors(n:DesignNode){const out:DesignNode[]=[];let p=n.parent?graph.byId.get(n.parent):undefined;while(p){out.push(p);p=p.parent?graph.byId.get(p.parent):undefined;}return out;}
+ function nativeProduct(n:DesignNode){const label=graph.text(n);return products.find(p=>n.name.includes(p.name)||label.includes(p.name));}
+ function go(to:string){void navigate(urlParts(to));}
+ function catalog(c:string){go('/shop'+(c==='All products'?'':'?category='+encodeURIComponent(c)));}
+ function doSearch(){const term=search.trim();const found=term&&products.some(p=>(p.name+' '+p.category+' '+p.description).toLowerCase().includes(term.toLowerCase()));go((found?'/search':'/search/empty')+'?q='+encodeURIComponent(term));}
+ function payment(){if(frame==='19:2165'&&form.current&&!form.current.reportValidity())return;go('/checkout/payment/bkash');}
+ function copyDetails(){const n=original.nodes.find(n=>n.text?.startsWith('Email:'));const value=n?displayText(n):'';void navigator.clipboard.writeText(value).then(()=>store.setNotice('Account details copied.')).catch(()=>store.setNotice('Select the account text and copy it manually.'));}
+ function receipt(){const text=`5xtools Receipt\nOrder ${orderId}\n${orderProduct.name}\nTotal ${money(savedOrder?.total||orderProduct.price)}\nPayment ${savedOrder?.payment||'bKash'}\nDemo receipt: no payment was collected.`;const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=`5xtools-${orderId}-receipt.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function support(title='Talk to our team'){store.setDialog({title,kind:'support'});}
+ const sourceCards=original.nodes.filter(n=>n.component==='3:247').sort((a,b)=>matrix(a.style)[5]-matrix(b.style)[5]);
+ const filteredCards=sourceCards.filter(n=>{const p=nativeProduct(n);return p&&(category==='All products'||p.category===category)&&(!search||(p.name+' '+p.description+' '+p.category).toLowerCase().includes(search.toLowerCase()));});
+ const dynamicShop=frame==='19:1660'&&(category!=='All products'||!!search);
+ const dynamicSearch=frame==='22:726'&&query.toLowerCase()!=='ai';
+ const searchResults=products.filter(p=>(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.toLowerCase()));
+ const row=graph.byId.get('19:1913'),cartItems=store.items.length?store.items:[{product:products[1],quantity:1}];
+ const cartExtra=frame==='19:1891'?Math.max(0,cartItems.length-1)*(Number(row?.style.height||250)+24):0;
+ const heightDelta=new Map<string,number>(),yDelta=new Map<string,number>();
+ const add=(map:Map<string,number>,id:string,v:number)=>map.set(id,(map.get(id)||0)+v);
+ // Growing a region moves only following siblings at every enclosing level.
+ function expandRegion(id:string,delta:number,includeSelf=true){if(!delta)return;let n=graph.byId.get(id);if(!n)return;if(includeSelf)add(heightDelta,n.id,delta);while(n.parent){const parent=graph.byId.get(n.parent);if(!parent)break;for(const sibling of graph.children.get(parent.id)||[])if((sibling.order??0)>(n.order??0))add(yDelta,sibling.id,delta);add(heightDelta,parent.id,delta);n=parent;}}
+ if(cartExtra)expandRegion('19:1913',cartExtra,false);
+ if(dynamicShop)expandRegion('19:1674',(Math.max(1,filteredCards.length)-sourceCards.length)*405);
+ if(dynamicSearch)expandRegion('22:754',(Math.max(1,searchResults.length)-2)*405);
+ if(faq)expandRegion(faq,124);
+ const pageHeight=original.height+(heightDelta.get(frame)||0);
+ function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';const a=ancestors(n),card=a.some(p=>p.component==='3:247');
+  if(card&&product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}
+  if(product&&a.some(p=>p.id==='19:1913')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*quantity);if(n.id.endsWith(';18:426'))return String(quantity);}
+  if(frame==='19:1891'&&!card){if(t==='1 item in your cart'){const q=store.items.reduce((s,i)=>s+i.quantity,0)||1;return `${q} item${q===1?'':'s'} in your cart`;}if(t==='৳ 990')return money(n.id==='19:1948'?store.total||990:store.subtotal||990);}
+  if(frame==='19:1660'&&t==='11 products'&&dynamicShop)t=filteredCards.length+' products';
+  if(isCheckout&&!card){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Rafi Hasan\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
+  if(frame==='19:1798'&&selected.id!=='canva'){t=t.replaceAll('Canva Pro',selected.name).replace('A bigger canvas for your ideas.',selected.name+' for your everyday.').replace('Design & Creative',selected.category).replace('Turn your ideas into something worth sharing.',selected.description).replace('A little more creative freedom.','More possibilities, every day.').replace('Bring presentations, social posts and everyday ideas together in one creative workspace.','Explore '+selected.name+' and review your access details before checkout.').replaceAll('৳ 990',money(selected.price));}
+  if(isOrder&&orderId==='TL-1048'&&savedOrder){t=t.replaceAll('Canva Pro',active.name).replaceAll('৳ 990',money(savedOrder.total));if(t==='bKash')t=savedOrder.payment;if(t.startsWith('Email:'))t=`Email: demo.${active.id}@example.com\nPassword: 5x-demo-2026\nLogin: ${active.login.replace('https://','').replace('www.','').replace(/\/$/,'')}`;}
+  if(frame==='22:726'&&n.id==='22:753'&&dynamicSearch)t=searchResults.length+' result'+(searchResults.length===1?'':'s')+' for “'+query+'”';
+  return t;
+ }
+ type Action={label:string;to?:string;run?:()=>void;role?:'radio';checked?:boolean;expanded?:boolean};
+ function action(n:DesignNode,product?:Product):Action|null{const text=graph.text(n).trim(),base=text.replace(/\s+/g,' '),a=ancestors(n),header=a.some(p=>p.name==='Navigation / Mobile');
+  if(n.component==='3:247'){const p=product||nativeProduct(n);return p?{label:'View '+p.name,to:'/product/'+productSlug(p)}:null;}
+  if(n.asset&&n.name==='Icon / shopping-bag'&&header)return {label:'View cart',to:store.items.length?'/cart':'/cart/empty'};
+  if(n.asset&&n.name==='Icon / menu'&&header)return {label:'Open navigation menu',to:'/menu?from='+encodeURIComponent(location.href)};
+  if(n.asset&&a.some(p=>p.name==='Control / Quantity')){const p=product||cartProduct;if(n.name==='Icon / plus')return {label:`Increase ${p.name} quantity`,run:()=>store.change(p.id,1)};if(n.name==='Icon / minus')return {label:`Decrease ${p.name} quantity`,run:()=>{store.change(p.id,-1);if(store.items.length===1&&store.cart[p.id]===1)go('/cart/empty');}};}
+  if(n.component==='5:434'){const c=categoryNames.find(c=>base.startsWith(c));return c?{label:c,run:()=>catalog(c)}:null;}
+  if(n.name==='All products selected')return {label:'All products',run:()=>catalog('All products')};
+  if(isPayment&&n.name.startsWith('Payment option /')){const method=n.name.split(' / ')[1],suffix=method==='bKash'?'bkash':method.toLowerCase();return {label:method,to:'/checkout/payment/'+suffix,role:'radio',checked:location.pathname.endsWith(suffix)};}
+  if(n.component==='3:275')return {label:base,expanded:faq===n.id,run:()=>setFaq(faq===n.id?null:n.id)};
+  if(n.name==='Promo code'&&frame==='19:1891')return {label:'Apply promo code',run:()=>store.setDialog({title:'Promo code',kind:'promo'})};
+  const eligible=n.type==='TEXT'||buttonComponents.has(n.component||'')||n.component==='31:987'||n.component==='3:243'||n.name.startsWith('Action /');
+  if(!eligible){if(n.links?.[0]&&frameToPath[n.links[0]])return {label:base||n.name,to:frameToPath[n.links[0]]};return null;}
+  if(base==='Add to cart')return {label:base,run:()=>{store.add(active.id);go('/cart');}};
+  if(base==='Buy now')return {label:base,run:()=>{store.setCart({[active.id]:1});go('/checkout');}};
+  if(base==='Remove'){const p=product||cartProduct;return {label:'Remove '+p.name,run:()=>{store.setCart(old=>{const next={...old};delete next[p.id];return next;});go(store.items.length>1?'/cart':'/cart/empty');}};}
+  if(base==='Continue to payment'||base==='02 Payment')return {label:base,run:payment};
+  if(base==='Continue to checkout')return {label:base,to:'/checkout'};
+  if(base.startsWith('Pay ৳'))return {label:base,run:()=>{store.purchase(location.pathname.endsWith('nagad')?'Nagad':location.pathname.endsWith('cards')?'Cards':'bKash');go('/order/received');}};
+  if(base==='Search')return {label:base,run:doSearch};
+  if(base==='Copy details')return {label:base,run:copyDetails};
+  if(base==='Download receipt')return {label:base,run:receipt};
+  if(base==='Close')return {label:'Close navigation menu',to:params.get('from')?.startsWith('/')?params.get('from')!:'/'};
+  if(['Sign in','Create account'].includes(base))return {label:base,run:()=>store.setDialog({title:base==='Sign in'?'Sign in to your account':'Your 5xtools account',kind:'signin'})};
+  if(['My account','My orders','Order history','View order history'].includes(base))return {label:base,to:'/orders'};
+  if(['Home','5xtools'].includes(base))return {label:base,to:'/'};
+  if(['Shop','Shop all','All products','Explore the store','View all products','Keep exploring','Browse all products','Back to shop'].includes(base))return {label:base,to:'/shop'};
+  if(categoryNames.includes(base))return {label:base,to:'/shop?category='+encodeURIComponent(base)};
+  if(base==='Explore creative tools')return {label:base,to:'/shop?category=Design%20%26%20Creative'};
+  if(['View order details','View account details','Back to order details'].includes(base))return {label:base,to:'/orders/TL-1048'};
+  if(['Back to your details','Edit','01 Your details'].includes(base))return {label:base,to:'/checkout'};
+  if(base==='Return to checkout'||base==='Try payment again')return {label:base,to:'/checkout/payment/bkash'};
+  if(base==='View cart')return {label:base,to:'/cart'};
+  if(base==='How it works')return {label:base,to:'/#how-it-works'};
+  if(base==='Privacy · Terms · Refund policy'||base==='About 5xtools')return {label:base,run:()=>store.setDialog({title:base==='About 5xtools'?'About 5xtools':'Store policies',kind:'policy'})};
+  if(/^(Talk to our team|Ask our team|Contact support|Request a product|Get help|Get activation help|Need a hand|Help centre)/.test(base))return {label:base,run:()=>support(base)};
+  if(n.links?.[0]&&frameToPath[n.links[0]])return {label:base||n.name,to:frameToPath[n.links[0]]};return null;
+ }
+ const primary=original.nodes.filter(n=>n.type==='TEXT'&&n.text!=='5xtools'&&!n.text?.startsWith('৳')).sort((a,b)=>Number(b.style.fontSize)-Number(a.style.fontSize))[0]?.id;
+ function renderNode(n:DesignNode,insideAction=false,contextProduct?:Product,quantity=1,override?:CSSProperties,skipCart=false):ReactNode{
+  if(frame==='19:1891'&&n.id==='19:1913'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
+  if(dynamicSearch&&n.id==='22:754'){const style={...n.style,height:Number(n.style.height)+(heightDelta.get(n.id)||0)};return <div key={n.id} data-node-id={n.id} style={style}>{searchResults.length?searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,0,${i*405})`})}</span>):<p style={{padding:24}}>No matching products. Try another search.</p>}</div>;}
+  if(dynamicShop&&n.component==='3:247'&&!filteredCards.some(c=>c.id===n.id))return null;
+  let style:CSSProperties={...n.style,...override};
+  if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
+  if(yDelta.has(n.id))style=shift(style,yDelta.get(n.id)!);
+  if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
+  if(dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
+  if(n.component==='5:434'){const c=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===c?'#F3EFE5':'transparent';}
+  const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='#D94B25';
+  const categoryAll=ancestors(n).find(p=>p.name==='All products selected');if(category!=='All products'&&categoryAll&&n.type==='TEXT')style.color='#242521';if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
+  if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
+  const label=displayText(n,contextProduct,quantity);
+  let inputKey:'name'|'whatsapp'|'email'|undefined;if(n.text==='Your full name')inputKey='name';if(n.text==='+880 17XX XXX XXX')inputKey='whatsapp';if(n.text==='you@example.com')inputKey='email';
+  if(inputKey){const key=inputKey,parent=graph.byId.get(n.parent!);return <input key={n.id} data-node-id={n.id} aria-label={key==='name'?'Full name':key==='whatsapp'?'WhatsApp number':'Email address'} style={{...style,width:Number(parent?.style.width||292)-matrix(n.style)[4]-17,height:25,color:store.customer[key]?'#242521':style.color}} className="native-input" required type={key==='email'?'email':key==='whatsapp'?'tel':'text'} autoComplete={key==='name'?'name':key==='email'?'email':'tel'} minLength={key==='name'?2:undefined} pattern={key==='whatsapp'?'(?:\\+?8801|01)[3-9][0-9]{8}':key==='name'?'.*\\S.*':undefined} placeholder={n.text} value={store.customer[key]} onChange={e=>store.setCustomer(old=>({...old,[key]:e.target.value}))}/>;}
+  if(n.type==='TEXT'&&(n.id==='22:749'||n.id==='22:838'||n.text==='Search tools and subscriptions')){const parent=graph.byId.get(n.parent!);const end=n.id==='22:749'||n.id==='22:838'?118:18;return <input key={n.id} data-node-id={n.id} aria-label="Search the collection" className="native-input" style={{...style,width:Number(parent?.style.width||342)-matrix(n.style)[4]-end,minWidth:40}} type="search" placeholder={n.text==='Search tools and subscriptions'?n.text:undefined} value={search} onChange={e=>setSearch(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();doSearch();}}}/>;}
+  const act=insideAction?null:action(n,contextProduct);
+  const children=graph.children.get(n.id)||[];let content:ReactNode=n.asset?<img draggable={false} alt="" aria-hidden="true" src={original.assetRoot+n.asset} style={{display:'block',width:'100%',height:'100%'}}/>:n.type==='TEXT'?label:children.map(c=>renderNode(c,insideAction||!!act,contextProduct,quantity));
+  if(n.asset&&contextProduct&&!(contextProduct.id==='canva'&&n.component==='3:174')&&ancestors(n).some(p=>p.id==='19:1913'||p.component==='3:247')&&['3:174','3:177','3:171','3:183','3:186','3:189','3:180','122:86','122:101','122:126','122:159'].includes(n.component||''))content=<img alt="" src={'/brands/'+contextProduct.id+'.svg'} style={{width:'100%',height:'100%',objectFit:'contain'}}/>;
+  if(n.asset&&n.component==='3:174'&&!ancestors(n).some(p=>p.component==='3:247')&&((frame==='19:1798'&&selected.id!=='canva')||((isCheckout||isOrder)&&active.id!=='canva')))content=<img alt="" src={'/brands/'+active.id+'.svg'} style={{width:'100%',height:'100%',objectFit:'contain'}}/>;
+  if(faq&&n.asset&&n.name==='Icon / plus'&&ancestors(n).some(p=>p.id===faq))content=<Minus style={{width:'100%',height:'100%'}}/>;
+  if(n.type==='TEXT'&&n.style.whiteSpace==='pre'&&label===n.text)content=<FittedText width={Number(n.style.width)} text={label}>{content}</FittedText>;
+  if(n.component==='3:275'&&faq===n.id){const index=original.nodes.filter(x=>x.component==='3:275').findIndex(x=>x.id===n.id);content=<>{content}<span className="mobile-faq-answer" style={{position:'absolute',left:0,top:Number(n.style.height)+8,width:'100%',fontSize:14,lineHeight:'21px',color:'#71736a'}}>{faqAnswers[index]||faqAnswers[0]}</span></>;}
+  const anchor=n.name==='Mobile how it works'?'how-it-works':n.name==='Mobile FAQs'?'faq':undefined;
+  const props={'data-node-id':n.id,id:anchor,style,className:n.type==='TEXT'?'native-text':'native-box'};
+  if(act?.to)return <Link key={n.id} {...props} className="native-action" {...urlParts(act.to)} aria-label={act.label} role={act.role} aria-checked={act.role?act.checked:undefined}>{content}</Link>;
+  if(act?.run)return <button key={n.id} {...props} className="native-action" type="button" aria-label={act.label} aria-expanded={act.expanded} onClick={act.run}>{content}</button>;
+  if(n.type==='TEXT'){if(n.id===primary&&frame!=='31:991')return <h1 key={n.id} {...props}>{content}</h1>;if(Number(n.style.fontSize)>=24&&n.text!=='5xtools')return <h2 key={n.id} {...props}>{content}</h2>;return <span key={n.id} {...props}>{content}</span>;}
+  return <div key={n.id} {...props}>{content}</div>;
+ }
+ return <main className="design-viewport mobile-viewport" ref={viewport} data-screen={frame} style={{height:pageHeight*scale}}>{frame==='31:991'&&<h1 className="sr-only">Navigation menu</h1>}<form ref={form} className="design-canvas" style={{width:390,height:pageHeight,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();if(frame==='19:2165')payment();else doSearch();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
+}

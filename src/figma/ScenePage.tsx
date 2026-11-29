@@ -22,7 +22,13 @@ function FittedText({width,text,children}:{width:number;text:string;children:Rea
 }
 
 export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing Figma screen ${id}`);return v;}
-export default function ScenePage({frame}:{frame:string}){
+import MobileScenePage from './mobile/MobileScenePage';
+import { screens as desktopScreens } from './screens';
+import { screens as mobileScreens } from './mobile/screens';
+const toMobile:Record<string,string>=Object.fromEntries(desktopScreens.map(d=>[d.id,mobileScreens.find(m=>m.path===d.path)?.id]).filter(e=>e[1]));
+function useIsMobile(){const [m,setM]=useState(false);useEffect(()=>{const q=window.matchMedia('(max-width: 767px)');const f=()=>setM(q.matches);f();q.addEventListener('change',f);return()=>q.removeEventListener('change',f);},[]);return m;}
+export default function ScenePage({frame}:{frame:string}){const mobile=useIsMobile();const mf=toMobile[frame];if(mobile&&mf)return <MobileScenePage key={mf} frame={mf}/>;return <DesktopScenePage key={frame} frame={frame}/>;}
+function DesktopScenePage({frame}:{frame:string}){
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'';const category=params.get('category')||'All products';const sort=params.get('sort')||'Featured';

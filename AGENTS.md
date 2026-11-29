@@ -34,3 +34,4 @@ use the editor.
 - Orders are created and tracked only through server functions in src/lib/orders.functions.ts; download links are returned only for paid orders. Why: download_url must never reach the browser for unpaid buyers.
 - The first account to sign up becomes admin (database trigger); roles live in user_roles. Why: bootstraps the owner without a manual step.
 - The storefront pages (/, /shop, /product, /cart, /checkout, /orders, /search...) render the Figma export in src/figma (scene JSON + ScenePage); edit design there, not by rebuilding layouts. Why: user wants the site identical to their Figma file.
+- Phones (≤767px) render the mobile Figma scenes from src/figma/mobile (MobileScenePage); ScenePage switches by matching paths between the desktop and mobile screen lists. Why: the user supplied a separate native mobile design.
