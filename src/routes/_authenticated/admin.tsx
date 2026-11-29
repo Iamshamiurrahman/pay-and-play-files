@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-rout
 import { useQueryClient } from "@tanstack/react-query";
 import { LayoutDashboard, Package, Tags, Image, ShoppingCart, Settings, LogOut, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import logoAsset from "@/assets/logo-white.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "অ্যাডমিন ড্যাশবোর্ড | CodeVault" }, { name: "robots", content: "noindex" }] }),
@@ -42,7 +43,7 @@ function AdminLayout() {
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-card/50 p-4 md:flex">
-        <p className="px-3 py-2 font-bold"><span className="font-mono text-primary">&gt;_</span> Admin</p>
+        <p className="flex items-center gap-2 px-3 py-2 font-bold"><img src={logoAsset.url} alt="" className="h-6 w-6" /> Admin</p>
         <nav className="mt-4 flex flex-1 flex-col gap-1">
           {nav.map(({ to, label, icon: I, ...r }) => (
             <Link key={to} to={to} activeOptions={{ exact: "exact" in r }} activeProps={{ className: "bg-primary/15 text-primary" }} className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground">

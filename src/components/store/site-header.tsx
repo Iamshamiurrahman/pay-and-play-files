@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { settingsQuery } from "@/lib/queries";
 import { Search, PackageSearch } from "lucide-react";
+import logoAsset from "@/assets/logo-white.png.asset.json";
 
 export function SiteHeader() {
   const { data: s } = useQuery(settingsQuery);
@@ -12,9 +13,8 @@ export function SiteHeader() {
       )}
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-4">
-          <Link to="/" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-primary to-accent-glow font-mono text-sm text-primary-foreground">&gt;_</span>
-            {s?.site_name ?? "CodeVault"}
+          <Link to="/" className="flex items-center" aria-label="হোম">
+            <img src={logoAsset.url} alt="" className="h-9 w-9" />
           </Link>
           <nav className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
             <Link to="/" activeOptions={{ exact: true }} activeProps={{ className: "text-foreground" }} className="hover:text-foreground">হোম</Link>
