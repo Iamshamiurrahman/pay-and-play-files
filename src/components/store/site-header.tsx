@@ -36,7 +36,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-24 border-t border-border">
       <div className="mx-auto flex max-w-7xl flex-col justify-between gap-4 px-5 py-10 text-sm text-muted-foreground sm:flex-row">
-        <p>{s?.footer_text ?? "© CodeVault"}</p>
+        <p>{s?.footer_text ?? "© 5xtools"}</p>
         <div className="flex gap-4">
           <Link to="/shop" search={{ c: undefined, q: undefined }} className="hover:text-foreground">শপ</Link>
           <Link to="/track" className="hover:text-foreground">অর্ডার ট্র্যাক</Link>

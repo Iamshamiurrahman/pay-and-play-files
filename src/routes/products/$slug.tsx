@@ -18,7 +18,7 @@ export const Route = createFileRoute("/products/$slug")({
     return { name: product.name, tagline: product.tagline, image: product.image_url };
   },
   head: ({ loaderData }) => {
-    const t = loaderData ? `${loaderData.name} — CodeVault` : "পণ্য — CodeVault";
+    const t = loaderData ? `${loaderData.name} — 5xtools` : "পণ্য — 5xtools";
     const d = loaderData?.tagline ?? "ডিজিটাল পণ্য";
     const img = loaderData?.image?.startsWith("https://") ? loaderData.image : undefined;
     return {

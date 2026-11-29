@@ -12,9 +12,9 @@ export const Route = createFileRoute("/track")({
   validateSearch: (s: Record<string, unknown>): { id?: string } => (typeof s["id"] === "string" ? { id: s["id"] } : {}),
   head: () => ({
     meta: [
-      { title: "অর্ডার ট্র্যাক ও ডাউনলোড | CodeVault" },
+      { title: "অর্ডার ট্র্যাক ও ডাউনলোড | 5xtools" },
       { name: "description", content: "অর্ডার আইডি ও ইমেইল দিয়ে অর্ডারের অবস্থা দেখুন ও ডাউনলোড করুন।" },
-      { property: "og:title", content: "অর্ডার ট্র্যাক | CodeVault" },
+      { property: "og:title", content: "অর্ডার ট্র্যাক | 5xtools" },
       { property: "og:description", content: "আপনার অর্ডার ও ডাউনলোড।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

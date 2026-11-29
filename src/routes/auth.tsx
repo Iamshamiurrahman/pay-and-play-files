@@ -9,9 +9,9 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "অ্যাডমিন লগইন | CodeVault" },
-      { name: "description", content: "CodeVault অ্যাডমিন প্যানেলে লগইন করুন।" },
-      { property: "og:title", content: "অ্যাডমিন লগইন | CodeVault" },
+      { title: "অ্যাডমিন লগইন | 5xtools" },
+      { name: "description", content: "5xtools অ্যাডমিন প্যানেলে লগইন করুন।" },
+      { property: "og:title", content: "অ্যাডমিন লগইন | 5xtools" },
       { property: "og:description", content: "অ্যাডমিন প্যানেল লগইন।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

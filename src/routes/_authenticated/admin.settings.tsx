@@ -25,7 +25,7 @@ function SettingsPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const payload = Object.fromEntries(fields.map(({ k }) => [k, String(f.get(k) ?? "") || null]));
-    const { error } = await supabase.from("site_settings").update({ ...payload, site_name: payload["site_name"] ?? "CodeVault" }).eq("id", 1);
+    const { error } = await supabase.from("site_settings").update({ ...payload, site_name: payload["site_name"] ?? "5xtools" }).eq("id", 1);
     if (error) return void toast.error(error.message);
     toast.success("সেভ হয়েছে");
     qc.invalidateQueries({ queryKey: ["settings"] });

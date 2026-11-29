@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import logoAsset from "@/assets/logo-white.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "অ্যাডমিন ড্যাশবোর্ড | CodeVault" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "অ্যাডমিন ড্যাশবোর্ড | 5xtools" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin").maybeSingle();
     return { isAdmin: !!data };

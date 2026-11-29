@@ -9,9 +9,9 @@ import { ProductCard } from "@/components/store/product-card";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "CodeVault — সফটওয়্যার, স্ক্রিপ্ট ও টেমপ্লেট স্টোর" },
+      { title: "5xtools — সফটওয়্যার, স্ক্রিপ্ট ও টেমপ্লেট স্টোর" },
       { name: "description", content: "প্রিমিয়াম সফটওয়্যার, স্ক্রিপ্ট ও টেমপ্লেট কিনুন — পেমেন্ট যাচাইয়ের পরই নিরাপদ ডাউনলোড।" },
-      { property: "og:title", content: "CodeVault — ডিজিটাল প্রোডাক্ট স্টোর" },
+      { property: "og:title", content: "5xtools — ডিজিটাল প্রোডাক্ট স্টোর" },
       { property: "og:description", content: "সেরা দামে সফটওয়্যার ও স্ক্রিপ্ট, দ্রুত ডেলিভারি।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

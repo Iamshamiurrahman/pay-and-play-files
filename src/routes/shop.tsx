@@ -13,9 +13,9 @@ export const Route = createFileRoute("/shop")({
   }),
   head: () => ({
     meta: [
-      { title: "শপ — সব সফটওয়্যার ও স্ক্রিপ্ট | CodeVault" },
+      { title: "শপ — সব সফটওয়্যার ও স্ক্রিপ্ট | 5xtools" },
       { name: "description", content: "সব ডিজিটাল পণ্য — সফটওয়্যার, স্ক্রিপ্ট, টেমপ্লেট ও প্লাগইন খুঁজুন।" },
-      { property: "og:title", content: "শপ | CodeVault" },
+      { property: "og:title", content: "শপ | 5xtools" },
       { property: "og:description", content: "সব ডিজিটাল পণ্য এক জায়গায়।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CodeVault" },
+      { title: "5xtools" },
       { name: "description", content: "Software & script store with secure downloads" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "CodeVault" },
+      { property: "og:title", content: "5xtools" },
       { property: "og:description", content: "Software & script store with secure downloads" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
