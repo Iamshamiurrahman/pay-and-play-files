@@ -11,17 +11,32 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as ActivationGuideRouteImport } from './routes/activation-guide'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ScreensRouteImport } from './routes/screens'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as CartIndexRouteImport } from './routes/cart.index'
+import { Route as CartEmptyRouteImport } from './routes/cart.empty'
+import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
+import { Route as OrderReceivedRouteImport } from './routes/order.received'
+import { Route as OrdersIndexRouteImport } from './routes/orders.index'
+import { Route as OrdersIdRouteImport } from './routes/orders.$id'
+import { Route as PaymentNotCompletedRouteImport } from './routes/payment.not-completed'
+import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
+import { Route as SearchIndexRouteImport } from './routes/search.index'
+import { Route as SearchEmptyRouteImport } from './routes/search.empty'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminBannersRouteImport } from './routes/_authenticated/admin.banners'
 import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin.categories'
 import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin.orders'
 import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin.products'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as CheckoutPaymentBkashRouteImport } from './routes/checkout.payment.bkash'
+import { Route as CheckoutPaymentCardsRouteImport } from './routes/checkout.payment.cards'
+import { Route as CheckoutPaymentNagadRouteImport } from './routes/checkout.payment.nagad'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,9 +47,19 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ActivationGuideRoute = ActivationGuideRouteImport.update({
+  id: '/activation-guide',
+  path: '/activation-guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ScreensRoute = ScreensRouteImport.update({
+  id: '/screens',
+  path: '/screens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRoute = ShopRouteImport.update({
@@ -52,9 +77,59 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const CartIndexRoute = CartIndexRouteImport.update({
+  id: '/cart/',
+  path: '/cart/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartEmptyRoute = CartEmptyRouteImport.update({
+  id: '/cart/empty',
+  path: '/cart/empty',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderReceivedRoute = OrderReceivedRouteImport.update({
+  id: '/order/received',
+  path: '/order/received',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersIndexRoute = OrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersIdRoute = OrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PaymentNotCompletedRoute = PaymentNotCompletedRouteImport.update({
+  id: '/payment/not-completed',
+  path: '/payment/not-completed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSlugRoute = ProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductsSlugRoute = ProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchIndexRoute = SearchIndexRouteImport.update({
+  id: '/search/',
+  path: '/search/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SearchEmptyRoute = SearchEmptyRouteImport.update({
+  id: '/search/empty',
+  path: '/search/empty',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -92,102 +167,222 @@ const AuthenticatedAdminSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const CheckoutPaymentBkashRoute = CheckoutPaymentBkashRouteImport.update({
+  id: '/checkout/payment/bkash',
+  path: '/checkout/payment/bkash',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutPaymentCardsRoute = CheckoutPaymentCardsRouteImport.update({
+  id: '/checkout/payment/cards',
+  path: '/checkout/payment/cards',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutPaymentNagadRoute = CheckoutPaymentNagadRouteImport.update({
+  id: '/checkout/payment/nagad',
+  path: '/checkout/payment/nagad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/cart/empty': typeof CartEmptyRoute
+  '/order/received': typeof OrderReceivedRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/payment/not-completed': typeof PaymentNotCompletedRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/search/empty': typeof SearchEmptyRoute
+  '/cart/': typeof CartIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/search/': typeof SearchIndexRoute
   '/admin/banners': typeof AuthenticatedAdminBannersRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
+  '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
+  '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
+  '/cart/empty': typeof CartEmptyRoute
+  '/order/received': typeof OrderReceivedRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/payment/not-completed': typeof PaymentNotCompletedRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/search/empty': typeof SearchEmptyRoute
+  '/cart': typeof CartIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
+  '/orders': typeof OrdersIndexRoute
+  '/search': typeof SearchIndexRoute
   '/admin/banners': typeof AuthenticatedAdminBannersRoute
   '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/admin/products': typeof AuthenticatedAdminProductsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
+  '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
+  '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
   '/track': typeof TrackRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/cart/empty': typeof CartEmptyRoute
+  '/order/received': typeof OrderReceivedRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/payment/not-completed': typeof PaymentNotCompletedRoute
+  '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/search/empty': typeof SearchEmptyRoute
+  '/cart/': typeof CartIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/search/': typeof SearchIndexRoute
   '/_authenticated/admin/banners': typeof AuthenticatedAdminBannersRoute
   '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
   '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
+  '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
+  '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/activation-guide'
     | '/auth'
+    | '/screens'
     | '/shop'
     | '/track'
     | '/admin'
+    | '/cart/empty'
+    | '/order/received'
+    | '/orders/$id'
+    | '/payment/not-completed'
+    | '/product/$slug'
     | '/products/$slug'
+    | '/search/empty'
+    | '/cart/'
+    | '/checkout/'
+    | '/orders/'
+    | '/search/'
     | '/admin/banners'
     | '/admin/categories'
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/checkout/payment/bkash'
+    | '/checkout/payment/cards'
+    | '/checkout/payment/nagad'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/activation-guide'
     | '/auth'
+    | '/screens'
     | '/shop'
     | '/track'
+    | '/cart/empty'
+    | '/order/received'
+    | '/orders/$id'
+    | '/payment/not-completed'
+    | '/product/$slug'
     | '/products/$slug'
+    | '/search/empty'
+    | '/cart'
+    | '/checkout'
+    | '/orders'
+    | '/search'
     | '/admin/banners'
     | '/admin/categories'
     | '/admin/orders'
     | '/admin/products'
     | '/admin/settings'
+    | '/checkout/payment/bkash'
+    | '/checkout/payment/cards'
+    | '/checkout/payment/nagad'
     | '/admin'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/activation-guide'
     | '/auth'
+    | '/screens'
     | '/shop'
     | '/track'
     | '/_authenticated/admin'
+    | '/cart/empty'
+    | '/order/received'
+    | '/orders/$id'
+    | '/payment/not-completed'
+    | '/product/$slug'
     | '/products/$slug'
+    | '/search/empty'
+    | '/cart/'
+    | '/checkout/'
+    | '/orders/'
+    | '/search/'
     | '/_authenticated/admin/banners'
     | '/_authenticated/admin/categories'
     | '/_authenticated/admin/orders'
     | '/_authenticated/admin/products'
     | '/_authenticated/admin/settings'
+    | '/checkout/payment/bkash'
+    | '/checkout/payment/cards'
+    | '/checkout/payment/nagad'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  ActivationGuideRoute: typeof ActivationGuideRoute
   AuthRoute: typeof AuthRoute
+  ScreensRoute: typeof ScreensRoute
   ShopRoute: typeof ShopRoute
   TrackRoute: typeof TrackRoute
+  CartEmptyRoute: typeof CartEmptyRoute
+  OrderReceivedRoute: typeof OrderReceivedRoute
+  OrdersIdRoute: typeof OrdersIdRoute
+  PaymentNotCompletedRoute: typeof PaymentNotCompletedRoute
+  ProductSlugRoute: typeof ProductSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  SearchEmptyRoute: typeof SearchEmptyRoute
+  CartIndexRoute: typeof CartIndexRoute
+  CheckoutIndexRoute: typeof CheckoutIndexRoute
+  OrdersIndexRoute: typeof OrdersIndexRoute
+  SearchIndexRoute: typeof SearchIndexRoute
+  CheckoutPaymentBkashRoute: typeof CheckoutPaymentBkashRoute
+  CheckoutPaymentCardsRoute: typeof CheckoutPaymentCardsRoute
+  CheckoutPaymentNagadRoute: typeof CheckoutPaymentNagadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,11 +401,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/activation-guide': {
+      id: '/activation-guide'
+      path: '/activation-guide'
+      fullPath: '/activation-guide'
+      preLoaderRoute: typeof ActivationGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/screens': {
+      id: '/screens'
+      path: '/screens'
+      fullPath: '/screens'
+      preLoaderRoute: typeof ScreensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop': {
@@ -234,11 +443,81 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/cart/': {
+      id: '/cart/'
+      path: '/cart'
+      fullPath: '/cart/'
+      preLoaderRoute: typeof CartIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart/empty': {
+      id: '/cart/empty'
+      path: '/cart/empty'
+      fullPath: '/cart/empty'
+      preLoaderRoute: typeof CartEmptyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout/'
+      preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order/received': {
+      id: '/order/received'
+      path: '/order/received'
+      fullPath: '/order/received'
+      preLoaderRoute: typeof OrderReceivedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/': {
+      id: '/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$id': {
+      id: '/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof OrdersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/not-completed': {
+      id: '/payment/not-completed'
+      path: '/payment/not-completed'
+      fullPath: '/payment/not-completed'
+      preLoaderRoute: typeof PaymentNotCompletedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/$slug': {
+      id: '/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/product/$slug'
+      preLoaderRoute: typeof ProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/$slug': {
       id: '/products/$slug'
       path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof ProductsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search/': {
+      id: '/search/'
+      path: '/search'
+      fullPath: '/search/'
+      preLoaderRoute: typeof SearchIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/search/empty': {
+      id: '/search/empty'
+      path: '/search/empty'
+      fullPath: '/search/empty'
+      preLoaderRoute: typeof SearchEmptyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -283,6 +562,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/checkout/payment/bkash': {
+      id: '/checkout/payment/bkash'
+      path: '/checkout/payment/bkash'
+      fullPath: '/checkout/payment/bkash'
+      preLoaderRoute: typeof CheckoutPaymentBkashRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/payment/cards': {
+      id: '/checkout/payment/cards'
+      path: '/checkout/payment/cards'
+      fullPath: '/checkout/payment/cards'
+      preLoaderRoute: typeof CheckoutPaymentCardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/payment/nagad': {
+      id: '/checkout/payment/nagad'
+      path: '/checkout/payment/nagad'
+      fullPath: '/checkout/payment/nagad'
+      preLoaderRoute: typeof CheckoutPaymentNagadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -321,10 +621,25 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  ActivationGuideRoute: ActivationGuideRoute,
   AuthRoute: AuthRoute,
+  ScreensRoute: ScreensRoute,
   ShopRoute: ShopRoute,
   TrackRoute: TrackRoute,
+  CartEmptyRoute: CartEmptyRoute,
+  OrderReceivedRoute: OrderReceivedRoute,
+  OrdersIdRoute: OrdersIdRoute,
+  PaymentNotCompletedRoute: PaymentNotCompletedRoute,
+  ProductSlugRoute: ProductSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  SearchEmptyRoute: SearchEmptyRoute,
+  CartIndexRoute: CartIndexRoute,
+  CheckoutIndexRoute: CheckoutIndexRoute,
+  OrdersIndexRoute: OrdersIndexRoute,
+  SearchIndexRoute: SearchIndexRoute,
+  CheckoutPaymentBkashRoute: CheckoutPaymentBkashRoute,
+  CheckoutPaymentCardsRoute: CheckoutPaymentCardsRoute,
+  CheckoutPaymentNagadRoute: CheckoutPaymentNagadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
