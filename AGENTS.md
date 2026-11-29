@@ -35,3 +35,4 @@ use the editor.
 - The first account to sign up becomes admin (database trigger); roles live in user_roles. Why: bootstraps the owner without a manual step.
 - The storefront pages (/, /shop, /product, /cart, /checkout, /orders, /search...) render the Figma export in src/figma (scene JSON + ScenePage); edit design there, not by rebuilding layouts. Why: user wants the site identical to their Figma file.
 - Phones (≤767px) render the mobile Figma scenes from src/figma/mobile (MobileScenePage); ScenePage switches by matching paths between the desktop and mobile screen lists. Why: the user supplied a separate native mobile design.
+- Account pages (/sign-in, /verify-code, /account/*, password pages) render the Figma Account export in src/account (AccountPage picks desktop/mobile frame itself); its state uses a separate StoreProvider mounted in __root. Why: user supplied the Account tab as its own Figma package; sign-in there is still a demo (code 123456), not real login.

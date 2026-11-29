@@ -13,11 +13,20 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as ActivationGuideRouteImport } from './routes/activation-guide'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CheckEmailRouteImport } from './routes/check-email'
 import { Route as MenuRouteImport } from './routes/menu'
+import { Route as NewPasswordRouteImport } from './routes/new-password'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ScreensRouteImport } from './routes/screens'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TrackRouteImport } from './routes/track'
+import { Route as VerifyCodeRouteImport } from './routes/verify-code'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AccountIndexRouteImport } from './routes/account.index'
+import { Route as AccountCreatedRouteImport } from './routes/account.created'
+import { Route as AccountOrdersRouteImport } from './routes/account.orders'
+import { Route as AccountSettingsRouteImport } from './routes/account.settings'
 import { Route as CartIndexRouteImport } from './routes/cart.index'
 import { Route as CartEmptyRouteImport } from './routes/cart.empty'
 import { Route as CheckoutIndexRouteImport } from './routes/checkout.index'
@@ -58,9 +67,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckEmailRoute = CheckEmailRouteImport.update({
+  id: '/check-email',
+  path: '/check-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MenuRoute = MenuRouteImport.update({
   id: '/menu',
   path: '/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NewPasswordRoute = NewPasswordRouteImport.update({
+  id: '/new-password',
+  path: '/new-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ScreensRoute = ScreensRouteImport.update({
@@ -73,15 +97,45 @@ const ShopRoute = ShopRouteImport.update({
   path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TrackRoute = TrackRouteImport.update({
   id: '/track',
   path: '/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyCodeRoute = VerifyCodeRouteImport.update({
+  id: '/verify-code',
+  path: '/verify-code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AccountIndexRoute = AccountIndexRouteImport.update({
+  id: '/account/',
+  path: '/account/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountCreatedRoute = AccountCreatedRouteImport.update({
+  id: '/account/created',
+  path: '/account/created',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountOrdersRoute = AccountOrdersRouteImport.update({
+  id: '/account/orders',
+  path: '/account/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSettingsRoute = AccountSettingsRouteImport.update({
+  id: '/account/settings',
+  path: '/account/settings',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CartIndexRoute = CartIndexRouteImport.update({
   id: '/cart/',
@@ -193,11 +247,19 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/check-email': typeof CheckEmailRoute
   '/menu': typeof MenuRoute
+  '/new-password': typeof NewPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/track': typeof TrackRoute
+  '/verify-code': typeof VerifyCodeRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/account/created': typeof AccountCreatedRoute
+  '/account/orders': typeof AccountOrdersRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/cart/empty': typeof CartEmptyRoute
   '/order/received': typeof OrderReceivedRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -205,6 +267,7 @@ export interface FileRoutesByFullPath {
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/search/empty': typeof SearchEmptyRoute
+  '/account/': typeof AccountIndexRoute
   '/cart/': typeof CartIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
@@ -223,10 +286,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/check-email': typeof CheckEmailRoute
   '/menu': typeof MenuRoute
+  '/new-password': typeof NewPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/track': typeof TrackRoute
+  '/verify-code': typeof VerifyCodeRoute
+  '/account/created': typeof AccountCreatedRoute
+  '/account/orders': typeof AccountOrdersRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/cart/empty': typeof CartEmptyRoute
   '/order/received': typeof OrderReceivedRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -234,6 +305,7 @@ export interface FileRoutesByTo {
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/search/empty': typeof SearchEmptyRoute
+  '/account': typeof AccountIndexRoute
   '/cart': typeof CartIndexRoute
   '/checkout': typeof CheckoutIndexRoute
   '/orders': typeof OrdersIndexRoute
@@ -254,11 +326,19 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
+  '/check-email': typeof CheckEmailRoute
   '/menu': typeof MenuRoute
+  '/new-password': typeof NewPasswordRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/screens': typeof ScreensRoute
   '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
   '/track': typeof TrackRoute
+  '/verify-code': typeof VerifyCodeRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/account/created': typeof AccountCreatedRoute
+  '/account/orders': typeof AccountOrdersRoute
+  '/account/settings': typeof AccountSettingsRoute
   '/cart/empty': typeof CartEmptyRoute
   '/order/received': typeof OrderReceivedRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -266,6 +346,7 @@ export interface FileRoutesById {
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/search/empty': typeof SearchEmptyRoute
+  '/account/': typeof AccountIndexRoute
   '/cart/': typeof CartIndexRoute
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
@@ -286,11 +367,19 @@ export interface FileRouteTypes {
     | '/'
     | '/activation-guide'
     | '/auth'
+    | '/check-email'
     | '/menu'
+    | '/new-password'
+    | '/reset-password'
     | '/screens'
     | '/shop'
+    | '/sign-in'
     | '/track'
+    | '/verify-code'
     | '/admin'
+    | '/account/created'
+    | '/account/orders'
+    | '/account/settings'
     | '/cart/empty'
     | '/order/received'
     | '/orders/$id'
@@ -298,6 +387,7 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/products/$slug'
     | '/search/empty'
+    | '/account/'
     | '/cart/'
     | '/checkout/'
     | '/orders/'
@@ -316,10 +406,18 @@ export interface FileRouteTypes {
     | '/'
     | '/activation-guide'
     | '/auth'
+    | '/check-email'
     | '/menu'
+    | '/new-password'
+    | '/reset-password'
     | '/screens'
     | '/shop'
+    | '/sign-in'
     | '/track'
+    | '/verify-code'
+    | '/account/created'
+    | '/account/orders'
+    | '/account/settings'
     | '/cart/empty'
     | '/order/received'
     | '/orders/$id'
@@ -327,6 +425,7 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/products/$slug'
     | '/search/empty'
+    | '/account'
     | '/cart'
     | '/checkout'
     | '/orders'
@@ -346,11 +445,19 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/activation-guide'
     | '/auth'
+    | '/check-email'
     | '/menu'
+    | '/new-password'
+    | '/reset-password'
     | '/screens'
     | '/shop'
+    | '/sign-in'
     | '/track'
+    | '/verify-code'
     | '/_authenticated/admin'
+    | '/account/created'
+    | '/account/orders'
+    | '/account/settings'
     | '/cart/empty'
     | '/order/received'
     | '/orders/$id'
@@ -358,6 +465,7 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/products/$slug'
     | '/search/empty'
+    | '/account/'
     | '/cart/'
     | '/checkout/'
     | '/orders/'
@@ -378,10 +486,18 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   ActivationGuideRoute: typeof ActivationGuideRoute
   AuthRoute: typeof AuthRoute
+  CheckEmailRoute: typeof CheckEmailRoute
   MenuRoute: typeof MenuRoute
+  NewPasswordRoute: typeof NewPasswordRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ScreensRoute: typeof ScreensRoute
   ShopRoute: typeof ShopRoute
+  SignInRoute: typeof SignInRoute
   TrackRoute: typeof TrackRoute
+  VerifyCodeRoute: typeof VerifyCodeRoute
+  AccountCreatedRoute: typeof AccountCreatedRoute
+  AccountOrdersRoute: typeof AccountOrdersRoute
+  AccountSettingsRoute: typeof AccountSettingsRoute
   CartEmptyRoute: typeof CartEmptyRoute
   OrderReceivedRoute: typeof OrderReceivedRoute
   OrdersIdRoute: typeof OrdersIdRoute
@@ -389,6 +505,7 @@ export interface RootRouteChildren {
   ProductSlugRoute: typeof ProductSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   SearchEmptyRoute: typeof SearchEmptyRoute
+  AccountIndexRoute: typeof AccountIndexRoute
   CartIndexRoute: typeof CartIndexRoute
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
@@ -428,11 +545,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/check-email': {
+      id: '/check-email'
+      path: '/check-email'
+      fullPath: '/check-email'
+      preLoaderRoute: typeof CheckEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/menu': {
       id: '/menu'
       path: '/menu'
       fullPath: '/menu'
       preLoaderRoute: typeof MenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/new-password': {
+      id: '/new-password'
+      path: '/new-password'
+      fullPath: '/new-password'
+      preLoaderRoute: typeof NewPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/screens': {
@@ -449,11 +587,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/track': {
       id: '/track'
       path: '/track'
       fullPath: '/track'
       preLoaderRoute: typeof TrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-code': {
+      id: '/verify-code'
+      path: '/verify-code'
+      fullPath: '/verify-code'
+      preLoaderRoute: typeof VerifyCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -462,6 +614,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/account/': {
+      id: '/account/'
+      path: '/account'
+      fullPath: '/account/'
+      preLoaderRoute: typeof AccountIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/created': {
+      id: '/account/created'
+      path: '/account/created'
+      fullPath: '/account/created'
+      preLoaderRoute: typeof AccountCreatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/orders': {
+      id: '/account/orders'
+      path: '/account/orders'
+      fullPath: '/account/orders'
+      preLoaderRoute: typeof AccountOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account/settings': {
+      id: '/account/settings'
+      path: '/account/settings'
+      fullPath: '/account/settings'
+      preLoaderRoute: typeof AccountSettingsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/cart/': {
       id: '/cart/'
@@ -643,10 +823,18 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   ActivationGuideRoute: ActivationGuideRoute,
   AuthRoute: AuthRoute,
+  CheckEmailRoute: CheckEmailRoute,
   MenuRoute: MenuRoute,
+  NewPasswordRoute: NewPasswordRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ScreensRoute: ScreensRoute,
   ShopRoute: ShopRoute,
+  SignInRoute: SignInRoute,
   TrackRoute: TrackRoute,
+  VerifyCodeRoute: VerifyCodeRoute,
+  AccountCreatedRoute: AccountCreatedRoute,
+  AccountOrdersRoute: AccountOrdersRoute,
+  AccountSettingsRoute: AccountSettingsRoute,
   CartEmptyRoute: CartEmptyRoute,
   OrderReceivedRoute: OrderReceivedRoute,
   OrdersIdRoute: OrdersIdRoute,
@@ -654,6 +842,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductSlugRoute: ProductSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   SearchEmptyRoute: SearchEmptyRoute,
+  AccountIndexRoute: AccountIndexRoute,
   CartIndexRoute: CartIndexRoute,
   CheckoutIndexRoute: CheckoutIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,

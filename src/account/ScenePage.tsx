@@ -1,0 +1,90 @@
+// @ts-nocheck
+import { useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode } from 'react';
+import { Link,useLocation,useNavigate } from '@tanstack/react-router';
+import type { DesignNode,DesignScene } from './scene-types';
+import { accountPages,frameToPath,type AccountKind } from './screens';
+import { useStore,validEmail,validWhatsApp,type FieldKey } from './store';
+import { urlParts } from './Helpers';
+const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import:'default'});
+const buttons=new Set(['3:190','3:192','3:194']);
+function matrix(style:CSSProperties){const m=String(style.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);return m?m[1].split(',').map(Number):[1,0,0,1,0,0];}
+function FittedText({width,text,children}:{width:number;text:string;children:ReactNode}){const ref=useRef<HTMLSpanElement>(null);const [ratio,setRatio]=useState(1);useEffect(()=>{let alive=true;void document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(alive&&ref.current?.scrollWidth)setRatio(Math.max(.8,Math.min(1.2,width/ref.current.scrollWidth)));}));return()=>{alive=false;};},[width,text]);return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;}
+export function sceneData(id:string){const data=modules[`./design/${id.replace(':','-')}.json`];if(!data)throw new Error('Missing Account source frame '+id);return data;}
+function useMobile(){const [mobile,setMobile]=useState(false);useEffect(()=>{const media=window.matchMedia('(max-width:767px)'),update=()=>setMobile(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);return mobile;}
+export function AccountPage({kind}:{kind:AccountKind}){const mobile=useMobile(),page=accountPages.find(p=>p.kind===kind)!;return <ScenePage key={mobile?page.mobile:page.desktop} frame={mobile?page.mobile:page.desktop} kind={kind}/>;}
+export function SourcePreview({frame}:{frame:string}){const page=accountPages.find(p=>p.desktop===frame||p.mobile===frame);return page?<ScenePage key={frame} frame={frame} kind={page.kind}/>:<main className="review-container"><h1>Source screen not found</h1><Link to="/screens">Review Account screens</Link></main>;}
+function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
+ const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();const form=useRef<HTMLFormElement>(null),viewport=useRef<HTMLDivElement>(null);const [scale,setScale]=useState(1);
+ const intent=new URL(location.href,'https://5xtools.local').searchParams.get('intent');
+ useEffect(()=>{document.title=original.name+' | 5xtools';},[original.name]);
+ useEffect(()=>{const el=viewport.current;if(!el)return;const resize=()=>setScale(Math.min(1,el.clientWidth/original.width));resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();},[original.width]);
+ const graph=useMemo(()=>{const byId=new Map(original.nodes.map(n=>[n.id,n]));const children=new Map<string,DesignNode[]>();for(const n of original.nodes)if(n.parent){const list=children.get(n.parent)||[];list.push(n);children.set(n.parent,list);}for(const list of children.values())list.sort((a,b)=>(a.order??0)-(b.order??0));const cache=new Map<string,string>();const text=(n:DesignNode):string=>{if(cache.has(n.id))return cache.get(n.id)!;const value=n.text??(children.get(n.id)||[]).map(text).join(' ').replace(/\s+/g,' ').trim();cache.set(n.id,value);return value;};return {byId,children,text};},[original]);
+ function ancestors(n:DesignNode){const out:DesignNode[]=[];let p=n.parent?graph.byId.get(n.parent):undefined;while(p){out.push(p);p=p.parent?graph.byId.get(p.parent):undefined;}return out;}
+ function go(path:string){void navigate(urlParts(path));}
+ function notice(message:string,to?:string,label?:string){store.setNotice({message,to,label});}
+ function field(n:DesignNode){const root=ancestors(n).find(p=>p.component==='5:419');if(!root)return null;const label=(graph.children.get(root.id)||[]).find(x=>x.id.endsWith(';5:420'))?.text||'';let key:FieldKey;
+  if(label==='WhatsApp number or email')key='contact';else if(label==='Verification code')key='code';else if(label==='Full name')key='name';else if(label==='New password')key='password';else if(label==='Confirm new password')key='confirmPassword';else if(label.startsWith('Phone number'))key='phone';else if(label==='WhatsApp number')key='whatsapp';else if(label.startsWith('Email address'))key=kind==='reset'?'resetEmail':label.includes('*')?'loginEmail':'email';else return null;
+  return {key,root,label,id:'field-'+root.id.replace(/[^a-z0-9]/gi,'-')};
+ }
+ function input(key:FieldKey){return form.current?.querySelector<HTMLInputElement>(`input[data-field="${key}"]`)||null;}
+ function validate(keys:FieldKey[]){let first:HTMLInputElement|null=null;for(const key of keys){const el=input(key);if(!el)continue;el.setCustomValidity('');if(!el.checkValidity()){first ||= el;continue;}const value=store.values[key];if(key==='contact'&&!validEmail(value.trim())&&!validWhatsApp(value))el.setCustomValidity('Enter a valid email or Bangladesh WhatsApp number.');if(key==='whatsapp'&&!validWhatsApp(value))el.setCustomValidity('Enter a valid Bangladesh WhatsApp number.');if(key==='confirmPassword'&&value!==store.values.password)el.setCustomValidity('The two passwords must match.');if(!el.checkValidity())first ||= el;}if(first){first.reportValidity();return false;}return true;}
+ function sendCode(){if(!validate(['contact']))return;store.setValue('code','');store.setPendingContact(null);notice('Preview sign-in code: 123456');go('/verify-code');}
+ function verify(){if(!validate(['code']))return;if(store.values.code!=='123456'){const el=input('code');el?.setCustomValidity('Use 123456 in this frontend preview.');el?.reportValidity();return;}store.setSignedIn(true);store.setValue('code','');if(intent==='contact'&&store.pendingContact){store.setValues(old=>({...old,whatsapp:store.pendingContact!.whatsapp,loginEmail:store.pendingContact!.email}));store.setSavedProfile(old=>({...old,whatsapp:store.pendingContact!.whatsapp,loginEmail:store.pendingContact!.email}));store.setPendingContact(null);notice('Contact verified and saved in this preview.');go('/account/settings');}else{notice('Signed in to the demo account.');go('/account/orders');}}
+ function resetPassword(){if(!validate(['resetEmail']))return;notice('Preview reset link ready. No email was sent.','/new-password','Set a new password');go('/check-email');}
+ function updatePassword(){if(!validate(['password','confirmPassword']))return;store.setValues(old=>({...old,password:'',confirmPassword:''}));notice('Password reset preview completed. Passwords are not stored.');go('/sign-in');}
+ function saveProfile(){if(!validate(['name','email','phone']))return;store.setSavedProfile(old=>({...old,name:store.values.name,email:store.values.email,phone:store.values.phone}));notice('Profile details saved in this browser.');}
+ function verifyContact(){if(!validate(['whatsapp','loginEmail']))return;store.setPendingContact({whatsapp:store.values.whatsapp,email:store.values.loginEmail});store.setValue('contact',store.values.whatsapp);store.setValue('code','');notice('Preview contact-verification code: 123456');go('/verify-code?intent=contact');}
+ function submit(){if(kind==='signin')sendCode();else if(kind==='verify')verify();else if(kind==='reset')resetPassword();else if(kind==='newPassword')updatePassword();else if(kind==='settings'){const key=(document.activeElement as HTMLInputElement|null)?.dataset.field;if(key==='whatsapp'||key==='loginEmail')verifyContact();else saveProfile();}}
+ type Action={label:string;to?:string;run?:()=>void;pressed?:boolean};
+ function action(n:DesignNode):Action|null{const base=graph.text(n).replace(/\s+/g,' ').trim(),a=ancestors(n),header=a.some(p=>p.name==='Navigation / Desktop'||p.name==='Navigation / Mobile');
+  if(n.asset&&n.name==='Icon / menu'&&header)return {label:'Open navigation menu',run:()=>store.setDialog({kind:'menu',title:'5xtools'})};
+  if(n.asset&&n.name==='Icon / shopping-bag'&&header)return {label:'View bag',run:()=>store.setDialog({kind:'bag',title:'Your bag'})};
+  if(n.asset&&n.name==='Icon / search'&&header)return {label:'Search products',to:'/shop'};
+  if(n.asset&&n.name==='Icon / chevron-right'){const order=a.find(p=>p.component==='18:451');if(order){const orderId=graph.text(order).match(/TL-\d+/)?.[0];if(orderId)return {label:'Open order '+orderId,to:'/orders/'+orderId};}}
+  const eligible=n.type==='TEXT'||buttons.has(n.component||'')||n.component==='18:466'||n.name.startsWith('Action /');if(!eligible){if(n.links?.[0]&&frameToPath[n.links[0]])return {label:base||n.name,to:frameToPath[n.links[0]]};return null;}
+  if(base==='Send sign-in code')return {label:base,run:sendCode};
+  if(base==='Verify & view my orders')return {label:base,run:verify};
+  if(base==='Use another number or email')return {label:base,run:()=>{store.setValue('code','');go(intent==='contact'?'/account/settings':'/sign-in');}};
+  if(base==='Didn’t receive it? Resend code')return {label:base,run:()=>{store.setValue('code','');notice('Preview code: 123456. No message was sent.');}};
+  if(base==='Send reset link')return {label:base,run:resetPassword};
+  if(base==='Resend reset link')return {label:base,run:()=>notice('Preview reset link ready.','/new-password','Set a new password')};
+  if(base==='Update password')return {label:base,run:updatePassword};
+  if(base==='Save changes')return {label:base,run:saveProfile};
+  if(base==='Verify & save contact')return {label:base,run:verifyContact};
+  if(base==='View account details'){const row=a.find(p=>p.component==='18:451'),orderId=row?graph.text(row).match(/TL-\d+/)?.[0]:'TL-1048';return {label:base,to:'/orders/'+orderId};}
+  if(base==='Sign out')return {label:base,run:()=>{store.setSignedIn(false);store.setValue('code','');notice('Signed out of the preview.');go('/sign-in');}};
+  if(['Sign in','Back to sign in','Remembered it? Back to sign in','Sign in to my orders'].includes(base))return {label:base,to:'/sign-in'};
+  if(['My account','Overview'].includes(base))return {label:base,to:'/account'};
+  if(['My orders','View all orders','Explore my orders'].includes(base))return {label:base,to:'/account/orders'};
+  if(base==='Account settings')return {label:base,to:'/account/settings'};
+  if((n.name==='Action / All orders'||n.name==='Action / Ready')&&['All orders','Ready'].includes(base))return {label:base,pressed:store.filter===base,run:()=>store.setFilter(base)};
+  if(['Shop all','All products','Explore the store','5xtools'].includes(base))return {label:base,to:'/shop'};
+  if(['AI Assistants','Design & Creative','Entertainment'].includes(base))return {label:base,to:'/shop?category='+encodeURIComponent(base)};
+  if(['Get support','Get help','Contact support','Request a product'].includes(base))return {label:base,run:()=>store.setDialog({kind:'support',title:base})};
+  if(base==='FAQs')return {label:base,run:()=>store.setDialog({kind:'faq',title:'A little clarity'})};
+  if(base==='Privacy policy Terms of service Refund policy'||base==='Privacy · Terms · Refund policy')return {label:'Store policies',run:()=>store.setDialog({kind:'policy',title:'Store policies'})};
+  if(n.links?.[0]&&frameToPath[n.links[0]])return {label:base||n.name,to:frameToPath[n.links[0]]};return null;
+ }
+ const heading={signin:'Your orders, one code away.',created:'No separate sign-up.',reset:'Forgot your password?',checkEmail:'A fresh start awaits.',overview:'Your upgrades, together.',orders:'All your good finds.',settings:'The details that make it yours.',newPassword:'Set a new password.',verify:'Check your messages.'}[kind];
+ const primary=original.nodes.find(n=>n.text?.replace(/\s+/g,' ')===heading)?.id||original.nodes.filter(n=>n.type==='TEXT'&&n.text!=='5xtools'&&!/^\d+$/.test(n.text||'')).sort((a,b)=>Number(b.style.fontSize)-Number(a.style.fontSize))[0]?.id;
+ function renderNode(n:DesignNode,insideAction=false):ReactNode{
+  const style:CSSProperties={...n.style};if(n.id===frame)Object.assign(style,{position:'relative',transform:'none',margin:0});
+  const f=n.type==='TEXT'?field(n):null;
+  if(f&&n.id.endsWith(';5:422')){const key=f.key,parent=graph.byId.get(n.parent!);const type=key==='password'||key==='confirmPassword'?'password':['email','loginEmail','resetEmail'].includes(key)?'email':['phone','whatsapp'].includes(key)?'tel':'text';
+   return <input key={n.id} id={f.id} data-node-id={n.id} data-field={key} name={key} aria-label={f.label} className="native-input" style={{...style,width:Number(parent?.style.width||300)-matrix(n.style)[4]-17,height:25,color:store.values[key]?'#242521':style.color}} value={store.values[key]} placeholder={n.text} required={key!=='phone'} type={type} autoComplete={key==='code'?'one-time-code':key==='name'?'name':key==='phone'||key==='whatsapp'?'tel':type==='password'?'new-password':type==='email'?'email':'username'} inputMode={key==='code'?'numeric':undefined} maxLength={key==='code'?6:undefined} minLength={type==='password'?8:key==='name'?2:undefined} pattern={key==='code'?'[0-9]{6}':key==='name'?'.*\\S.*':undefined} onChange={e=>{e.target.setCustomValidity('');store.setValue(key,key==='code'?e.target.value.replace(/\D/g,''):e.target.value);}}/>;
+  }
+  let label=n.text||'';if(label.startsWith('Sent to ')&&store.values.contact)label='Sent to '+store.values.contact;if(label==='Showing all 3 orders'&&store.filter==='Ready')label='Showing 3 ready orders';
+  const filterButton=n.name==='Action / All orders'||n.name==='Action / Ready';if(filterButton&&kind==='orders'){style.backgroundColor=graph.text(n)===store.filter?'#D94B25':'transparent';style.boxShadow=graph.text(n)===store.filter?'none':'inset 0 0 0 1px #DEDFD7';}
+  const filterParent=ancestors(n).find(p=>p.name==='Action / All orders'||p.name==='Action / Ready');if(n.type==='TEXT'&&filterParent&&kind==='orders')style.color=graph.text(filterParent)===store.filter?'white':'#242521';
+  const act=insideAction?null:action(n),children=graph.children.get(n.id)||[];
+  let content:ReactNode=n.asset?<img alt="" aria-hidden="true" draggable={false} src={original.assetRoot+n.asset} style={{display:'block',width:'100%',height:'100%'}}/>:n.type==='TEXT'?label:children.map(c=>renderNode(c,insideAction||!!act));
+  if(n.type==='TEXT'&&n.style.whiteSpace==='pre'&&label===n.text)content=<FittedText width={Number(n.style.width)} text={label}>{content}</FittedText>;
+  const props={'data-node-id':n.id,style,className:n.type==='TEXT'?'native-text':'native-box'};
+  if(f&&n.id.endsWith(';5:420'))return <label key={n.id} {...props} htmlFor={f.id}>{content}</label>;
+  if(act?.to)return <Link key={n.id} {...props} className="native-action" {...urlParts(act.to)} aria-label={act.label}>{content}</Link>;
+  if(act?.run)return <button key={n.id} {...props} className="native-action" type="button" aria-label={act.label} aria-pressed={act.pressed} onClick={act.run}>{content}</button>;
+  if(n.type==='TEXT'){if(n.id===primary)return <h1 key={n.id} {...props}>{content}</h1>;if(Number(style.fontSize)>=24&&label!=='5xtools'&&!/^\d+$/.test(label))return <h2 key={n.id} {...props}>{content}</h2>;return <span key={n.id} {...props}>{content}</span>;}
+  return <div key={n.id} {...props}>{content}</div>;
+ }
+ return <main className="design-viewport account-native" ref={viewport} data-screen={frame} data-account-kind={kind} style={{maxWidth:original.width,height:original.height*scale}}><form ref={form} noValidate className="design-canvas" style={{width:original.width,height:original.height,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();submit();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
+}
