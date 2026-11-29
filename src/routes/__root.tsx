@@ -20,6 +20,9 @@ import { Feedback as AccountFeedback } from "../account/Helpers";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { NotFoundView } from "../not-found/ScenePage";
 import notFoundCss from "../not-found/not-found.css?url";
+import { HelpProvider } from "../help/store";
+import { HelpFeedback } from "../help/Helpers";
+import helpCss from "../help/help.css?url";
 
 function NotFoundComponent() {
   return <NotFoundView />;
@@ -88,6 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "stylesheet", href: figmaCss },
       { rel: "stylesheet", href: notFoundCss },
+      { rel: "stylesheet", href: helpCss },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600;700&display=swap" },
       { rel: "icon", type: "image/png", href: "/favicon.png" },
     ],
@@ -129,9 +133,12 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <StoreProvider>
         <AccountStoreProvider>
-          <Outlet />
-          <Feedback />
-          <AccountFeedback />
+          <HelpProvider>
+            <Outlet />
+            <Feedback />
+            <AccountFeedback />
+            <HelpFeedback />
+          </HelpProvider>
         </AccountStoreProvider>
       </StoreProvider>
       <Toaster />

@@ -28,4 +28,13 @@ describe("App routing", () => {
     expect(router.matchRoutes('/shop').at(-1)?.routeId).toBe('/shop');
     expect(router.matchRoutes('/account/orders').at(-1)?.routeId).toBe('/account/orders');
   });
+
+  it("matches every Help and information page and its source previews", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const paths = ['/help', '/contact', '/request-product', '/about', '/privacy-policy', '/terms-of-service', '/refund-policy', '/message-received'];
+    for (const path of paths) expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
+    expect(router.matchRoutes('/help-centre').at(-1)?.routeId).toBe('/help-centre');
+    expect(router.matchRoutes('/preview/21-400').at(-1)?.routeId).toBe('/preview/$frame');
+    expect(router.matchRoutes('/preview/22-898').at(-1)?.routeId).toBe('/preview/$frame');
+  });
 });
