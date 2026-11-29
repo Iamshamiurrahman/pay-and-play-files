@@ -1,0 +1,8 @@
+.nf-viewport { position: relative; width: 100%; margin: 0 auto; overflow: hidden; }
+.nf-canvas { position: absolute; left: 0; top: 0; transform-origin: top left; }
+.nf-box, .nf-text, .nf-action { box-sizing: border-box; }
+.nf-text { font-optical-sizing: none; font-variation-settings: 'opsz' 14; }
+.nf-image { display: block; width: 100%; height: 100%; }
+.nf-action { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-align: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.nf-action > * { pointer-events: none; }
+.nf-action:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }

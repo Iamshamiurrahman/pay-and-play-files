@@ -14,4 +14,18 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("keeps unknown deep URLs in the root not-found handler", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes('/missing/deep/page');
+    expect(matches.at(-1)?.routeId).toBe(rootRouteId);
+    expect(router.routesById[rootRouteId]?.options.notFoundComponent).toBeTypeOf('function');
+  });
+
+  it("matches the 404 source preview without replacing shopping or account routes", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes('/404').at(-1)?.routeId).toBe('/404');
+    expect(router.matchRoutes('/shop').at(-1)?.routeId).toBe('/shop');
+    expect(router.matchRoutes('/account/orders').at(-1)?.routeId).toBe('/account/orders');
+  });
 });
