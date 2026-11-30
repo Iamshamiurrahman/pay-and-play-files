@@ -65,9 +65,11 @@ export default function MobileScenePage({frame}:{frame:string}){
   if(product&&a.some(p=>p.id==='19:1913')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*quantity);if(n.id.endsWith(';18:426'))return String(quantity);}
   if(frame==='19:1891'&&!card){if(t==='1 item in your cart'){const q=store.items.reduce((s,i)=>s+i.quantity,0)||1;return `${q} item${q===1?'':'s'} in your cart`;}if(t==='৳ 990')return money(n.id==='19:1948'?store.total||990:store.subtotal||990);}
   if(frame==='19:1660'&&t==='11 products'&&dynamicShop)t=filteredCards.length+' products';
-  if(isCheckout&&!card){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Rafi Hasan\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
+  if(isCheckout&&!card){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Your name\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
   if(frame==='19:1798'&&selected.id!=='canva'){t=t.replaceAll('Canva Pro',selected.name).replace('A bigger canvas for your ideas.',selected.name+' for your everyday.').replace('Design & Creative',selected.category).replace('Turn your ideas into something worth sharing.',selected.description).replace('A little more creative freedom.','More possibilities, every day.').replace('Bring presentations, social posts and everyday ideas together in one creative workspace.','Explore '+selected.name+' and review your access details before checkout.').replaceAll('৳ 990',money(selected.price));}
-  if(isOrder&&orderId==='TL-1048'&&savedOrder){t=t.replaceAll('Canva Pro',active.name).replaceAll('৳ 990',money(savedOrder.total));if(t==='bKash')t=savedOrder.payment;if(t.startsWith('Email:'))t=`Email: demo.${active.id}@example.com\nPassword: 5x-demo-2026\nLogin: ${active.login.replace('https://','').replace('www.','').replace(/\/$/,'')}`;}
+  if(isOrder&&orderId==='TL-1048'&&savedOrder){t=t.replaceAll('Canva Pro',active.name).replaceAll('৳ 990',money(savedOrder.total));if(t==='bKash')t=savedOrder.payment;if(t.includes('login details'))t=`Your ${active.name} login details
+appear here after your
+payment is verified.`;}
   if(frame==='22:726'&&n.id==='22:753'&&dynamicSearch)t=searchResults.length+' result'+(searchResults.length===1?'':'s')+' for “'+query+'”';
   return t;
  }
