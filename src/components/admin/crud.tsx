@@ -24,9 +24,18 @@ export function Crud({ table, title, fields, columns, invalidate }: { table: Tab
   const { data = [], isLoading } = useQuery({
     queryKey: ["admin", table],
     queryFn: async () => {
-      const { data, error } = await supabase.from(table).select("*").order("sort");
+      const cols = table === "products"
+        ? "id,name,slug,tagline,description,price,old_price,category_id,image_url,version,file_size,features,featured,active,sort,created_at"
+        : "*";
+      const { data, error } = await supabase.from(table).select(cols).order("sort");
       if (error) throw error;
-      return data as unknown as Row[];
+      const rows = data as unknown as Row[];
+      if (table === "products") {
+        const { data: urls } = await supabase.rpc("admin_product_download_urls");
+        const map = new Map((urls ?? []).map((u) => [u.id, u.download_url]));
+        rows.forEach((r) => { r["download_url"] = map.get(r.id) ?? null; });
+      }
+      return rows;
     },
   });
   const [edit, setEdit] = useState<Partial<Row> | null>(null);
