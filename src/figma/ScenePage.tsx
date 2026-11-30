@@ -26,7 +26,7 @@ import MobileScenePage from './mobile/MobileScenePage';
 import { screens as desktopScreens } from './screens';
 import { screens as mobileScreens } from './mobile/screens';
 const toMobile:Record<string,string>=Object.fromEntries(desktopScreens.map(d=>[d.id,mobileScreens.find(m=>m.path===d.path)?.id]).filter(e=>e[1]));
-function useIsMobile(){const [m,setM]=useState(false);useEffect(()=>{const q=window.matchMedia('(max-width: 767px)');const f=()=>setM(q.matches);f();q.addEventListener('change',f);return()=>q.removeEventListener('change',f);},[]);return m;}
+function useIsMobile(){const [m,setM]=useState(false);useEffect(()=>{const q=window.matchMedia('(max-width: 1199px)');const f=()=>setM(q.matches);f();q.addEventListener('change',f);return()=>q.removeEventListener('change',f);},[]);return m;}
 export default function ScenePage({frame}:{frame:string}){const mobile=useIsMobile();const mf=toMobile[frame];if(mobile&&mf)return <MobileScenePage key={mf} frame={mf}/>;return <DesktopScenePage key={frame} frame={frame}/>;}
 function DesktopScenePage({frame}:{frame:string}){
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();

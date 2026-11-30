@@ -33,7 +33,7 @@ export default function MobileScenePage({frame}:{frame:string}){
  const isOrder=['19:2256','19:2440','28:880','28:935'].includes(frame),isPayment=['64:887','64:971','64:1055'].includes(frame),isCheckout=isPayment||frame==='19:2165';
  const active=frame==='19:1798'?selected:isOrder?orderProduct:cartProduct;
  useEffect(()=>{setSearch(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));setFaq(null);document.title=original.name+' | 5xtools';},[frame,query,original.name]);
- useEffect(()=>{const el=viewport.current;if(!el)return;const resize=()=>setScale(Math.min(1,el.clientWidth/390));resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();},[]);
+ useEffect(()=>{const el=viewport.current;if(!el)return;const resize=()=>setScale(Math.min(1.5,el.clientWidth/390));resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();},[]);
  const graph=useMemo(()=>{const byId=new Map(original.nodes.map(n=>[n.id,n]));const children=new Map<string,DesignNode[]>();for(const n of original.nodes){if(n.parent){const a=children.get(n.parent)||[];a.push(n);children.set(n.parent,a);}}for(const a of children.values())a.sort((x,y)=>(x.order??0)-(y.order??0));const cache=new Map<string,string>();const text=(n:DesignNode):string=>{if(cache.has(n.id))return cache.get(n.id)!;const s=n.text??(children.get(n.id)||[]).map(text).join(' ').replace(/\s+/g,' ').trim();cache.set(n.id,s);return s;};return {byId,children,text};},[original]);
  function ancestors(n:DesignNode){const out:DesignNode[]=[];let p=n.parent?graph.byId.get(n.parent):undefined;while(p){out.push(p);p=p.parent?graph.byId.get(p.parent):undefined;}return out;}
  function nativeProduct(n:DesignNode){const label=graph.text(n);return products.find(p=>n.name.includes(p.name)||label.includes(p.name));}
@@ -141,5 +141,5 @@ export default function MobileScenePage({frame}:{frame:string}){
   if(n.type==='TEXT'){if(n.id===primary&&frame!=='31:991')return <h1 key={n.id} {...props}>{content}</h1>;if(Number(n.style.fontSize)>=24&&n.text!=='5xtools')return <h2 key={n.id} {...props}>{content}</h2>;return <span key={n.id} {...props}>{content}</span>;}
   return <div key={n.id} {...props}>{content}</div>;
  }
- return <main className="design-viewport mobile-viewport" ref={viewport} data-screen={frame} style={{height:pageHeight*scale}}>{frame==='31:991'&&<h1 className="sr-only">Navigation menu</h1>}<form ref={form} className="design-canvas" style={{width:390,height:pageHeight,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();if(frame==='19:2165')payment();else doSearch();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
+ return <main className="design-viewport mobile-viewport" ref={viewport} data-screen={frame} style={{maxWidth:585,height:pageHeight*scale}}>{frame==='31:991'&&<h1 className="sr-only">Navigation menu</h1>}<form ref={form} className="design-canvas" style={{width:390,height:pageHeight,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();if(frame==='19:2165')payment();else doSearch();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
 }

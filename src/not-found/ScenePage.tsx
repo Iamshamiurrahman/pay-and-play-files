@@ -27,7 +27,7 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   const viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
-    const media = window.matchMedia('(max-width:767px)');
+    const media = window.matchMedia('(max-width:1199px)');
     const update = () => setMobile(media.matches);
     update();
     media.addEventListener('change', update);
@@ -38,7 +38,7 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   useEffect(() => {
     const el = viewport.current;
     if (!el || !scene) return;
-    const update = () => setScale(Math.min(1, el.clientWidth / scene.width));
+    const update = () => setScale(Math.min(scene.width<600?1.5:1,el.clientWidth/scene.width));
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
@@ -110,5 +110,5 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
     if (n.type === 'TEXT') return <span key={n.id} {...props}>{content}</span>;
     return <div key={n.id} {...props}>{content}</div>;
   }
-  return <main className="nf-viewport" data-screen={frame} ref={viewport} style={{ maxWidth: scene.width, height: scene.height * scale }}><div className="nf-canvas" style={{ width: scene.width, height: scene.height, transform: `scale(${scale})` }}>{render(root)}</div></main>;
+  return <main className="nf-viewport" data-screen={frame} ref={viewport} style={{ maxWidth:scene.width<600?scene.width*1.5:scene.width, height: scene.height * scale }}><div className="nf-canvas" style={{ width: scene.width, height: scene.height, transform: `scale(${scale})` }}>{render(root)}</div></main>;
 }
