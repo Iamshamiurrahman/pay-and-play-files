@@ -1,0 +1,29 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+// Orders belong to the signed-in user's verified email; download links only for paid orders.
+export const getMyOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const email = String((context as any).claims?.email ?? "").toLowerCase();
+    if (!email) return { email: "", orders: [] };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: rows } = await supabaseAdmin
+      .from("orders")
+      .select("id,product_name,amount,status,created_at,product_id,payment_method")
+      .eq("email", email)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    const paidIds = (rows ?? []).filter((o) => o.status === "paid" && o.product_id).map((o) => o.product_id!);
+    const { data: prods } = paidIds.length
+      ? await supabaseAdmin.from("products").select("id,download_url").in("id", paidIds)
+      : { data: [] as { id: string; download_url: string | null }[] };
+    return {
+      email,
+      orders: (rows ?? []).map((o) => ({
+        id: o.id, product_name: o.product_name, amount: Number(o.amount), status: o.status,
+        created_at: o.created_at, payment_method: o.payment_method,
+        downloadUrl: o.status === "paid" ? prods?.find((p) => p.id === o.product_id)?.download_url ?? null : null,
+      })),
+    };
+  });

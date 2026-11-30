@@ -5,6 +5,7 @@ import type { DesignNode,DesignScene } from './scene-types';
 import { accountPages,frameToPath,type AccountKind } from './screens';
 import { useStore,validEmail,validWhatsApp,type FieldKey } from './store';
 import { urlParts } from './Helpers';
+import { supabase } from '@/integrations/supabase/client';
 const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import:'default'});
 const buttons=new Set(['3:190','3:192','3:194']);
 function matrix(style:CSSProperties){const m=String(style.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);return m?m[1].split(',').map(Number):[1,0,0,1,0,0];}
@@ -28,8 +29,8 @@ function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
  }
  function input(key:FieldKey){return form.current?.querySelector<HTMLInputElement>(`input[data-field="${key}"]`)||null;}
  function validate(keys:FieldKey[]){let first:HTMLInputElement|null=null;for(const key of keys){const el=input(key);if(!el)continue;el.setCustomValidity('');if(!el.checkValidity()){first ||= el;continue;}const value=store.values[key];if(key==='contact'&&!validEmail(value.trim())&&!validWhatsApp(value))el.setCustomValidity('Enter a valid email or Bangladesh WhatsApp number.');if(key==='whatsapp'&&!validWhatsApp(value))el.setCustomValidity('Enter a valid Bangladesh WhatsApp number.');if(key==='confirmPassword'&&value!==store.values.password)el.setCustomValidity('The two passwords must match.');if(!el.checkValidity())first ||= el;}if(first){first.reportValidity();return false;}return true;}
- function sendCode(){if(!validate(['contact']))return;store.setValue('code','');store.setPendingContact(null);notice('Preview sign-in code: 123456');go('/verify-code');}
- function verify(){if(!validate(['code']))return;if(store.values.code!=='123456'){const el=input('code');el?.setCustomValidity('Use 123456 in this frontend preview.');el?.reportValidity();return;}store.setSignedIn(true);store.setValue('code','');if(intent==='contact'&&store.pendingContact){store.setValues(old=>({...old,whatsapp:store.pendingContact!.whatsapp,loginEmail:store.pendingContact!.email}));store.setSavedProfile(old=>({...old,whatsapp:store.pendingContact!.whatsapp,loginEmail:store.pendingContact!.email}));store.setPendingContact(null);notice('Contact verified and saved in this preview.');go('/account/settings');}else{notice('Signed in to the demo account.');go('/account/orders');}}
+ function sendCode(){if(!validate(['contact']))return;const email=store.values.contact.trim().toLowerCase();const el=input('contact');if(!validEmail(email)){el?.setCustomValidity('Please use your email address — the one you gave at checkout.');el?.reportValidity();return;}store.setValue('code','');store.setPendingContact(null);void supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+'/account/orders'}}).then(({error})=>{if(error){notice('Could not send the code. Please wait a minute and try again.');return;}notice('We emailed you a sign-in code and link.');go('/verify-code');});}
+ function verify(){if(!validate(['code']))return;const email=store.values.contact.trim().toLowerCase();if(!validEmail(email)){go('/sign-in');return;}void supabase.auth.verifyOtp({email,token:store.values.code,type:'email'}).then(({error})=>{if(error){const el=input('code');el?.setCustomValidity('That code is wrong or expired.');el?.reportValidity();return;}store.setSignedIn(true);store.setValue('code','');go('/account/orders');});}
  function resetPassword(){if(!validate(['resetEmail']))return;notice('Preview reset link ready. No email was sent.','/new-password','Set a new password');go('/check-email');}
  function updatePassword(){if(!validate(['password','confirmPassword']))return;store.setValues(old=>({...old,password:'',confirmPassword:''}));notice('Password reset preview completed. Passwords are not stored.');go('/sign-in');}
  function saveProfile(){if(!validate(['name','email','phone']))return;store.setSavedProfile(old=>({...old,name:store.values.name,email:store.values.email,phone:store.values.phone}));notice('Profile details saved in this browser.');}
@@ -45,14 +46,14 @@ function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
   if(base==='Send sign-in code')return {label:base,run:sendCode};
   if(base==='Verify & view my orders')return {label:base,run:verify};
   if(base==='Use another number or email')return {label:base,run:()=>{store.setValue('code','');go(intent==='contact'?'/account/settings':'/sign-in');}};
-  if(base==='Didn’t receive it? Resend code')return {label:base,run:()=>{store.setValue('code','');notice('Preview code: 123456. No message was sent.');}};
+  if(base==='Didn’t receive it? Resend code')return {label:base,run:()=>{store.setValue('code','');sendCode();}};
   if(base==='Send reset link')return {label:base,run:resetPassword};
   if(base==='Resend reset link')return {label:base,run:()=>notice('Preview reset link ready.','/new-password','Set a new password')};
   if(base==='Update password')return {label:base,run:updatePassword};
   if(base==='Save changes')return {label:base,run:saveProfile};
   if(base==='Verify & save contact')return {label:base,run:verifyContact};
   if(base==='View account details'){const row=a.find(p=>p.component==='18:451'),orderId=row?graph.text(row).match(/TL-\d+/)?.[0]:'TL-1048';return {label:base,to:'/orders/'+orderId};}
-  if(base==='Sign out')return {label:base,run:()=>{store.setSignedIn(false);store.setValue('code','');notice('Signed out of the preview.');go('/sign-in');}};
+  if(base==='Sign out')return {label:base,run:()=>{void supabase.auth.signOut().then(()=>{store.setSignedIn(false);store.setValue('code','');go('/sign-in');});}};
   if(['Sign in','Back to sign in','Remembered it? Back to sign in','Sign in to my orders'].includes(base))return {label:base,to:'/sign-in'};
   if(['My account','Overview'].includes(base))return {label:base,to:'/account'};
   if(['My orders','View all orders','Explore my orders'].includes(base))return {label:base,to:'/account/orders'};

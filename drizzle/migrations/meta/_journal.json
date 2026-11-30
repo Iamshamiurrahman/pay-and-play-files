@@ -15,6 +15,13 @@
       "when": 1795809086694,
       "tag": "0001_site_settings_read_scope",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796001455521,
+      "tag": "0002_stop_auto_admin",
+      "breakpoints": true
     }
   ]
 }
