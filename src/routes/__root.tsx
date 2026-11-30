@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import figmaCss from "../figma/figma.css?url";
 import { StoreProvider } from "../figma/store";
 import { Feedback } from "../figma/Helpers";
+import { PayDialog } from "../figma/PayDialog";
 import { StoreProvider as AccountStoreProvider } from "../account/store";
 import { Feedback as AccountFeedback } from "../account/Helpers";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -136,6 +137,7 @@ function RootComponent() {
           <HelpProvider>
             <Outlet />
             <Feedback />
+            <PayDialog />
             <AccountFeedback />
             <HelpFeedback />
           </HelpProvider>

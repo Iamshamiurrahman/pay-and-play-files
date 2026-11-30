@@ -89,7 +89,7 @@ export default function MobileScenePage({frame}:{frame:string}){
   if(base==='Remove'){const p=product||cartProduct;return {label:'Remove '+p.name,run:()=>{store.setCart(old=>{const next={...old};delete next[p.id];return next;});go(store.items.length>1?'/cart':'/cart/empty');}};}
   if(base==='Continue to payment'||base==='02 Payment')return {label:base,run:payment};
   if(base==='Continue to checkout')return {label:base,to:'/checkout'};
-  if(base.startsWith('Pay ৳'))return {label:base,run:()=>{store.purchase(location.pathname.endsWith('nagad')?'Nagad':location.pathname.endsWith('cards')?'Cards':'bKash');go('/order/received');}};
+  if(base.startsWith('Pay ৳'))return {label:base,run:()=>store.setPayMethod(location.pathname.endsWith('nagad')?'Nagad':location.pathname.endsWith('cards')?'Cards':'bKash')};
   if(base==='Search')return {label:base,run:doSearch};
   if(base==='Copy details')return {label:base,run:copyDetails};
   if(base==='Download receipt')return {label:base,run:receipt};

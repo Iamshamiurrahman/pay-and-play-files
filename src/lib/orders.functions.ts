@@ -42,3 +42,35 @@ export const trackOrder = createServerFn({ method: "POST" })
     }
     return { found: true as const, order: { id: o.id, product_name: o.product_name, amount: o.amount, status: o.status, created_at: o.created_at }, downloadUrl };
   });
+
+const cartOrderSchema = z.object({
+  items: z.array(z.object({ slug: z.string().trim().min(1).max(60), quantity: z.number().int().min(1).max(20) })).min(1).max(20),
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().email().max(120),
+  phone: z.string().trim().min(6).max(20),
+  method: z.enum(["bkash", "nagad"]),
+  trxId: z.string().trim().min(4).max(40),
+});
+
+// Prices always come from the database, never from the browser.
+export const createCartOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => cartOrderSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const slugs = data.items.map((i) => i.slug);
+    const { data: rows } = await supabaseAdmin.from("products").select("id,slug,name,price,active").in("slug", slugs);
+    const rowsToInsert = data.items.map((i) => {
+      const p = rows?.find((r) => r.slug === i.slug && r.active);
+      if (!p) throw new Error("A product in your cart is no longer available.");
+      return {
+        product_id: p.id,
+        product_name: i.quantity > 1 ? `${p.name} × ${i.quantity}` : p.name,
+        amount: Number(p.price) * i.quantity,
+        customer_name: data.name, email: data.email.toLowerCase(), phone: data.phone,
+        payment_method: data.method, trx_id: data.trxId,
+      };
+    });
+    const { data: created, error } = await supabaseAdmin.from("orders").insert(rowsToInsert).select("id,amount");
+    if (error || !created) throw new Error("Could not place the order. Please try again.");
+    return { ids: created.map((o) => o.id), total: created.reduce((s, o) => s + Number(o.amount), 0) };
+  });
