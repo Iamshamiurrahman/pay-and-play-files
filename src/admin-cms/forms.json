@@ -1,0 +1,1120 @@
+{
+  "1": [],
+  "2": [],
+  "3": [
+    {
+      "id": "46:943",
+      "label": "Product name",
+      "value": "Canva Pro",
+      "textarea": false
+    },
+    {
+      "id": "46:956",
+      "label": "Short description",
+      "value": "Turn your ideas into something worth sharing.",
+      "textarea": true
+    },
+    {
+      "id": "46:998",
+      "label": "SEO title",
+      "value": "Canva Pro | 5xtools",
+      "textarea": false
+    },
+    {
+      "id": "46:1002",
+      "label": "Meta description",
+      "value": "Explore Canva Pro account access, features and delivery details at 5xtools.",
+      "textarea": true
+    },
+    {
+      "id": "46:1011",
+      "label": "Visibility",
+      "value": "Visible in store",
+      "textarea": false
+    },
+    {
+      "id": "46:1015",
+      "label": "Featured order",
+      "value": "2",
+      "textarea": false
+    },
+    {
+      "id": "46:1034",
+      "label": "Delivery type",
+      "value": "Account credentials",
+      "textarea": false
+    },
+    {
+      "id": "46:1038",
+      "label": "Stock policy",
+      "value": "One account per order",
+      "textarea": false
+    },
+    {
+      "id": "46:1046",
+      "label": "Low stock threshold",
+      "value": "5 accounts",
+      "textarea": false
+    },
+    {
+      "id": "46:948",
+      "label": "URL slug",
+      "value": "canva-pro",
+      "textarea": false
+    },
+    {
+      "id": "46:952",
+      "label": "Category",
+      "value": "Design & Creative",
+      "textarea": false
+    },
+    {
+      "id": "46:969",
+      "label": "Full description",
+      "value": "Bring presentations, social posts and everyday ideas together. Review the access type and delivery details before ordering.",
+      "textarea": true
+    },
+    {
+      "id": "110:996",
+      "label": "Storefront offer",
+      "value": "Account access \u00b7 \u09f3 990",
+      "textarea": false
+    }
+  ],
+  "4": [
+    {
+      "id": "46:1275",
+      "label": "Product name",
+      "value": "Enter product name",
+      "textarea": false
+    },
+    {
+      "id": "46:1288",
+      "label": "Short description",
+      "value": "A short summary for the storefront.",
+      "textarea": true
+    },
+    {
+      "id": "46:1330",
+      "label": "SEO title",
+      "value": "Product name | 5xtools",
+      "textarea": false
+    },
+    {
+      "id": "46:1334",
+      "label": "Meta description",
+      "value": "A useful description for search results.",
+      "textarea": true
+    },
+    {
+      "id": "46:1343",
+      "label": "Visibility",
+      "value": "Visible in store",
+      "textarea": false
+    },
+    {
+      "id": "46:1347",
+      "label": "Featured order",
+      "value": "2",
+      "textarea": false
+    },
+    {
+      "id": "46:1366",
+      "label": "Delivery type",
+      "value": "Account credentials",
+      "textarea": false
+    },
+    {
+      "id": "46:1370",
+      "label": "Stock policy",
+      "value": "One account per order",
+      "textarea": false
+    },
+    {
+      "id": "46:1378",
+      "label": "Low stock threshold",
+      "value": "5 accounts",
+      "textarea": false
+    },
+    {
+      "id": "46:1280",
+      "label": "URL slug",
+      "value": "product-url",
+      "textarea": false
+    },
+    {
+      "id": "46:1284",
+      "label": "Category",
+      "value": "Select category",
+      "textarea": false
+    },
+    {
+      "id": "46:1301",
+      "label": "Full description",
+      "value": "Bring presentations, social posts and everyday ideas together. Review the access type and delivery details before ordering.",
+      "textarea": true
+    },
+    {
+      "id": "110:1004",
+      "label": "Storefront offer",
+      "value": "Account access \u00b7 \u09f3 990",
+      "textarea": false
+    }
+  ],
+  "5": [
+    {
+      "id": "46:1623",
+      "label": "Plan name",
+      "value": "Annual",
+      "textarea": false
+    },
+    {
+      "id": "46:1627",
+      "label": "Duration",
+      "value": "1 year",
+      "textarea": false
+    },
+    {
+      "id": "46:1632",
+      "label": "Selling price (BDT)",
+      "value": "990",
+      "textarea": false
+    },
+    {
+      "id": "46:1636",
+      "label": "Purchase cost (BDT)",
+      "value": "650",
+      "textarea": false
+    },
+    {
+      "id": "46:1641",
+      "label": "Account stock pool",
+      "value": "Canva Pro / Annual",
+      "textarea": false
+    },
+    {
+      "id": "46:1645",
+      "label": "Access type",
+      "value": "Account access",
+      "textarea": false
+    },
+    {
+      "id": "46:1650",
+      "label": "Minimum quantity",
+      "value": "1",
+      "textarea": false
+    },
+    {
+      "id": "46:1654",
+      "label": "Maximum quantity",
+      "value": "1",
+      "textarea": false
+    }
+  ],
+  "6": [],
+  "7": [
+    {
+      "id": "46:2128",
+      "label": "Category name",
+      "value": "Design & Creative",
+      "textarea": false
+    },
+    {
+      "id": "46:2132",
+      "label": "URL slug",
+      "value": "design-creative",
+      "textarea": false
+    },
+    {
+      "id": "46:2136",
+      "label": "Parent category",
+      "value": "None",
+      "textarea": false
+    },
+    {
+      "id": "46:2140",
+      "label": "Description",
+      "value": "Design and creative tools such as Canva and Figma. Keep each product in the category that describes its main use.",
+      "textarea": true
+    },
+    {
+      "id": "46:2145",
+      "label": "Sort order",
+      "value": "2",
+      "textarea": false
+    },
+    {
+      "id": "46:2149",
+      "label": "Visibility",
+      "value": "Published",
+      "textarea": false
+    }
+  ],
+  "8": [],
+  "9": [
+    {
+      "id": "46:2679",
+      "label": "Complete account information",
+      "value": "Email: new.gpt@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: chatgpt.com",
+      "textarea": true
+    },
+    {
+      "id": "46:2689",
+      "label": "Internal note (not sent to buyer)",
+      "value": "Purchased from supplier. Ready for assignment.",
+      "textarea": true
+    },
+    {
+      "id": "46:2699",
+      "label": "Assignment policy",
+      "value": "Single order",
+      "textarea": false
+    },
+    {
+      "id": "46:2703",
+      "label": "Supplier reference",
+      "value": "SUP-2026-104",
+      "textarea": false
+    },
+    {
+      "id": "46:2707",
+      "label": "Unit cost (BDT)",
+      "value": "1,400",
+      "textarea": false
+    },
+    {
+      "id": "46:2671",
+      "label": "Product",
+      "value": "ChatGPT Plus",
+      "textarea": false
+    },
+    {
+      "id": "46:2675",
+      "label": "Plan",
+      "value": "1 month / Account access",
+      "textarea": false
+    }
+  ],
+  "10": [
+    {
+      "id": "46:2930",
+      "label": "Account records",
+      "value": "Email: first.gpt@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: chatgpt.com\n---\nEmail: second.gpt@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: chatgpt.com\n---\nEmail: first.gpt@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: chatgpt.com",
+      "textarea": true
+    },
+    {
+      "id": "46:2922",
+      "label": "Product",
+      "value": "ChatGPT Plus",
+      "textarea": false
+    },
+    {
+      "id": "46:2926",
+      "label": "Plan",
+      "value": "1 month / Account access",
+      "textarea": false
+    }
+  ],
+  "11": [],
+  "12": [],
+  "13": [
+    {
+      "id": "47:3308",
+      "label": "Internal note",
+      "value": "Add a note for your team\u2026",
+      "textarea": false
+    }
+  ],
+  "14": [
+    {
+      "id": "47:3596",
+      "label": "Complete account information",
+      "value": "Email: new.gpt@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: chatgpt.com",
+      "textarea": true
+    },
+    {
+      "id": "47:3601",
+      "label": "Delivery note (optional)",
+      "value": "Your account is ready to use.",
+      "textarea": false
+    }
+  ],
+  "15": [
+    {
+      "id": "47:3870",
+      "label": "Internal note",
+      "value": "Add a note for your team\u2026",
+      "textarea": false
+    }
+  ],
+  "16": [
+    {
+      "id": "47:4152",
+      "label": "Internal note",
+      "value": "Add a note for your team\u2026",
+      "textarea": false
+    }
+  ],
+  "17": [],
+  "18": [
+    {
+      "id": "47:4739",
+      "label": "Internal notes",
+      "value": "Keep order and support context here. These notes are visible only to the team.",
+      "textarea": true
+    },
+    {
+      "id": "47:4722",
+      "label": "Full name",
+      "value": "Rafi H.",
+      "textarea": false
+    },
+    {
+      "id": "47:4726",
+      "label": "Email address",
+      "value": "rafi@example.com",
+      "textarea": false
+    },
+    {
+      "id": "47:4731",
+      "label": "Phone",
+      "value": "Not provided",
+      "textarea": false
+    },
+    {
+      "id": "47:4735",
+      "label": "Account status",
+      "value": "Active",
+      "textarea": false
+    }
+  ],
+  "19": [],
+  "20": [],
+  "21": [],
+  "22": [
+    {
+      "id": "47:5753",
+      "label": "Decision",
+      "value": "Approve refund",
+      "textarea": false
+    },
+    {
+      "id": "47:5757",
+      "label": "Amount (BDT)",
+      "value": "990",
+      "textarea": false
+    },
+    {
+      "id": "47:5761",
+      "label": "Reason for decision",
+      "value": "Account issue confirmed after support review.",
+      "textarea": true
+    }
+  ],
+  "23": [],
+  "24": [
+    {
+      "id": "47:6245",
+      "label": "Coupon code",
+      "value": "CREATE20",
+      "textarea": false
+    },
+    {
+      "id": "47:6249",
+      "label": "Discount type",
+      "value": "Percentage",
+      "textarea": false
+    },
+    {
+      "id": "47:6254",
+      "label": "Discount value",
+      "value": "20%",
+      "textarea": false
+    },
+    {
+      "id": "47:6258",
+      "label": "Maximum discount (BDT)",
+      "value": "500",
+      "textarea": false
+    },
+    {
+      "id": "47:6263",
+      "label": "Minimum order (BDT)",
+      "value": "990",
+      "textarea": false
+    },
+    {
+      "id": "47:6267",
+      "label": "Eligible category",
+      "value": "Design & Creative",
+      "textarea": false
+    },
+    {
+      "id": "47:6272",
+      "label": "Total usage limit",
+      "value": "50",
+      "textarea": false
+    },
+    {
+      "id": "47:6276",
+      "label": "Limit per customer",
+      "value": "1",
+      "textarea": false
+    },
+    {
+      "id": "47:6281",
+      "label": "Starts",
+      "value": "1 Dec 2026",
+      "textarea": false
+    },
+    {
+      "id": "47:6285",
+      "label": "Ends",
+      "value": "31 Dec 2026",
+      "textarea": false
+    }
+  ],
+  "25": [],
+  "26": [
+    {
+      "id": "49:6212",
+      "label": "Section type",
+      "value": "Editorial hero",
+      "textarea": false
+    },
+    {
+      "id": "49:6216",
+      "label": "Headline",
+      "value": "A little upgrade.\nA lot more you.",
+      "textarea": true
+    },
+    {
+      "id": "49:6220",
+      "label": "Supporting text",
+      "value": "The tools you love for creating, working and unwinding. Find your next favourite, all in one place.",
+      "textarea": true
+    },
+    {
+      "id": "49:6233",
+      "label": "Secondary action",
+      "value": "How it works / #how-it-works",
+      "textarea": false
+    },
+    {
+      "id": "49:6248",
+      "label": "Page title",
+      "value": "Homepage",
+      "textarea": false
+    },
+    {
+      "id": "49:6252",
+      "label": "URL slug",
+      "value": "/",
+      "textarea": false
+    },
+    {
+      "id": "49:6256",
+      "label": "SEO title",
+      "value": "5xtools | Digital tools",
+      "textarea": false
+    },
+    {
+      "id": "49:6260",
+      "label": "Background",
+      "value": "Warm cream",
+      "textarea": false
+    },
+    {
+      "id": "49:6264",
+      "label": "Desktop layout",
+      "value": "Split hero",
+      "textarea": false
+    },
+    {
+      "id": "49:6268",
+      "label": "Mobile layout",
+      "value": "Stacked",
+      "textarea": false
+    },
+    {
+      "id": "49:6225",
+      "label": "Button label",
+      "value": "Explore the store",
+      "textarea": false
+    },
+    {
+      "id": "49:6229",
+      "label": "Link",
+      "value": "/shop",
+      "textarea": false
+    }
+  ],
+  "27": [
+    {
+      "id": "49:6515",
+      "label": "Page",
+      "value": "Homepage",
+      "textarea": false
+    },
+    {
+      "id": "49:6519",
+      "label": "Visibility",
+      "value": "Published",
+      "textarea": false
+    },
+    {
+      "id": "49:6523",
+      "label": "Publish timing",
+      "value": "Now",
+      "textarea": false
+    }
+  ],
+  "28": [
+    {
+      "id": "49:6830",
+      "label": "Footer tagline",
+      "value": "Good tools. More possibilities.",
+      "textarea": false
+    },
+    {
+      "id": "49:6834",
+      "label": "Copyright",
+      "value": "\u00a9 2026 5xtools. All rights reserved.",
+      "textarea": false
+    },
+    {
+      "id": "49:6738",
+      "label": "Label",
+      "value": "Shop all",
+      "textarea": false
+    },
+    {
+      "id": "49:6742",
+      "label": "URL",
+      "value": "/shop",
+      "textarea": false
+    },
+    {
+      "id": "49:6747",
+      "label": "Label",
+      "value": "AI Assistants",
+      "textarea": false
+    },
+    {
+      "id": "49:6751",
+      "label": "URL",
+      "value": "/category/ai-assistants",
+      "textarea": false
+    },
+    {
+      "id": "49:6756",
+      "label": "Label",
+      "value": "Design & Creative",
+      "textarea": false
+    },
+    {
+      "id": "49:6760",
+      "label": "URL",
+      "value": "/category/design",
+      "textarea": false
+    },
+    {
+      "id": "49:6765",
+      "label": "Label",
+      "value": "Entertainment",
+      "textarea": false
+    },
+    {
+      "id": "49:6769",
+      "label": "URL",
+      "value": "/category/entertainment",
+      "textarea": false
+    },
+    {
+      "id": "49:6795",
+      "label": "Label",
+      "value": "About",
+      "textarea": false
+    },
+    {
+      "id": "49:6799",
+      "label": "URL",
+      "value": "/about",
+      "textarea": false
+    },
+    {
+      "id": "49:6804",
+      "label": "Label",
+      "value": "Help centre",
+      "textarea": false
+    },
+    {
+      "id": "49:6808",
+      "label": "URL",
+      "value": "/help",
+      "textarea": false
+    },
+    {
+      "id": "49:6813",
+      "label": "Label",
+      "value": "Contact",
+      "textarea": false
+    },
+    {
+      "id": "49:6817",
+      "label": "URL",
+      "value": "/contact",
+      "textarea": false
+    },
+    {
+      "id": "49:6822",
+      "label": "Label",
+      "value": "Refund policy",
+      "textarea": false
+    },
+    {
+      "id": "49:6826",
+      "label": "URL",
+      "value": "/refund-policy",
+      "textarea": false
+    }
+  ],
+  "29": [],
+  "30": [
+    {
+      "id": "49:7324",
+      "label": "Asset title",
+      "value": "Canva logo",
+      "textarea": false
+    },
+    {
+      "id": "49:7328",
+      "label": "File name",
+      "value": "canva.svg",
+      "textarea": false
+    },
+    {
+      "id": "49:7332",
+      "label": "Alt text",
+      "value": "Canva Pro logo",
+      "textarea": true
+    },
+    {
+      "id": "49:7336",
+      "label": "Folder",
+      "value": "Product marks",
+      "textarea": false
+    }
+  ],
+  "31": [],
+  "32": [
+    {
+      "id": "49:7843",
+      "label": "Question",
+      "value": "How will I get my account?",
+      "textarea": false
+    },
+    {
+      "id": "49:7847",
+      "label": "Answer",
+      "value": "After payment, your complete account information appears on the confirmation page. You can find the same details later in My orders. Use Copy details to copy the complete block in one step.",
+      "textarea": true
+    },
+    {
+      "id": "49:7852",
+      "label": "Category",
+      "value": "Delivery",
+      "textarea": false
+    },
+    {
+      "id": "49:7856",
+      "label": "Sort order",
+      "value": "2",
+      "textarea": false
+    }
+  ],
+  "33": [
+    {
+      "id": "49:8084",
+      "label": "Page title",
+      "value": "Privacy policy",
+      "textarea": false
+    },
+    {
+      "id": "49:8088",
+      "label": "URL",
+      "value": "/privacy",
+      "textarea": false
+    },
+    {
+      "id": "49:8101",
+      "label": "Content",
+      "value": "Information you provide\nAccount and checkout details connect your orders, account information and support requests.\n\nOrders and communications\nYour order updates and delivery information are available from your account.\n\nQuestions\nContact support if you need help understanding information connected to your order.",
+      "textarea": true
+    },
+    {
+      "id": "49:8105",
+      "label": "SEO title",
+      "value": "Privacy policy | 5xtools",
+      "textarea": false
+    },
+    {
+      "id": "49:8113",
+      "label": "Last reviewed",
+      "value": "29 Nov 2026",
+      "textarea": false
+    },
+    {
+      "id": "49:8117",
+      "label": "Reviewed by",
+      "value": "Store owner",
+      "textarea": false
+    }
+  ],
+  "34": [],
+  "35": [
+    {
+      "id": "49:8592",
+      "label": "Message",
+      "value": "Hi Rafi, please confirm which step is not working. You can copy all login details from the account box in your order history.",
+      "textarea": true
+    },
+    {
+      "id": "49:8608",
+      "label": "Status",
+      "value": "Open",
+      "textarea": false
+    },
+    {
+      "id": "49:8612",
+      "label": "Assigned to",
+      "value": "Support team",
+      "textarea": false
+    },
+    {
+      "id": "49:8616",
+      "label": "Priority",
+      "value": "Normal",
+      "textarea": false
+    }
+  ],
+  "36": [
+    {
+      "id": "49:8897",
+      "label": "Customer note",
+      "value": "Looking for a personal plan for research and writing.",
+      "textarea": true
+    },
+    {
+      "id": "49:8889",
+      "label": "Email",
+      "value": "buyer.one@example.com",
+      "textarea": false
+    },
+    {
+      "id": "49:8893",
+      "label": "Preferred plan",
+      "value": "Monthly",
+      "textarea": false
+    }
+  ],
+  "37": [],
+  "38": [
+    {
+      "id": "50:8952",
+      "label": "Store description",
+      "value": "Digital essentials for work, creativity and everyday life.",
+      "textarea": true
+    },
+    {
+      "id": "50:8956",
+      "label": "Default language",
+      "value": "English",
+      "textarea": false
+    },
+    {
+      "id": "50:8926",
+      "label": "Business name",
+      "value": "5xtools",
+      "textarea": false
+    },
+    {
+      "id": "50:8930",
+      "label": "Store title",
+      "value": "Digital tools & subscriptions",
+      "textarea": false
+    },
+    {
+      "id": "50:8935",
+      "label": "Support email",
+      "value": "support@example.com",
+      "textarea": false
+    },
+    {
+      "id": "50:8939",
+      "label": "Business location",
+      "value": "Bangladesh",
+      "textarea": false
+    },
+    {
+      "id": "50:8944",
+      "label": "Currency",
+      "value": "BDT / Bangladeshi taka",
+      "textarea": false
+    },
+    {
+      "id": "50:8948",
+      "label": "Time zone",
+      "value": "Asia / Dhaka",
+      "textarea": false
+    },
+    {
+      "id": "50:8971",
+      "label": "Primary colour",
+      "value": "#D94B25",
+      "textarea": false
+    },
+    {
+      "id": "50:8977",
+      "label": "Store status",
+      "value": "Private preview",
+      "textarea": false
+    }
+  ],
+  "39": [
+    {
+      "id": "50:9206",
+      "label": "Gateway provider",
+      "value": "Choose payment provider",
+      "textarea": false
+    },
+    {
+      "id": "50:9219",
+      "label": "Signing secret",
+      "value": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+      "textarea": false
+    },
+    {
+      "id": "50:9223",
+      "label": "Mode",
+      "value": "Test mode",
+      "textarea": false
+    },
+    {
+      "id": "50:9254",
+      "label": "Display currency",
+      "value": "BDT",
+      "textarea": false
+    },
+    {
+      "id": "50:9258",
+      "label": "Additional fee",
+      "value": "0",
+      "textarea": false
+    },
+    {
+      "id": "50:9211",
+      "label": "Merchant ID",
+      "value": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+      "textarea": false
+    },
+    {
+      "id": "50:9215",
+      "label": "API key",
+      "value": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+      "textarea": false
+    }
+  ],
+  "40": [
+    {
+      "id": "50:9526",
+      "label": "Stock assignment",
+      "value": "Oldest available first",
+      "textarea": false
+    },
+    {
+      "id": "50:9530",
+      "label": "Stock usage",
+      "value": "Single order per account",
+      "textarea": false
+    }
+  ],
+  "41": [
+    {
+      "id": "50:9831",
+      "label": "Subject",
+      "value": "Your 5xtools account is ready",
+      "textarea": false
+    },
+    {
+      "id": "50:9835",
+      "label": "Message",
+      "value": "Hi {{customer_name}},\n\nYour order {{order_number}} is ready. Open your order details to find your complete account information and copy it in one step.\n\nView order: {{order_link}}\n\nThank you,\n5xtools",
+      "textarea": true
+    }
+  ],
+  "42": [
+    {
+      "id": "50:10139",
+      "label": "Role",
+      "value": "Fulfilment",
+      "textarea": false
+    },
+    {
+      "id": "50:10131",
+      "label": "Name",
+      "value": "New team member",
+      "textarea": false
+    },
+    {
+      "id": "50:10135",
+      "label": "Email",
+      "value": "team@example.com",
+      "textarea": false
+    }
+  ],
+  "43": [],
+  "44": [],
+  "45": [
+    {
+      "id": "50:10851",
+      "label": "Work email",
+      "value": "admin@example.com",
+      "textarea": false
+    },
+    {
+      "id": "50:10855",
+      "label": "Password",
+      "value": "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+      "textarea": false
+    }
+  ],
+  "46": [
+    {
+      "id": "50:10888",
+      "label": "Verification code",
+      "value": "000 000",
+      "textarea": false
+    }
+  ],
+  "47": [
+    {
+      "id": "50:10920",
+      "label": "Work email",
+      "value": "admin@example.com",
+      "textarea": false
+    }
+  ],
+  "48": [],
+  "49": [],
+  "50": [
+    {
+      "id": "50:11624",
+      "label": "Replacement stock",
+      "value": "ACC-024 / Canva Pro Annual",
+      "textarea": false
+    },
+    {
+      "id": "50:11628",
+      "label": "Complete account block",
+      "value": "Email: canva.new@example.com\nPassword: \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\nLogin: canva.com/login",
+      "textarea": true
+    },
+    {
+      "id": "50:11632",
+      "label": "Reason for replacement",
+      "value": "Original account access issue confirmed by support.",
+      "textarea": true
+    }
+  ],
+  "51": [],
+  "52": [
+    {
+      "id": "54:11260",
+      "label": "Internal note",
+      "value": "Add a note for your team\u2026",
+      "textarea": false
+    }
+  ],
+  "53": [
+    {
+      "id": "54:11723",
+      "label": "Product name",
+      "value": "Canva Pro",
+      "textarea": false
+    },
+    {
+      "id": "54:11727",
+      "label": "Short description",
+      "value": "Turn your ideas into something worth sharing.",
+      "textarea": true
+    },
+    {
+      "id": "54:11742",
+      "label": "SEO title",
+      "value": "Canva Pro | 5xtools",
+      "textarea": false
+    },
+    {
+      "id": "54:11743",
+      "label": "Meta description",
+      "value": "Explore Canva Pro account access, features and delivery details at 5xtools.",
+      "textarea": true
+    },
+    {
+      "id": "54:11748",
+      "label": "Visibility",
+      "value": "Visible in store",
+      "textarea": false
+    },
+    {
+      "id": "54:11749",
+      "label": "Featured order",
+      "value": "2",
+      "textarea": false
+    },
+    {
+      "id": "54:11760",
+      "label": "Delivery type",
+      "value": "Account credentials",
+      "textarea": false
+    },
+    {
+      "id": "54:11761",
+      "label": "Stock policy",
+      "value": "One account per order",
+      "textarea": false
+    },
+    {
+      "id": "54:11763",
+      "label": "Low stock threshold",
+      "value": "5 accounts",
+      "textarea": false
+    },
+    {
+      "id": "54:11725",
+      "label": "URL slug",
+      "value": "canva-pro",
+      "textarea": false
+    },
+    {
+      "id": "54:11726",
+      "label": "Category",
+      "value": "Design & Creative",
+      "textarea": false
+    },
+    {
+      "id": "54:11733",
+      "label": "Full description",
+      "value": "Bring presentations, social posts and everyday ideas together. Review the access type and delivery details before ordering.",
+      "textarea": true
+    },
+    {
+      "id": "110:1012",
+      "label": "Storefront offer",
+      "value": "Account access \u00b7 \u09f3 990",
+      "textarea": false
+    }
+  ],
+  "54": []
+}

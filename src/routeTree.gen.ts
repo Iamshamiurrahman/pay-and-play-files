@@ -33,6 +33,7 @@ import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as VerifyCodeRouteImport } from './routes/verify-code'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountCreatedRouteImport } from './routes/account.created'
 import { Route as AccountOrdersRouteImport } from './routes/account.orders'
@@ -50,11 +51,13 @@ import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
 import { Route as SearchIndexRouteImport } from './routes/search.index'
 import { Route as SearchEmptyRouteImport } from './routes/search.empty'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedAdminBannersRouteImport } from './routes/_authenticated/admin.banners'
-import { Route as AuthenticatedAdminCategoriesRouteImport } from './routes/_authenticated/admin.categories'
-import { Route as AuthenticatedAdminOrdersRouteImport } from './routes/_authenticated/admin.orders'
-import { Route as AuthenticatedAdminProductsRouteImport } from './routes/_authenticated/admin.products'
-import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as AuthenticatedAdminSlugRouteImport } from './routes/_authenticated/admin.$slug'
+import { Route as AuthenticatedManageIndexRouteImport } from './routes/_authenticated/manage.index'
+import { Route as AuthenticatedManageBannersRouteImport } from './routes/_authenticated/manage.banners'
+import { Route as AuthenticatedManageCategoriesRouteImport } from './routes/_authenticated/manage.categories'
+import { Route as AuthenticatedManageOrdersRouteImport } from './routes/_authenticated/manage.orders'
+import { Route as AuthenticatedManageProductsRouteImport } from './routes/_authenticated/manage.products'
+import { Route as AuthenticatedManageSettingsRouteImport } from './routes/_authenticated/manage.settings'
 import { Route as CheckoutPaymentBkashRouteImport } from './routes/checkout.payment.bkash'
 import { Route as CheckoutPaymentCardsRouteImport } from './routes/checkout.payment.cards'
 import { Route as CheckoutPaymentNagadRouteImport } from './routes/checkout.payment.nagad'
@@ -178,6 +181,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedManageRoute = AuthenticatedManageRouteImport.update({
+  id: '/manage',
+  path: '/manage',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/account/',
   path: '/account/',
@@ -263,35 +271,46 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
-const AuthenticatedAdminBannersRoute =
-  AuthenticatedAdminBannersRouteImport.update({
+const AuthenticatedAdminSlugRoute = AuthenticatedAdminSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedManageIndexRoute =
+  AuthenticatedManageIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedManageRoute,
+  } as any)
+const AuthenticatedManageBannersRoute =
+  AuthenticatedManageBannersRouteImport.update({
     id: '/banners',
     path: '/banners',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    getParentRoute: () => AuthenticatedManageRoute,
   } as any)
-const AuthenticatedAdminCategoriesRoute =
-  AuthenticatedAdminCategoriesRouteImport.update({
+const AuthenticatedManageCategoriesRoute =
+  AuthenticatedManageCategoriesRouteImport.update({
     id: '/categories',
     path: '/categories',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    getParentRoute: () => AuthenticatedManageRoute,
   } as any)
-const AuthenticatedAdminOrdersRoute =
-  AuthenticatedAdminOrdersRouteImport.update({
+const AuthenticatedManageOrdersRoute =
+  AuthenticatedManageOrdersRouteImport.update({
     id: '/orders',
     path: '/orders',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    getParentRoute: () => AuthenticatedManageRoute,
   } as any)
-const AuthenticatedAdminProductsRoute =
-  AuthenticatedAdminProductsRouteImport.update({
+const AuthenticatedManageProductsRoute =
+  AuthenticatedManageProductsRouteImport.update({
     id: '/products',
     path: '/products',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    getParentRoute: () => AuthenticatedManageRoute,
   } as any)
-const AuthenticatedAdminSettingsRoute =
-  AuthenticatedAdminSettingsRouteImport.update({
+const AuthenticatedManageSettingsRoute =
+  AuthenticatedManageSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
-    getParentRoute: () => AuthenticatedAdminRoute,
+    getParentRoute: () => AuthenticatedManageRoute,
   } as any)
 const CheckoutPaymentBkashRoute = CheckoutPaymentBkashRouteImport.update({
   id: '/checkout/payment/bkash',
@@ -333,6 +352,7 @@ export interface FileRoutesByFullPath {
   '/track': typeof TrackRoute
   '/verify-code': typeof VerifyCodeRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/manage': typeof AuthenticatedManageRouteWithChildren
   '/account/created': typeof AccountCreatedRoute
   '/account/orders': typeof AccountOrdersRoute
   '/account/settings': typeof AccountSettingsRoute
@@ -349,15 +369,17 @@ export interface FileRoutesByFullPath {
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/search/': typeof SearchIndexRoute
-  '/admin/banners': typeof AuthenticatedAdminBannersRoute
-  '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
-  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
-  '/admin/products': typeof AuthenticatedAdminProductsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/$slug': typeof AuthenticatedAdminSlugRoute
+  '/manage/banners': typeof AuthenticatedManageBannersRoute
+  '/manage/categories': typeof AuthenticatedManageCategoriesRoute
+  '/manage/orders': typeof AuthenticatedManageOrdersRoute
+  '/manage/products': typeof AuthenticatedManageProductsRoute
+  '/manage/settings': typeof AuthenticatedManageSettingsRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/manage/': typeof AuthenticatedManageIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -398,15 +420,17 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/search': typeof SearchIndexRoute
-  '/admin/banners': typeof AuthenticatedAdminBannersRoute
-  '/admin/categories': typeof AuthenticatedAdminCategoriesRoute
-  '/admin/orders': typeof AuthenticatedAdminOrdersRoute
-  '/admin/products': typeof AuthenticatedAdminProductsRoute
-  '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/admin/$slug': typeof AuthenticatedAdminSlugRoute
+  '/manage/banners': typeof AuthenticatedManageBannersRoute
+  '/manage/categories': typeof AuthenticatedManageCategoriesRoute
+  '/manage/orders': typeof AuthenticatedManageOrdersRoute
+  '/manage/products': typeof AuthenticatedManageProductsRoute
+  '/manage/settings': typeof AuthenticatedManageSettingsRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/manage': typeof AuthenticatedManageIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -434,6 +458,7 @@ export interface FileRoutesById {
   '/track': typeof TrackRoute
   '/verify-code': typeof VerifyCodeRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/manage': typeof AuthenticatedManageRouteWithChildren
   '/account/created': typeof AccountCreatedRoute
   '/account/orders': typeof AccountOrdersRoute
   '/account/settings': typeof AccountSettingsRoute
@@ -450,15 +475,17 @@ export interface FileRoutesById {
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/search/': typeof SearchIndexRoute
-  '/_authenticated/admin/banners': typeof AuthenticatedAdminBannersRoute
-  '/_authenticated/admin/categories': typeof AuthenticatedAdminCategoriesRoute
-  '/_authenticated/admin/orders': typeof AuthenticatedAdminOrdersRoute
-  '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRoute
-  '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/_authenticated/admin/$slug': typeof AuthenticatedAdminSlugRoute
+  '/_authenticated/manage/banners': typeof AuthenticatedManageBannersRoute
+  '/_authenticated/manage/categories': typeof AuthenticatedManageCategoriesRoute
+  '/_authenticated/manage/orders': typeof AuthenticatedManageOrdersRoute
+  '/_authenticated/manage/products': typeof AuthenticatedManageProductsRoute
+  '/_authenticated/manage/settings': typeof AuthenticatedManageSettingsRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/manage/': typeof AuthenticatedManageIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -486,6 +513,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/verify-code'
     | '/admin'
+    | '/manage'
     | '/account/created'
     | '/account/orders'
     | '/account/settings'
@@ -502,15 +530,17 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/orders/'
     | '/search/'
-    | '/admin/banners'
-    | '/admin/categories'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/settings'
+    | '/admin/$slug'
+    | '/manage/banners'
+    | '/manage/categories'
+    | '/manage/orders'
+    | '/manage/products'
+    | '/manage/settings'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
     | '/admin/'
+    | '/manage/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -551,15 +581,17 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/orders'
     | '/search'
-    | '/admin/banners'
-    | '/admin/categories'
-    | '/admin/orders'
-    | '/admin/products'
-    | '/admin/settings'
+    | '/admin/$slug'
+    | '/manage/banners'
+    | '/manage/categories'
+    | '/manage/orders'
+    | '/manage/products'
+    | '/manage/settings'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
     | '/admin'
+    | '/manage'
   id:
     | '__root__'
     | '/'
@@ -586,6 +618,7 @@ export interface FileRouteTypes {
     | '/track'
     | '/verify-code'
     | '/_authenticated/admin'
+    | '/_authenticated/manage'
     | '/account/created'
     | '/account/orders'
     | '/account/settings'
@@ -602,15 +635,17 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/orders/'
     | '/search/'
-    | '/_authenticated/admin/banners'
-    | '/_authenticated/admin/categories'
-    | '/_authenticated/admin/orders'
-    | '/_authenticated/admin/products'
-    | '/_authenticated/admin/settings'
+    | '/_authenticated/admin/$slug'
+    | '/_authenticated/manage/banners'
+    | '/_authenticated/manage/categories'
+    | '/_authenticated/manage/orders'
+    | '/_authenticated/manage/products'
+    | '/_authenticated/manage/settings'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
     | '/_authenticated/admin/'
+    | '/_authenticated/manage/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -828,6 +863,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/manage': {
+      id: '/_authenticated/manage'
+      path: '/manage'
+      fullPath: '/manage'
+      preLoaderRoute: typeof AuthenticatedManageRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/account/': {
       id: '/account/'
       path: '/account'
@@ -947,40 +989,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
-    '/_authenticated/admin/banners': {
-      id: '/_authenticated/admin/banners'
+    '/_authenticated/admin/$slug': {
+      id: '/_authenticated/admin/$slug'
+      path: '/$slug'
+      fullPath: '/admin/$slug'
+      preLoaderRoute: typeof AuthenticatedAdminSlugRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/manage/': {
+      id: '/_authenticated/manage/'
+      path: '/'
+      fullPath: '/manage/'
+      preLoaderRoute: typeof AuthenticatedManageIndexRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
+    }
+    '/_authenticated/manage/banners': {
+      id: '/_authenticated/manage/banners'
       path: '/banners'
-      fullPath: '/admin/banners'
-      preLoaderRoute: typeof AuthenticatedAdminBannersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/manage/banners'
+      preLoaderRoute: typeof AuthenticatedManageBannersRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
     }
-    '/_authenticated/admin/categories': {
-      id: '/_authenticated/admin/categories'
+    '/_authenticated/manage/categories': {
+      id: '/_authenticated/manage/categories'
       path: '/categories'
-      fullPath: '/admin/categories'
-      preLoaderRoute: typeof AuthenticatedAdminCategoriesRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/manage/categories'
+      preLoaderRoute: typeof AuthenticatedManageCategoriesRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
     }
-    '/_authenticated/admin/orders': {
-      id: '/_authenticated/admin/orders'
+    '/_authenticated/manage/orders': {
+      id: '/_authenticated/manage/orders'
       path: '/orders'
-      fullPath: '/admin/orders'
-      preLoaderRoute: typeof AuthenticatedAdminOrdersRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/manage/orders'
+      preLoaderRoute: typeof AuthenticatedManageOrdersRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
     }
-    '/_authenticated/admin/products': {
-      id: '/_authenticated/admin/products'
+    '/_authenticated/manage/products': {
+      id: '/_authenticated/manage/products'
       path: '/products'
-      fullPath: '/admin/products'
-      preLoaderRoute: typeof AuthenticatedAdminProductsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/manage/products'
+      preLoaderRoute: typeof AuthenticatedManageProductsRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
     }
-    '/_authenticated/admin/settings': {
-      id: '/_authenticated/admin/settings'
+    '/_authenticated/manage/settings': {
+      id: '/_authenticated/manage/settings'
       path: '/settings'
-      fullPath: '/admin/settings'
-      preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/manage/settings'
+      preLoaderRoute: typeof AuthenticatedManageSettingsRouteImport
+      parentRoute: typeof AuthenticatedManageRoute
     }
     '/checkout/payment/bkash': {
       id: '/checkout/payment/bkash'
@@ -1007,32 +1063,47 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminBannersRoute: typeof AuthenticatedAdminBannersRoute
-  AuthenticatedAdminCategoriesRoute: typeof AuthenticatedAdminCategoriesRoute
-  AuthenticatedAdminOrdersRoute: typeof AuthenticatedAdminOrdersRoute
-  AuthenticatedAdminProductsRoute: typeof AuthenticatedAdminProductsRoute
-  AuthenticatedAdminSettingsRoute: typeof AuthenticatedAdminSettingsRoute
+  AuthenticatedAdminSlugRoute: typeof AuthenticatedAdminSlugRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminBannersRoute: AuthenticatedAdminBannersRoute,
-  AuthenticatedAdminCategoriesRoute: AuthenticatedAdminCategoriesRoute,
-  AuthenticatedAdminOrdersRoute: AuthenticatedAdminOrdersRoute,
-  AuthenticatedAdminProductsRoute: AuthenticatedAdminProductsRoute,
-  AuthenticatedAdminSettingsRoute: AuthenticatedAdminSettingsRoute,
+  AuthenticatedAdminSlugRoute: AuthenticatedAdminSlugRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedManageRouteChildren {
+  AuthenticatedManageBannersRoute: typeof AuthenticatedManageBannersRoute
+  AuthenticatedManageCategoriesRoute: typeof AuthenticatedManageCategoriesRoute
+  AuthenticatedManageOrdersRoute: typeof AuthenticatedManageOrdersRoute
+  AuthenticatedManageProductsRoute: typeof AuthenticatedManageProductsRoute
+  AuthenticatedManageSettingsRoute: typeof AuthenticatedManageSettingsRoute
+  AuthenticatedManageIndexRoute: typeof AuthenticatedManageIndexRoute
+}
+
+const AuthenticatedManageRouteChildren: AuthenticatedManageRouteChildren = {
+  AuthenticatedManageBannersRoute: AuthenticatedManageBannersRoute,
+  AuthenticatedManageCategoriesRoute: AuthenticatedManageCategoriesRoute,
+  AuthenticatedManageOrdersRoute: AuthenticatedManageOrdersRoute,
+  AuthenticatedManageProductsRoute: AuthenticatedManageProductsRoute,
+  AuthenticatedManageSettingsRoute: AuthenticatedManageSettingsRoute,
+  AuthenticatedManageIndexRoute: AuthenticatedManageIndexRoute,
+}
+
+const AuthenticatedManageRouteWithChildren =
+  AuthenticatedManageRoute._addFileChildren(AuthenticatedManageRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedManageRoute: typeof AuthenticatedManageRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedManageRoute: AuthenticatedManageRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

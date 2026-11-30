@@ -1,0 +1,434 @@
+[
+  {
+    "id": "46:2",
+    "name": "Admin / 01 Overview",
+    "number": 1,
+    "width": 1440,
+    "height": 1384,
+    "nodes": 240
+  },
+  {
+    "id": "46:448",
+    "name": "Admin / 02 Products",
+    "number": 2,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 245
+  },
+  {
+    "id": "46:727",
+    "name": "Admin / 03 Product editor",
+    "number": 3,
+    "width": 1440,
+    "height": 1739,
+    "nodes": 256
+  },
+  {
+    "id": "46:1059",
+    "name": "Admin / 04 Add product",
+    "number": 4,
+    "width": 1440,
+    "height": 1739,
+    "nodes": 256
+  },
+  {
+    "id": "46:1388",
+    "name": "Admin / 05 Product plans",
+    "number": 5,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 206
+  },
+  {
+    "id": "46:1673",
+    "name": "Admin / 06 Categories",
+    "number": 6,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 185
+  },
+  {
+    "id": "46:1922",
+    "name": "Admin / 07 Category editor",
+    "number": 7,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 165
+  },
+  {
+    "id": "46:2166",
+    "name": "Admin / 08 Account stock",
+    "number": 8,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 224
+  },
+  {
+    "id": "46:2464",
+    "name": "Admin / 09 Add account",
+    "number": 9,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 177
+  },
+  {
+    "id": "46:2717",
+    "name": "Admin / 10 Bulk stock import",
+    "number": 10,
+    "width": 1440,
+    "height": 1220,
+    "nodes": 197
+  },
+  {
+    "id": "46:2986",
+    "name": "Admin / 11 Stock record",
+    "number": 11,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 170
+  },
+  {
+    "id": "47:2774",
+    "name": "Admin / 12 Orders",
+    "number": 12,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 220
+  },
+  {
+    "id": "47:3068",
+    "name": "Admin / 13 Paid order / Awaiting delivery",
+    "number": 13,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 197
+  },
+  {
+    "id": "47:3350",
+    "name": "Admin / 14 Deliver account",
+    "number": 14,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 202
+  },
+  {
+    "id": "47:3632",
+    "name": "Admin / 15 Delivered order / Canva",
+    "number": 15,
+    "width": 1440,
+    "height": 1223,
+    "nodes": 206
+  },
+  {
+    "id": "47:3914",
+    "name": "Admin / 16 Delivered order / ChatGPT",
+    "number": 16,
+    "width": 1440,
+    "height": 1223,
+    "nodes": 206
+  },
+  {
+    "id": "47:4196",
+    "name": "Admin / 17 Customers",
+    "number": 17,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 192
+  },
+  {
+    "id": "47:4463",
+    "name": "Admin / 18 Customer details",
+    "number": 18,
+    "width": 1440,
+    "height": 1214,
+    "nodes": 210
+  },
+  {
+    "id": "47:4748",
+    "name": "Admin / 19 Payments",
+    "number": 19,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 211
+  },
+  {
+    "id": "47:5034",
+    "name": "Admin / 20 Payment details",
+    "number": 20,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 164
+  },
+  {
+    "id": "47:5279",
+    "name": "Admin / 21 Refunds",
+    "number": 21,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 167
+  },
+  {
+    "id": "47:5524",
+    "name": "Admin / 22 Refund review",
+    "number": 22,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 172
+  },
+  {
+    "id": "47:5777",
+    "name": "Admin / 23 Coupons",
+    "number": 23,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 185
+  },
+  {
+    "id": "47:6038",
+    "name": "Admin / 24 Coupon editor",
+    "number": 24,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 185
+  },
+  {
+    "id": "49:5696",
+    "name": "Admin / 25 Website pages",
+    "number": 25,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 206
+  },
+  {
+    "id": "49:5979",
+    "name": "Admin / 26 Homepage editor",
+    "number": 26,
+    "width": 1440,
+    "height": 1240,
+    "nodes": 238
+  },
+  {
+    "id": "49:6287",
+    "name": "Admin / 27 Publish review",
+    "number": 27,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 165
+  },
+  {
+    "id": "49:6531",
+    "name": "Admin / 28 Navigation editor",
+    "number": 28,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 222
+  },
+  {
+    "id": "49:6846",
+    "name": "Admin / 29 Media library",
+    "number": 29,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 185
+  },
+  {
+    "id": "49:7115",
+    "name": "Admin / 30 Media details",
+    "number": 30,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 151
+  },
+  {
+    "id": "49:7344",
+    "name": "Admin / 31 FAQs and policies",
+    "number": 31,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 219
+  },
+  {
+    "id": "49:7637",
+    "name": "Admin / 32 FAQ editor",
+    "number": 32,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 165
+  },
+  {
+    "id": "49:7878",
+    "name": "Admin / 33 Policy editor",
+    "number": 33,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 172
+  },
+  {
+    "id": "49:8131",
+    "name": "Admin / 34 Support inbox",
+    "number": 34,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 174
+  },
+  {
+    "id": "49:8382",
+    "name": "Admin / 35 Support ticket",
+    "number": 35,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 175
+  },
+  {
+    "id": "49:8633",
+    "name": "Admin / 36 Product requests",
+    "number": 36,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 196
+  },
+  {
+    "id": "49:8906",
+    "name": "Admin / 37 Reports",
+    "number": 37,
+    "width": 1440,
+    "height": 1346,
+    "nodes": 237
+  },
+  {
+    "id": "50:8708",
+    "name": "Admin / 38 Store settings",
+    "number": 38,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 206
+  },
+  {
+    "id": "50:8991",
+    "name": "Admin / 39 Payment settings",
+    "number": 39,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 192
+  },
+  {
+    "id": "50:9264",
+    "name": "Admin / 40 Delivery automation",
+    "number": 40,
+    "width": 1440,
+    "height": 1544,
+    "nodes": 230
+  },
+  {
+    "id": "50:9562",
+    "name": "Admin / 41 Notifications",
+    "number": 41,
+    "width": 1440,
+    "height": 1330,
+    "nodes": 216
+  },
+  {
+    "id": "50:9851",
+    "name": "Admin / 42 Team and roles",
+    "number": 42,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 222
+  },
+  {
+    "id": "50:10145",
+    "name": "Admin / 43 Role permissions",
+    "number": 43,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 258
+  },
+  {
+    "id": "50:10554",
+    "name": "Admin / 44 Activity log",
+    "number": 44,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 201
+  },
+  {
+    "id": "50:10829",
+    "name": "Admin / 45 Sign in",
+    "number": 45,
+    "width": 1440,
+    "height": 1000,
+    "nodes": 38
+  },
+  {
+    "id": "50:10866",
+    "name": "Admin / 46 Verify access",
+    "number": 46,
+    "width": 1440,
+    "height": 1000,
+    "nodes": 31
+  },
+  {
+    "id": "50:10898",
+    "name": "Admin / 47 Reset admin access",
+    "number": 47,
+    "width": 1440,
+    "height": 1000,
+    "nodes": 31
+  },
+  {
+    "id": "50:10930",
+    "name": "Admin / 48 Restricted access",
+    "number": 48,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 130
+  },
+  {
+    "id": "50:11182",
+    "name": "Admin / 49 Out of stock queue",
+    "number": 49,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 153
+  },
+  {
+    "id": "50:11420",
+    "name": "Admin / 50 Replacement delivery",
+    "number": 50,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 163
+  },
+  {
+    "id": "54:11168",
+    "name": "Admin / 51 Available stock record",
+    "number": 51,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 170
+  },
+  {
+    "id": "54:11215",
+    "name": "Admin / 52 Replacement delivered",
+    "number": 52,
+    "width": 1440,
+    "height": 1223,
+    "nodes": 206
+  },
+  {
+    "id": "54:11702",
+    "name": "Admin / 53 Archive product confirmation",
+    "number": 53,
+    "width": 1440,
+    "height": 1739,
+    "nodes": 265
+  },
+  {
+    "id": "70:12251",
+    "name": "Admin / 54 Assigned stock record / ChatGPT",
+    "number": 54,
+    "width": 1440,
+    "height": 1200,
+    "nodes": 170
+  }
+]

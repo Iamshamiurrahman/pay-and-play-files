@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { taka } from "@/lib/queries";
 
-export const Route = createFileRoute("/_authenticated/admin/orders")({ component: Orders });
+export const Route = createFileRoute("/_authenticated/manage/orders")({ component: Orders });
 
 const statuses = [{ v: "pending", l: "পেন্ডিং" }, { v: "paid", l: "পেইড" }, { v: "cancelled", l: "বাতিল" }];
 

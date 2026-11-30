@@ -1,0 +1,1163 @@
+{
+  "products": {
+    "headers": [
+      "Product",
+      "Category",
+      "Plans / Stock",
+      "Storefront price",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "PRD-001",
+        "cells": [
+          "Canva Pro\nPRD-001",
+          "Design & Creative",
+          "2 plans \u00b7 6 available",
+          "\u09f3 990",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-002",
+        "cells": [
+          "ChatGPT Plus\nPRD-002",
+          "AI Assistants",
+          "1 plan \u00b7 8 available",
+          "\u09f3 1,990",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-003",
+        "cells": [
+          "Spotify Premium\nPRD-003",
+          "Entertainment",
+          "1 plan \u00b7 12 available",
+          "\u09f3 249",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-004",
+        "cells": [
+          "Claude Pro\nPRD-004",
+          "AI Assistants",
+          "1 plan \u00b7 0 available",
+          "\u09f3 2,190",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-005",
+        "cells": [
+          "Notion Plus\nPRD-005",
+          "Productivity",
+          "1 plan \u00b7 3 available",
+          "\u09f3 899",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-006",
+        "cells": [
+          "Figma Professional\nPRD-006",
+          "Design & Creative",
+          "1 plan \u00b7 2 available",
+          "\u09f3 1,590",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-007",
+        "cells": [
+          "Netflix\nPRD-007",
+          "Entertainment",
+          "Manual delivery",
+          "\u09f3 399",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-008",
+        "cells": [
+          "Lovable\nPRD-008",
+          "AI Builders",
+          "Manual delivery",
+          "\u09f3 1,990",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-009",
+        "cells": [
+          "Bolt\nPRD-009",
+          "AI Builders",
+          "Manual delivery",
+          "\u09f3 1,490",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-010",
+        "cells": [
+          "Gemini\nPRD-010",
+          "AI Assistants",
+          "Manual delivery",
+          "\u09f3 1,190",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PRD-011",
+        "cells": [
+          "Prime Video\nPRD-011",
+          "Entertainment",
+          "Manual delivery",
+          "\u09f3 299",
+          "Published",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "plans": {
+    "headers": [
+      "Plan",
+      "Duration",
+      "Price / Cost",
+      "Stock pool",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "PLANS-001",
+        "cells": [
+          "Monthly",
+          "1 month",
+          "\u09f3 199 / \u09f3 120",
+          "Canva monthly",
+          "Active",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PLANS-002",
+        "cells": [
+          "Annual",
+          "1 year",
+          "\u09f3 990 / \u09f3 650",
+          "Canva annual",
+          "Active",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "categories": {
+    "headers": [
+      "Category",
+      "Examples",
+      "Products",
+      "Sort order",
+      "Visibility",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "CATEGORIES-001",
+        "cells": [
+          "AI Builders",
+          "Lovable \u00b7 Bolt",
+          "2 products",
+          "1",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "CATEGORIES-002",
+        "cells": [
+          "AI Assistants",
+          "ChatGPT \u00b7 Claude \u00b7 Gemini",
+          "3 products",
+          "2",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "CATEGORIES-003",
+        "cells": [
+          "Design & Creative",
+          "Canva \u00b7 Figma",
+          "2 products",
+          "3",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "CATEGORIES-004",
+        "cells": [
+          "Entertainment",
+          "Netflix \u00b7 Prime Video \u00b7 Spotify",
+          "3 products",
+          "4",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "CATEGORIES-005",
+        "cells": [
+          "Productivity",
+          "Notion",
+          "1 product",
+          "5",
+          "Published",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "stock": {
+    "headers": [
+      "Account record",
+      "Product",
+      "Plan",
+      "Added",
+      "State",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "ACC-026",
+        "cells": [
+          "ACC-026\nnew.gpt@example.com",
+          "ChatGPT Plus",
+          "1 month",
+          "29 Nov 2026",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "ACC-025",
+        "cells": [
+          "ACC-025\nmusic.new@example.com",
+          "Spotify Premium",
+          "1 month",
+          "29 Nov 2026",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "ACC-024",
+        "cells": [
+          "ACC-024\ncanva.new@example.com",
+          "Canva Pro",
+          "1 year",
+          "28 Nov 2026",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "ACC-014",
+        "cells": [
+          "ACC-014\ndemo@example.com",
+          "Canva Pro",
+          "1 year",
+          "26 Nov 2026",
+          "Assigned",
+          "View"
+        ]
+      },
+      {
+        "id": "ACC-013",
+        "cells": [
+          "ACC-013\nreserved@example.com",
+          "ChatGPT Plus",
+          "1 month",
+          "26 Nov 2026",
+          "Reserved",
+          "View"
+        ]
+      },
+      {
+        "id": "ACC-012",
+        "cells": [
+          "ACC-012\nold.account@example.com",
+          "Canva Pro",
+          "1 year",
+          "25 Nov 2026",
+          "Retired",
+          "View"
+        ]
+      }
+    ]
+  },
+  "orders": {
+    "headers": [
+      "Order / Payment",
+      "Customer",
+      "Product",
+      "Total",
+      "Fulfilment",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "TL-1049",
+        "cells": [
+          "TL-1049\nPaid",
+          "Nadia K.\nnadia@example.com",
+          "ChatGPT Plus",
+          "\u09f3 1,990",
+          "Awaiting delivery",
+          "View"
+        ]
+      },
+      {
+        "id": "TL-1048",
+        "cells": [
+          "TL-1048\nPaid",
+          "Rafi H.\nrafi@example.com",
+          "Canva Pro",
+          "\u09f3 990",
+          "Delivered",
+          "View"
+        ]
+      },
+      {
+        "id": "TL-1050",
+        "cells": [
+          "TL-1050\nPending",
+          "Mira S.\nmira@example.com",
+          "Spotify Premium",
+          "\u09f3 249",
+          "Awaiting payment",
+          "View"
+        ]
+      },
+      {
+        "id": "TL-1009",
+        "cells": [
+          "TL-1009\nPaid",
+          "Tanvir A.\ntanvir@example.com",
+          "Canva Pro",
+          "\u09f3 990",
+          "Refund requested",
+          "Review"
+        ]
+      },
+      {
+        "id": "TL-1047",
+        "cells": [
+          "TL-1047\nPaid",
+          "Tania R.\ntania@example.com",
+          "Notion Plus",
+          "\u09f3 899",
+          "Delivered",
+          "View"
+        ]
+      },
+      {
+        "id": "TL-1046",
+        "cells": [
+          "TL-1046\nFailed",
+          "Nabil K.\nnabil@example.com",
+          "Claude Pro",
+          "\u09f3 2,190",
+          "Failed",
+          "View"
+        ]
+      }
+    ]
+  },
+  "customers": {
+    "headers": [
+      "Customer",
+      "Email",
+      "Orders",
+      "Total spent",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "CUS-001",
+        "cells": [
+          "Rafi H.\nCUS-001",
+          "rafi@example.com",
+          "3 orders",
+          "\u09f3 1,638",
+          "Active",
+          "View"
+        ]
+      },
+      {
+        "id": "CUS-002",
+        "cells": [
+          "Nadia K.\nCUS-002",
+          "nadia@example.com",
+          "4 orders",
+          "\u09f3 5,970",
+          "Active",
+          "View"
+        ]
+      },
+      {
+        "id": "CUS-003",
+        "cells": [
+          "Mira S.\nCUS-003",
+          "mira@example.com",
+          "1 order",
+          "\u09f3 249",
+          "Active",
+          "View"
+        ]
+      },
+      {
+        "id": "CUS-004",
+        "cells": [
+          "Tania R.\nCUS-004",
+          "tania@example.com",
+          "2 orders",
+          "\u09f3 1,798",
+          "Active",
+          "View"
+        ]
+      },
+      {
+        "id": "CUS-005",
+        "cells": [
+          "Nabil K.\nCUS-005",
+          "nabil@example.com",
+          "1 order",
+          "\u09f3 0",
+          "Inactive",
+          "View"
+        ]
+      }
+    ]
+  },
+  "payments": {
+    "headers": [
+      "Transaction",
+      "Order / Customer",
+      "Method",
+      "Amount",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "PAY-1049",
+        "cells": [
+          "PAY-1049",
+          "TL-1049 / Nadia K.",
+          "bKash",
+          "\u09f3 1,990",
+          "Paid",
+          "View"
+        ]
+      },
+      {
+        "id": "PAY-1048",
+        "cells": [
+          "PAY-1048",
+          "TL-1048 / Rafi H.",
+          "bKash",
+          "\u09f3 990",
+          "Paid",
+          "View"
+        ]
+      },
+      {
+        "id": "PAY-1050",
+        "cells": [
+          "PAY-1050",
+          "TL-1050 / Mira S.",
+          "Nagad",
+          "\u09f3 249",
+          "Pending",
+          "View"
+        ]
+      },
+      {
+        "id": "PAY-1046",
+        "cells": [
+          "PAY-1046",
+          "TL-1046 / Nabil K.",
+          "Card",
+          "\u09f3 2,190",
+          "Failed",
+          "View"
+        ]
+      },
+      {
+        "id": "PAY-1002",
+        "cells": [
+          "PAY-1002",
+          "TL-1002 / Sumi R.",
+          "Nagad",
+          "\u09f3 249",
+          "Refunded",
+          "View"
+        ]
+      }
+    ]
+  },
+  "refunds": {
+    "headers": [
+      "Request",
+      "Order / Customer",
+      "Product",
+      "Requested",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "RF-001",
+        "cells": [
+          "RF-001\n29 Nov 2026",
+          "TL-1009 / Tanvir A.",
+          "Canva Pro",
+          "\u09f3 990",
+          "Needs review",
+          "Review"
+        ]
+      },
+      {
+        "id": "RF-002",
+        "cells": [
+          "RF-002\n28 Nov 2026",
+          "TL-1002 / Sumi R.",
+          "Spotify Premium",
+          "\u09f3 249",
+          "Approved",
+          "Review"
+        ]
+      }
+    ]
+  },
+  "coupons": {
+    "headers": [
+      "Code",
+      "Discount",
+      "Eligibility",
+      "Usage",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "COUPONS-001",
+        "cells": [
+          "WELCOME10",
+          "10% off",
+          "All products",
+          "16 / 100",
+          "Active",
+          "Edit"
+        ]
+      },
+      {
+        "id": "COUPONS-002",
+        "cells": [
+          "CREATE20",
+          "20% off",
+          "Design & Creative",
+          "08 / 50",
+          "Active",
+          "Edit"
+        ]
+      },
+      {
+        "id": "COUPONS-003",
+        "cells": [
+          "AI15",
+          "\u09f3 150 off",
+          "AI products",
+          "12 / 100",
+          "Active",
+          "Edit"
+        ]
+      },
+      {
+        "id": "COUPONS-004",
+        "cells": [
+          "YEAR2027",
+          "15% off",
+          "All products",
+          "0 / 100",
+          "Draft",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "pages": {
+    "headers": [
+      "Page",
+      "URL",
+      "Template",
+      "Updated",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "PAGES-001",
+        "cells": [
+          "Homepage",
+          "/",
+          "Storefront",
+          "29 Nov 2026",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PAGES-002",
+        "cells": [
+          "About 5xtools",
+          "/about",
+          "Content page",
+          "28 Nov 2026",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PAGES-003",
+        "cells": [
+          "Help centre",
+          "/help",
+          "FAQ collection",
+          "28 Nov 2026",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PAGES-004",
+        "cells": [
+          "Contact",
+          "/contact",
+          "Contact form",
+          "27 Nov 2026",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PAGES-005",
+        "cells": [
+          "Privacy policy",
+          "/privacy",
+          "Policy page",
+          "29 Nov 2026",
+          "Draft",
+          "Edit"
+        ]
+      },
+      {
+        "id": "PAGES-006",
+        "cells": [
+          "Refund policy",
+          "/refund-policy",
+          "Policy page",
+          "29 Nov 2026",
+          "Draft",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "faqs": {
+    "headers": [
+      "Question",
+      "Category",
+      "Shown on",
+      "Order",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "FAQS-001",
+        "cells": [
+          "How do I choose a plan?",
+          "Plans",
+          "Home / Help",
+          "1",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "FAQS-002",
+        "cells": [
+          "How will I get my account?",
+          "Delivery",
+          "Home / Help",
+          "2",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "FAQS-003",
+        "cells": [
+          "Can I copy login details?",
+          "Delivery",
+          "Help",
+          "3",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "FAQS-004",
+        "cells": [
+          "Which payments can I use?",
+          "Payments",
+          "Home / Help",
+          "4",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "FAQS-005",
+        "cells": [
+          "How do I track my order?",
+          "Orders",
+          "Help",
+          "5",
+          "Published",
+          "Edit"
+        ]
+      },
+      {
+        "id": "FAQS-006",
+        "cells": [
+          "Where are my past purchases?",
+          "Account",
+          "Help",
+          "6",
+          "Published",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "tickets": {
+    "headers": [
+      "Ticket / Subject",
+      "Customer",
+      "Order",
+      "Updated",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "SUP-001",
+        "cells": [
+          "SUP-001\nCannot sign in",
+          "Rafi H.",
+          "TL-1048",
+          "Today \u00b7 3:50 PM",
+          "Open",
+          "Reply"
+        ]
+      },
+      {
+        "id": "SUP-002",
+        "cells": [
+          "SUP-002\nPayment still pending",
+          "Mira S.",
+          "TL-1050",
+          "Today \u00b7 3:40 PM",
+          "Open",
+          "Reply"
+        ]
+      },
+      {
+        "id": "SUP-003",
+        "cells": [
+          "SUP-003\nWhere are my details?",
+          "Nadia K.",
+          "TL-1049",
+          "Today \u00b7 3:35 PM",
+          "Open",
+          "Reply"
+        ]
+      }
+    ]
+  },
+  "requests": {
+    "headers": [
+      "Request / Product",
+      "Customer email",
+      "Preferred plan",
+      "Received",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "REQ-001",
+        "cells": [
+          "REQ-001 / Claude",
+          "buyer.one@example.com",
+          "Monthly",
+          "29 Nov 2026",
+          "New",
+          "Review"
+        ]
+      },
+      {
+        "id": "REQ-002",
+        "cells": [
+          "REQ-002 / Adobe",
+          "buyer.two@example.com",
+          "Annual",
+          "28 Nov 2026",
+          "New",
+          "Review"
+        ]
+      },
+      {
+        "id": "REQ-003",
+        "cells": [
+          "REQ-003 / Perplexity",
+          "buyer.three@example.com",
+          "Monthly",
+          "27 Nov 2026",
+          "Reviewed",
+          "View"
+        ]
+      }
+    ]
+  },
+  "reports": {
+    "headers": [
+      "Product",
+      "Delivered orders",
+      "Gross sales",
+      "Period",
+      "Stock state",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "REPORTS-001",
+        "cells": [
+          "ChatGPT Plus",
+          "33 orders",
+          "\u09f3 65,670",
+          "Last 6 weeks",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "REPORTS-002",
+        "cells": [
+          "Canva Pro",
+          "47 orders",
+          "\u09f3 21,218",
+          "Last 6 weeks",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "REPORTS-003",
+        "cells": [
+          "Spotify Premium",
+          "25 orders",
+          "\u09f3 6,225",
+          "Last 6 weeks",
+          "Available",
+          "View"
+        ]
+      },
+      {
+        "id": "REPORTS-004",
+        "cells": [
+          "Notion Plus",
+          "5 orders",
+          "\u09f3 4,495",
+          "Last 6 weeks",
+          "Low stock",
+          "View"
+        ]
+      },
+      {
+        "id": "REPORTS-005",
+        "cells": [
+          "Figma Professional",
+          "3 orders",
+          "\u09f3 4,770",
+          "Last 6 weeks",
+          "Low stock",
+          "View"
+        ]
+      },
+      {
+        "id": "REPORTS-006",
+        "cells": [
+          "Claude Pro",
+          "3 orders",
+          "\u09f3 6,570",
+          "Last 6 weeks",
+          "Out of stock",
+          "View"
+        ]
+      }
+    ]
+  },
+  "rules": {
+    "headers": [
+      "Trigger",
+      "Condition",
+      "Action",
+      "Timing / follow-up",
+      "Rule",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "RULES-001",
+        "cells": [
+          "Checkout continued",
+          "Name + WhatsApp + email",
+          "Create or link account",
+          "Before payment",
+          "Enabled",
+          "Edit"
+        ]
+      },
+      {
+        "id": "RULES-002",
+        "cells": [
+          "Payment confirmed",
+          "Stock available",
+          "Assign & deliver",
+          "Immediately",
+          "Enabled",
+          "Edit"
+        ]
+      },
+      {
+        "id": "RULES-003",
+        "cells": [
+          "Payment confirmed",
+          "Out of stock",
+          "Queue order",
+          "Immediately + notify",
+          "Enabled",
+          "Edit"
+        ]
+      },
+      {
+        "id": "RULES-004",
+        "cells": [
+          "Payment pending",
+          "Any stock",
+          "No delivery",
+          "Wait for payment",
+          "Enabled",
+          "Edit"
+        ]
+      },
+      {
+        "id": "RULES-005",
+        "cells": [
+          "Replacement approved",
+          "Authorised staff",
+          "Assign new record",
+          "After approval",
+          "Enabled",
+          "Edit"
+        ]
+      }
+    ]
+  },
+  "team": {
+    "headers": [
+      "Member",
+      "Email",
+      "Role",
+      "Last active",
+      "Status",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "TEAM-001",
+        "cells": [
+          "Store owner",
+          "owner@example.com",
+          "Owner",
+          "Today",
+          "Active",
+          "Manage"
+        ]
+      },
+      {
+        "id": "TEAM-002",
+        "cells": [
+          "Store manager",
+          "manager@example.com",
+          "Manager",
+          "Today",
+          "Active",
+          "Manage"
+        ]
+      },
+      {
+        "id": "TEAM-003",
+        "cells": [
+          "Fulfilment staff",
+          "delivery@example.com",
+          "Fulfilment",
+          "Today",
+          "Active",
+          "Manage"
+        ]
+      },
+      {
+        "id": "TEAM-004",
+        "cells": [
+          "Content editor",
+          "content@example.com",
+          "Content editor",
+          "Yesterday",
+          "Active",
+          "Manage"
+        ]
+      },
+      {
+        "id": "TEAM-005",
+        "cells": [
+          "Support agent",
+          "support@example.com",
+          "Support",
+          "Today",
+          "Active",
+          "Manage"
+        ]
+      },
+      {
+        "id": "TEAM-006",
+        "cells": [
+          "New team member",
+          "invite@example.com",
+          "Support",
+          "Not yet",
+          "Invited",
+          "Resend"
+        ]
+      }
+    ]
+  },
+  "activity": {
+    "headers": [
+      "Time",
+      "Actor",
+      "Action",
+      "Target",
+      "Result",
+      "Manage"
+    ],
+    "rows": [
+      {
+        "id": "ACTIVITY-001",
+        "cells": [
+          "29 Nov / 3:47 PM",
+          "Fulfilment staff",
+          "Delivered account",
+          "TL-1048",
+          "Success",
+          "Details"
+        ]
+      },
+      {
+        "id": "ACTIVITY-002",
+        "cells": [
+          "29 Nov / 3:45 PM",
+          "Store admin",
+          "Added stock",
+          "ACC-026",
+          "Success",
+          "Details"
+        ]
+      },
+      {
+        "id": "ACTIVITY-003",
+        "cells": [
+          "29 Nov / 3:40 PM",
+          "Content editor",
+          "Saved page draft",
+          "Homepage",
+          "Success",
+          "Details"
+        ]
+      },
+      {
+        "id": "ACTIVITY-004",
+        "cells": [
+          "29 Nov / 3:35 PM",
+          "Store owner",
+          "Changed role",
+          "Support agent",
+          "Success",
+          "Details"
+        ]
+      },
+      {
+        "id": "ACTIVITY-005",
+        "cells": [
+          "28 Nov / 4:10 PM",
+          "Manager",
+          "Updated plan price",
+          "Canva Annual",
+          "Success",
+          "Details"
+        ]
+      },
+      {
+        "id": "ACTIVITY-006",
+        "cells": [
+          "28 Nov / 3:50 PM",
+          "Content editor",
+          "Attempted stock view",
+          "Account stock",
+          "Denied",
+          "Details"
+        ]
+      }
+    ]
+  }
+}

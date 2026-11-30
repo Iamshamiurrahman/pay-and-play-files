@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Crud } from "@/components/admin/crud";
 import { categoriesQuery, taka } from "@/lib/queries";
 
-export const Route = createFileRoute("/_authenticated/admin/products")({ component: Products });
+export const Route = createFileRoute("/_authenticated/manage/products")({ component: Products });
 
 function Products() {
   const { data: cats = [] } = useQuery(categoriesQuery);
