@@ -19,7 +19,7 @@ function PayInner(){
     setBusy(true);
     try{const r=await send({data:{items:store.items.map(i=>({slug:i.product.id,quantity:i.quantity})),name,email,phone,method:method==='Nagad'?'nagad':'bkash',trxId:trx}});
       store.setCustomer({name,whatsapp:phone,email});
-      store.completeOrder(method,r.ids,r.total);store.setPayMethod(null);navigate({to:'/order/received'});
+      store.completeOrder(method,r.ids,r.total,{name,whatsapp:phone,email});store.setPayMethod(null);navigate({to:'/order/received'});
     }catch(err){setError(err?.message?.includes('[')?'Please check your details and transaction ID.':(err?.message||'Could not place the order.'));}
     finally{setBusy(false);}
   }

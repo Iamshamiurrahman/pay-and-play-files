@@ -8,13 +8,14 @@ export const getMyOrders = createServerFn({ method: "GET" })
     const email = String((context as any).claims?.email ?? "").toLowerCase();
     if (!email) return { email: "", orders: [] };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: rows } = await supabaseAdmin
+    const { data: rows, error } = await supabaseAdmin
       .from("orders")
       .select("id,product_name,amount,status,created_at,product_id,payment_method")
       .eq("email", email)
       .order("created_at", { ascending: false })
       .limit(100);
-    const paidIds = (rows ?? []).filter((o) => o.status === "paid" && o.product_id).map((o) => o.product_id!);
+    if (error) throw new Error('Could not load your orders. Please try again.');
+    const paidIds = (rows ?? []).flatMap((o) => o.status === "paid" && o.product_id ? [o.product_id] : []);
     const { data: prods } = paidIds.length
       ? await supabaseAdmin.from("products").select("id,download_url").in("id", paidIds)
       : { data: [] as { id: string; download_url: string | null }[] };

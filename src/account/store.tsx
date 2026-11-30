@@ -8,10 +8,9 @@ type Dialog={title:string;kind:'support'|'policy'|'menu'|'faq'|'bag'}|null;
 function useModel(){
  const [savedProfile,setSavedProfile]=useState({name:'',email:'',phone:'',whatsapp:'',loginEmail:''});
  const [values,setValues]=useState<Values>({...blank}),[signedIn,setSignedIn]=useState(false),[notice,setNotice]=useState<Notice>(null),[dialog,setDialog]=useState<Dialog>(null),[filter,setFilter]=useState('All orders'),[pendingContact,setPendingContact]=useState<{whatsapp:string;email:string}|null>(null),[bag,setBag]=useState<string[]>([]),[ready,setReady]=useState(false);
- useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem('5xtools-account-preview-v1')||'null');if(saved?.profile){setSavedProfile(old=>({...old,...Object.fromEntries(Object.entries(saved.profile).filter(([k,v])=>['name','email','phone','whatsapp','loginEmail'].includes(k)&&typeof v==='string'))}));const allowed=['name','email','phone','whatsapp','loginEmail'] as const;setValues(old=>{const next={...old};for(const k of allowed)if(typeof saved.profile[k]==='string')next[k]=saved.profile[k];return next;});}if(saved?.signedIn===true)setSignedIn(true);}catch{}setReady(true);},[]);
- useEffect(()=>{if(!ready)return;try{localStorage.setItem('5xtools-account-preview-v1',JSON.stringify({profile:savedProfile,signedIn}));}catch{}},[ready,savedProfile,signedIn]);
+ useEffect(()=>{try{const contact=sessionStorage.getItem('5xtools-signin-email');if(contact)setValues(old=>({...old,contact}));localStorage.removeItem('5xtools-account-preview-v1');}catch{}setReady(true);},[]);
  useEffect(()=>{if(!notice)return;const t=setTimeout(()=>setNotice(null),notice.to?15000:5000);return()=>clearTimeout(t);},[notice]);
- const setValue=(key:FieldKey,value:string)=>setValues(old=>({...old,[key]:value}));
+ const setValue=(key:FieldKey,value:string)=>{if(key==='contact')try{sessionStorage.setItem('5xtools-signin-email',value);}catch{}setValues(old=>({...old,[key]:value}));};
  function reset(){setSavedProfile({name:'',email:'',phone:'',whatsapp:'',loginEmail:''});setValues({...blank});setSignedIn(false);setNotice(null);setDialog(null);setFilter('All orders');setPendingContact(null);setBag([]);}
  return {savedProfile,setSavedProfile,values,setValues,setValue,signedIn,setSignedIn,notice,setNotice,dialog,setDialog,filter,setFilter,pendingContact,setPendingContact,bag,setBag,reset,ready};
 }

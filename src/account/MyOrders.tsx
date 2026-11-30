@@ -3,25 +3,28 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyOrders } from "@/lib/my-orders.functions";
+import { Button } from '@/components/ui/button';
+import { orderStatus } from '@/figma/order-display';
 
 type Data = Awaited<ReturnType<typeof getMyOrders>>;
-const label: Record<string, string> = { pending: "Payment checking", paid: "Ready", cancelled: "Cancelled" };
 
 export function MyOrders() {
   const fetchOrders = useServerFn(getMyOrders);
   const navigate = useNavigate();
   const [state, setState] = useState<"loading" | "out" | "in">("loading");
   const [data, setData] = useState<Data | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
     supabase.auth.getUser().then(async ({ data: u }) => {
       if (!alive) return;
       if (!u.user) return setState("out");
       setState("in");
-      try { const d = await fetchOrders(); if (alive) setData(d); } catch { if (alive) setData({ email: u.user.email ?? "", orders: [] }); }
+      try { const d = await fetchOrders(); if (alive) { setData(d); setError(''); } } catch { if (alive) setError('Could not load your orders. Please try again.'); }
     });
     return () => { alive = false; };
-  }, [fetchOrders]);
+  }, [fetchOrders, attempt]);
   async function signOut() { await supabase.auth.signOut(); navigate({ to: "/sign-in", replace: true }); }
   const wrap = "min-h-screen bg-[#F7F4EC] px-5 py-14 text-[#242521]";
   if (state === "loading") return <main className={wrap}><p className="mx-auto max-w-3xl text-[#71736a]">Loading your orders…</p></main>;
@@ -38,9 +41,10 @@ export function MyOrders() {
         <div className="min-w-0"><p className="text-xs uppercase tracking-widest text-[#D94B25]">My orders</p>
           <h1 className="mt-2 text-4xl font-medium tracking-tight">All your good finds.</h1>
           <p className="mt-2 truncate text-sm text-[#71736a]">{data?.email}</p></div>
-        <button onClick={signOut} className="shrink-0 rounded-full border border-[#DEDFD7] px-4 py-2 text-sm">Sign out</button>
+        <Button variant="outline" onClick={signOut}>Sign out</Button>
       </div>
-      {!data ? <p className="mt-8 text-[#71736a]">Loading…</p> : data.orders.length === 0 ? (
+      <Button asChild variant="link" className="mt-4 px-0"><Link to="/account/settings">Account settings</Link></Button>
+      {error ? <div role="alert" className="mt-8"><p className="text-destructive">{error}</p><Button variant="outline" className="mt-4" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Try again</Button></div> : !data ? <p className="mt-8 text-[#71736a]">Loading…</p> : data.orders.length === 0 ? (
         <div className="mt-8 rounded-3xl border border-[#DEDFD7] bg-white p-8 text-center">
           <p>No orders yet for this email.</p>
           <Link to="/shop" className="mt-4 inline-block rounded-full bg-[#D94B25] px-6 py-3 text-white">Explore the store</Link>
@@ -50,11 +54,12 @@ export function MyOrders() {
           <li key={o.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border border-[#DEDFD7] bg-white p-5">
             <div className="min-w-0">
               <p className="truncate font-medium">{o.product_name}</p>
+              <Link to="/orders/$id" params={{ id: o.id }} className="text-sm text-primary underline">View order</Link>
               <p className="mt-1 text-sm text-[#71736a]">৳{o.amount.toLocaleString("en-IN")} · {new Date(o.created_at).toLocaleDateString("en-GB")} · #{o.id.slice(0, 8)}</p>
             </div>
             <div className="shrink-0 text-right">
               {o.downloadUrl ? <a href={o.downloadUrl} target="_blank" rel="noreferrer" className="rounded-full bg-[#D94B25] px-4 py-2 text-sm text-white">Download</a>
-                : <span className={`rounded-full px-3 py-1 text-xs ${o.status === "cancelled" ? "bg-[#f3e2dd] text-[#a33]" : "bg-[#EFEBDF] text-[#71736a]"}`}>{label[o.status] ?? o.status}</span>}
+                : <span className={`rounded-full px-3 py-1 text-xs ${o.status === "cancelled" ? "bg-[#f3e2dd] text-[#a33]" : "bg-[#EFEBDF] text-[#71736a]"}`}>{orderStatus(o)}</span>}
             </div>
           </li>))}</ul>
       )}

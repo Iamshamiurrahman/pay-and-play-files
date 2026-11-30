@@ -122,9 +122,15 @@ function RootComponent() {
   const router = useRouter();
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        sessionStorage.setItem('5xtools-password-recovery', 'true');
+        void router.navigate({ to: '/new-password' });
+        return;
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
+      else sessionStorage.removeItem('5xtools-password-recovery');
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);

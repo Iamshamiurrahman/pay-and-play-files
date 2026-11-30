@@ -192,6 +192,30 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          id: string
+          name: string
+          phone: string
+          updated_at: string
+          whatsapp: string
+        }
+        Insert: {
+          id: string
+          name?: string
+          phone?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          phone?: string
+          updated_at?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       site_settings: {
         Row: {
           announcement: string | null

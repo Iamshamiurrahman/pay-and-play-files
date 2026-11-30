@@ -41,3 +41,6 @@ use the editor.
 - Figma storefront reads names/prices from the products table via getCatalog (src/lib/catalog.functions.ts), matching products.slug to the Figma brand id; checkout "Pay" opens PayDialog which calls createCartOrder (prices recomputed server-side, bKash/Nagad + transaction ID, status pending). Why: real orders without changing the Figma layout.
 
 - New signups get role 'user' only; admin is granted only to the owner email hardcoded in handle_new_user_role(). Why: customers now sign up, so first-signup-admin was unsafe.
+- Customer order entry points share authenticated MyOrders; detail and receipt scenes receive server-read order data, and guest tracking requires the full order UUID plus checkout email. Why: previews must not impersonate purchases or payment confirmation.
+- Customer contact details live in owner-only public.profiles and use authenticated profile functions; the verified auth email is read-only in settings. Why: browser storage is not durable identity and editing a contact number must not grant order access.
+- Checkout totals do not apply browser-only promo discounts until a server-validated promotion system exists. Why: the amount shown must match the database-computed amount.
