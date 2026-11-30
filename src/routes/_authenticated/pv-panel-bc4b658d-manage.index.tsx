@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { taka } from "@/lib/queries";
 
-export const Route = createFileRoute("/_authenticated/manage/")({ component: Dashboard });
+export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d-manage/")({ component: Dashboard });
 
 function Dashboard() {
   const { data } = useQuery({
@@ -30,7 +30,7 @@ function Dashboard() {
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c) => <div key={c.l} className="rounded-2xl border border-border bg-card p-5"><p className="text-sm text-muted-foreground">{c.l}</p><p className="mt-2 text-2xl font-bold">{c.v}</p></div>)}
       </div>
-      <div className="mt-8 flex items-center justify-between"><h2 className="font-semibold">সাম্প্রতিক অর্ডার</h2><Link to="/manage/orders" className="text-sm text-primary">সব দেখুন →</Link></div>
+      <div className="mt-8 flex items-center justify-between"><h2 className="font-semibold">সাম্প্রতিক অর্ডার</h2><Link to="/pv-panel-bc4b658d-manage/orders" className="text-sm text-primary">সব দেখুন →</Link></div>
       <div className="mt-3 divide-y divide-border rounded-2xl border border-border">
         {orders.slice(0, 6).map((o) => (
           <div key={o.id} className="flex justify-between p-4 text-sm"><span>{o.customer_name} · {o.product_name}</span><span className="text-muted-foreground">{taka(o.amount)} · {o.status}</span></div>

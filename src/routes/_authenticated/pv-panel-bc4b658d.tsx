@@ -5,7 +5,7 @@ import { Feedback } from "@/admin-cms/Feedback";
 import "@/admin-cms/components/components.css";
 import "@/admin-cms/cms.css";
 
-export const Route = createFileRoute("/_authenticated/admin")({
+export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d")({
   head: () => ({ meta: [{ title: "Admin | 5xtools" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin").maybeSingle();

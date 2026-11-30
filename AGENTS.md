@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Store content (products, categories, banners, site settings) lives in the database and is edited from /manage (the working CMS); never hardcode catalog data. Why: the owner manages everything through the CMS.
+- Store content (products, categories, banners, site settings) lives in the database and is edited from /pv-panel-bc4b658d-manage (the working CMS); never hardcode catalog data. Why: the owner manages everything through the CMS.
 - Orders are created and tracked only through server functions in src/lib/orders.functions.ts; download links are returned only for paid orders. Why: download_url must never reach the browser for unpaid buyers.
 - The first account to sign up becomes admin (database trigger); roles live in user_roles. Why: bootstraps the owner without a manual step.
 - The storefront pages (/, /shop, /product, /cart, /checkout, /orders, /search...) render the Figma export in src/figma (scene JSON + ScenePage); edit design there, not by rebuilding layouts. Why: user wants the site identical to their Figma file.
@@ -38,4 +38,4 @@ use the editor.
 - Account pages (/sign-in, /verify-code, /account/*, password pages) render the Figma Account export in src/account (AccountPage picks desktop/mobile frame itself); its state uses a separate StoreProvider mounted in __root. Why: user supplied the Account tab as its own Figma package; sign-in there is still a demo (code 123456), not real login.
 - Unknown URLs render the desktop/mobile Figma export in src/not-found through the root notFoundComponent; /404 provides optional layout previews, and actions reuse existing store routes and Account dialogs. Why: preserves the supplied 404 design without replacing the router or adding mock business flows.
 - Help pages (/help, /contact, /request-product, /about and policy pages) render the Figma Help export in src/help with HelpProvider mounted in __root; support and product-request submissions are demo-only in memory until a real backend is connected. Why: preserves all 16 supplied desktop/mobile designs without pretending messages were delivered.
-- /admin/* renders the Figma Admin CMS export in src/admin-cms (54 screens, admin-role gated); its data is a local browser demo (localStorage) until wired to the database. The real database CMS moved to /manage. Why: user supplied the admin design; keeping real store editing working.
+- /pv-panel-bc4b658d/* (secret admin path, no /admin route) renders the Figma Admin CMS export in src/admin-cms (54 screens, admin-role gated); its data is a local browser demo (localStorage) until wired to the database. The real database CMS moved to /pv-panel-bc4b658d-manage. Why: user supplied the admin design; keeping real store editing working.

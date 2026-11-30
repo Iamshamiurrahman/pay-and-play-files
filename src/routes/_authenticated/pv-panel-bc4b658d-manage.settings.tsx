@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/_authenticated/manage/settings")({ component: SettingsPage });
+export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d-manage/settings")({ component: SettingsPage });
 
 const fields = [
   { k: "site_name", l: "সাইটের নাম" },

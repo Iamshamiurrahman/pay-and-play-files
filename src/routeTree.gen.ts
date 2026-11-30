@@ -32,8 +32,8 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as TermsOfServiceRouteImport } from './routes/terms-of-service'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as VerifyCodeRouteImport } from './routes/verify-code'
-import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedManageRouteImport } from './routes/_authenticated/manage'
+import { Route as AuthenticatedPvPanelBc4b658dRouteImport } from './routes/_authenticated/pv-panel-bc4b658d'
+import { Route as AuthenticatedPvPanelBc4b658dManageRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage'
 import { Route as AccountIndexRouteImport } from './routes/account.index'
 import { Route as AccountCreatedRouteImport } from './routes/account.created'
 import { Route as AccountOrdersRouteImport } from './routes/account.orders'
@@ -50,14 +50,14 @@ import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
 import { Route as SearchIndexRouteImport } from './routes/search.index'
 import { Route as SearchEmptyRouteImport } from './routes/search.empty'
-import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
-import { Route as AuthenticatedAdminSlugRouteImport } from './routes/_authenticated/admin.$slug'
-import { Route as AuthenticatedManageIndexRouteImport } from './routes/_authenticated/manage.index'
-import { Route as AuthenticatedManageBannersRouteImport } from './routes/_authenticated/manage.banners'
-import { Route as AuthenticatedManageCategoriesRouteImport } from './routes/_authenticated/manage.categories'
-import { Route as AuthenticatedManageOrdersRouteImport } from './routes/_authenticated/manage.orders'
-import { Route as AuthenticatedManageProductsRouteImport } from './routes/_authenticated/manage.products'
-import { Route as AuthenticatedManageSettingsRouteImport } from './routes/_authenticated/manage.settings'
+import { Route as AuthenticatedPvPanelBc4b658dManageIndexRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.index'
+import { Route as AuthenticatedPvPanelBc4b658dManageBannersRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.banners'
+import { Route as AuthenticatedPvPanelBc4b658dManageCategoriesRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.categories'
+import { Route as AuthenticatedPvPanelBc4b658dManageOrdersRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.orders'
+import { Route as AuthenticatedPvPanelBc4b658dManageProductsRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.products'
+import { Route as AuthenticatedPvPanelBc4b658dManageSettingsRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.settings'
+import { Route as AuthenticatedPvPanelBc4b658dIndexRouteImport } from './routes/_authenticated/pv-panel-bc4b658d.index'
+import { Route as AuthenticatedPvPanelBc4b658dSlugRouteImport } from './routes/_authenticated/pv-panel-bc4b658d.$slug'
 import { Route as CheckoutPaymentBkashRouteImport } from './routes/checkout.payment.bkash'
 import { Route as CheckoutPaymentCardsRouteImport } from './routes/checkout.payment.cards'
 import { Route as CheckoutPaymentNagadRouteImport } from './routes/checkout.payment.nagad'
@@ -176,16 +176,18 @@ const VerifyCodeRoute = VerifyCodeRouteImport.update({
   path: '/verify-code',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedManageRoute = AuthenticatedManageRouteImport.update({
-  id: '/manage',
-  path: '/manage',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedPvPanelBc4b658dRoute =
+  AuthenticatedPvPanelBc4b658dRouteImport.update({
+    id: '/pv-panel-bc4b658d',
+    path: '/pv-panel-bc4b658d',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPvPanelBc4b658dManageRoute =
+  AuthenticatedPvPanelBc4b658dManageRouteImport.update({
+    id: '/pv-panel-bc4b658d-manage',
+    path: '/pv-panel-bc4b658d-manage',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AccountIndexRoute = AccountIndexRouteImport.update({
   id: '/account/',
   path: '/account/',
@@ -266,51 +268,53 @@ const SearchEmptyRoute = SearchEmptyRouteImport.update({
   path: '/search/empty',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedAdminSlugRoute = AuthenticatedAdminSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AuthenticatedAdminRoute,
-} as any)
-const AuthenticatedManageIndexRoute =
-  AuthenticatedManageIndexRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageIndexRoute =
+  AuthenticatedPvPanelBc4b658dManageIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
   } as any)
-const AuthenticatedManageBannersRoute =
-  AuthenticatedManageBannersRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageBannersRoute =
+  AuthenticatedPvPanelBc4b658dManageBannersRouteImport.update({
     id: '/banners',
     path: '/banners',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
   } as any)
-const AuthenticatedManageCategoriesRoute =
-  AuthenticatedManageCategoriesRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageCategoriesRoute =
+  AuthenticatedPvPanelBc4b658dManageCategoriesRouteImport.update({
     id: '/categories',
     path: '/categories',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
   } as any)
-const AuthenticatedManageOrdersRoute =
-  AuthenticatedManageOrdersRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageOrdersRoute =
+  AuthenticatedPvPanelBc4b658dManageOrdersRouteImport.update({
     id: '/orders',
     path: '/orders',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
   } as any)
-const AuthenticatedManageProductsRoute =
-  AuthenticatedManageProductsRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageProductsRoute =
+  AuthenticatedPvPanelBc4b658dManageProductsRouteImport.update({
     id: '/products',
     path: '/products',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
   } as any)
-const AuthenticatedManageSettingsRoute =
-  AuthenticatedManageSettingsRouteImport.update({
+const AuthenticatedPvPanelBc4b658dManageSettingsRoute =
+  AuthenticatedPvPanelBc4b658dManageSettingsRouteImport.update({
     id: '/settings',
     path: '/settings',
-    getParentRoute: () => AuthenticatedManageRoute,
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dManageRoute,
+  } as any)
+const AuthenticatedPvPanelBc4b658dIndexRoute =
+  AuthenticatedPvPanelBc4b658dIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dRoute,
+  } as any)
+const AuthenticatedPvPanelBc4b658dSlugRoute =
+  AuthenticatedPvPanelBc4b658dSlugRouteImport.update({
+    id: '/$slug',
+    path: '/$slug',
+    getParentRoute: () => AuthenticatedPvPanelBc4b658dRoute,
   } as any)
 const CheckoutPaymentBkashRoute = CheckoutPaymentBkashRouteImport.update({
   id: '/checkout/payment/bkash',
@@ -351,8 +355,8 @@ export interface FileRoutesByFullPath {
   '/terms-of-service': typeof TermsOfServiceRoute
   '/track': typeof TrackRoute
   '/verify-code': typeof VerifyCodeRoute
-  '/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/manage': typeof AuthenticatedManageRouteWithChildren
+  '/pv-panel-bc4b658d': typeof AuthenticatedPvPanelBc4b658dRouteWithChildren
+  '/pv-panel-bc4b658d-manage': typeof AuthenticatedPvPanelBc4b658dManageRouteWithChildren
   '/account/created': typeof AccountCreatedRoute
   '/account/orders': typeof AccountOrdersRoute
   '/account/settings': typeof AccountSettingsRoute
@@ -369,17 +373,17 @@ export interface FileRoutesByFullPath {
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/search/': typeof SearchIndexRoute
-  '/admin/$slug': typeof AuthenticatedAdminSlugRoute
-  '/manage/banners': typeof AuthenticatedManageBannersRoute
-  '/manage/categories': typeof AuthenticatedManageCategoriesRoute
-  '/manage/orders': typeof AuthenticatedManageOrdersRoute
-  '/manage/products': typeof AuthenticatedManageProductsRoute
-  '/manage/settings': typeof AuthenticatedManageSettingsRoute
+  '/pv-panel-bc4b658d-manage/banners': typeof AuthenticatedPvPanelBc4b658dManageBannersRoute
+  '/pv-panel-bc4b658d-manage/categories': typeof AuthenticatedPvPanelBc4b658dManageCategoriesRoute
+  '/pv-panel-bc4b658d-manage/orders': typeof AuthenticatedPvPanelBc4b658dManageOrdersRoute
+  '/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
+  '/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
+  '/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
-  '/admin/': typeof AuthenticatedAdminIndexRoute
-  '/manage/': typeof AuthenticatedManageIndexRoute
+  '/pv-panel-bc4b658d-manage/': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
+  '/pv-panel-bc4b658d/': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -420,17 +424,17 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutIndexRoute
   '/orders': typeof OrdersIndexRoute
   '/search': typeof SearchIndexRoute
-  '/admin/$slug': typeof AuthenticatedAdminSlugRoute
-  '/manage/banners': typeof AuthenticatedManageBannersRoute
-  '/manage/categories': typeof AuthenticatedManageCategoriesRoute
-  '/manage/orders': typeof AuthenticatedManageOrdersRoute
-  '/manage/products': typeof AuthenticatedManageProductsRoute
-  '/manage/settings': typeof AuthenticatedManageSettingsRoute
+  '/pv-panel-bc4b658d-manage/banners': typeof AuthenticatedPvPanelBc4b658dManageBannersRoute
+  '/pv-panel-bc4b658d-manage/categories': typeof AuthenticatedPvPanelBc4b658dManageCategoriesRoute
+  '/pv-panel-bc4b658d-manage/orders': typeof AuthenticatedPvPanelBc4b658dManageOrdersRoute
+  '/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
+  '/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
+  '/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
-  '/admin': typeof AuthenticatedAdminIndexRoute
-  '/manage': typeof AuthenticatedManageIndexRoute
+  '/pv-panel-bc4b658d-manage': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
+  '/pv-panel-bc4b658d': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -457,8 +461,8 @@ export interface FileRoutesById {
   '/terms-of-service': typeof TermsOfServiceRoute
   '/track': typeof TrackRoute
   '/verify-code': typeof VerifyCodeRoute
-  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
-  '/_authenticated/manage': typeof AuthenticatedManageRouteWithChildren
+  '/_authenticated/pv-panel-bc4b658d': typeof AuthenticatedPvPanelBc4b658dRouteWithChildren
+  '/_authenticated/pv-panel-bc4b658d-manage': typeof AuthenticatedPvPanelBc4b658dManageRouteWithChildren
   '/account/created': typeof AccountCreatedRoute
   '/account/orders': typeof AccountOrdersRoute
   '/account/settings': typeof AccountSettingsRoute
@@ -475,17 +479,17 @@ export interface FileRoutesById {
   '/checkout/': typeof CheckoutIndexRoute
   '/orders/': typeof OrdersIndexRoute
   '/search/': typeof SearchIndexRoute
-  '/_authenticated/admin/$slug': typeof AuthenticatedAdminSlugRoute
-  '/_authenticated/manage/banners': typeof AuthenticatedManageBannersRoute
-  '/_authenticated/manage/categories': typeof AuthenticatedManageCategoriesRoute
-  '/_authenticated/manage/orders': typeof AuthenticatedManageOrdersRoute
-  '/_authenticated/manage/products': typeof AuthenticatedManageProductsRoute
-  '/_authenticated/manage/settings': typeof AuthenticatedManageSettingsRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/banners': typeof AuthenticatedPvPanelBc4b658dManageBannersRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/categories': typeof AuthenticatedPvPanelBc4b658dManageCategoriesRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/orders': typeof AuthenticatedPvPanelBc4b658dManageOrdersRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
+  '/_authenticated/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
-  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
-  '/_authenticated/manage/': typeof AuthenticatedManageIndexRoute
+  '/_authenticated/pv-panel-bc4b658d-manage/': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
+  '/_authenticated/pv-panel-bc4b658d/': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -512,8 +516,8 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/track'
     | '/verify-code'
-    | '/admin'
-    | '/manage'
+    | '/pv-panel-bc4b658d'
+    | '/pv-panel-bc4b658d-manage'
     | '/account/created'
     | '/account/orders'
     | '/account/settings'
@@ -530,17 +534,17 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/orders/'
     | '/search/'
-    | '/admin/$slug'
-    | '/manage/banners'
-    | '/manage/categories'
-    | '/manage/orders'
-    | '/manage/products'
-    | '/manage/settings'
+    | '/pv-panel-bc4b658d-manage/banners'
+    | '/pv-panel-bc4b658d-manage/categories'
+    | '/pv-panel-bc4b658d-manage/orders'
+    | '/pv-panel-bc4b658d-manage/products'
+    | '/pv-panel-bc4b658d-manage/settings'
+    | '/pv-panel-bc4b658d/$slug'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
-    | '/admin/'
-    | '/manage/'
+    | '/pv-panel-bc4b658d-manage/'
+    | '/pv-panel-bc4b658d/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -581,17 +585,17 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/orders'
     | '/search'
-    | '/admin/$slug'
-    | '/manage/banners'
-    | '/manage/categories'
-    | '/manage/orders'
-    | '/manage/products'
-    | '/manage/settings'
+    | '/pv-panel-bc4b658d-manage/banners'
+    | '/pv-panel-bc4b658d-manage/categories'
+    | '/pv-panel-bc4b658d-manage/orders'
+    | '/pv-panel-bc4b658d-manage/products'
+    | '/pv-panel-bc4b658d-manage/settings'
+    | '/pv-panel-bc4b658d/$slug'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
-    | '/admin'
-    | '/manage'
+    | '/pv-panel-bc4b658d-manage'
+    | '/pv-panel-bc4b658d'
   id:
     | '__root__'
     | '/'
@@ -617,8 +621,8 @@ export interface FileRouteTypes {
     | '/terms-of-service'
     | '/track'
     | '/verify-code'
-    | '/_authenticated/admin'
-    | '/_authenticated/manage'
+    | '/_authenticated/pv-panel-bc4b658d'
+    | '/_authenticated/pv-panel-bc4b658d-manage'
     | '/account/created'
     | '/account/orders'
     | '/account/settings'
@@ -635,17 +639,17 @@ export interface FileRouteTypes {
     | '/checkout/'
     | '/orders/'
     | '/search/'
-    | '/_authenticated/admin/$slug'
-    | '/_authenticated/manage/banners'
-    | '/_authenticated/manage/categories'
-    | '/_authenticated/manage/orders'
-    | '/_authenticated/manage/products'
-    | '/_authenticated/manage/settings'
+    | '/_authenticated/pv-panel-bc4b658d-manage/banners'
+    | '/_authenticated/pv-panel-bc4b658d-manage/categories'
+    | '/_authenticated/pv-panel-bc4b658d-manage/orders'
+    | '/_authenticated/pv-panel-bc4b658d-manage/products'
+    | '/_authenticated/pv-panel-bc4b658d-manage/settings'
+    | '/_authenticated/pv-panel-bc4b658d/$slug'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
-    | '/_authenticated/admin/'
-    | '/_authenticated/manage/'
+    | '/_authenticated/pv-panel-bc4b658d-manage/'
+    | '/_authenticated/pv-panel-bc4b658d/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -856,18 +860,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin': {
-      id: '/_authenticated/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+    '/_authenticated/pv-panel-bc4b658d': {
+      id: '/_authenticated/pv-panel-bc4b658d'
+      path: '/pv-panel-bc4b658d'
+      fullPath: '/pv-panel-bc4b658d'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/manage': {
-      id: '/_authenticated/manage'
-      path: '/manage'
-      fullPath: '/manage'
-      preLoaderRoute: typeof AuthenticatedManageRouteImport
+    '/_authenticated/pv-panel-bc4b658d-manage': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage'
+      path: '/pv-panel-bc4b658d-manage'
+      fullPath: '/pv-panel-bc4b658d-manage'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/account/': {
@@ -982,61 +986,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SearchEmptyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/admin/': {
-      id: '/_authenticated/admin/'
+    '/_authenticated/pv-panel-bc4b658d-manage/': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/'
       path: '/'
-      fullPath: '/admin/'
-      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
+      fullPath: '/pv-panel-bc4b658d-manage/'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageIndexRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
     }
-    '/_authenticated/admin/$slug': {
-      id: '/_authenticated/admin/$slug'
-      path: '/$slug'
-      fullPath: '/admin/$slug'
-      preLoaderRoute: typeof AuthenticatedAdminSlugRouteImport
-      parentRoute: typeof AuthenticatedAdminRoute
-    }
-    '/_authenticated/manage/': {
-      id: '/_authenticated/manage/'
-      path: '/'
-      fullPath: '/manage/'
-      preLoaderRoute: typeof AuthenticatedManageIndexRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
-    }
-    '/_authenticated/manage/banners': {
-      id: '/_authenticated/manage/banners'
+    '/_authenticated/pv-panel-bc4b658d-manage/banners': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/banners'
       path: '/banners'
-      fullPath: '/manage/banners'
-      preLoaderRoute: typeof AuthenticatedManageBannersRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
+      fullPath: '/pv-panel-bc4b658d-manage/banners'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageBannersRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
     }
-    '/_authenticated/manage/categories': {
-      id: '/_authenticated/manage/categories'
+    '/_authenticated/pv-panel-bc4b658d-manage/categories': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/categories'
       path: '/categories'
-      fullPath: '/manage/categories'
-      preLoaderRoute: typeof AuthenticatedManageCategoriesRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
+      fullPath: '/pv-panel-bc4b658d-manage/categories'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageCategoriesRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
     }
-    '/_authenticated/manage/orders': {
-      id: '/_authenticated/manage/orders'
+    '/_authenticated/pv-panel-bc4b658d-manage/orders': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/orders'
       path: '/orders'
-      fullPath: '/manage/orders'
-      preLoaderRoute: typeof AuthenticatedManageOrdersRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
+      fullPath: '/pv-panel-bc4b658d-manage/orders'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageOrdersRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
     }
-    '/_authenticated/manage/products': {
-      id: '/_authenticated/manage/products'
+    '/_authenticated/pv-panel-bc4b658d-manage/products': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/products'
       path: '/products'
-      fullPath: '/manage/products'
-      preLoaderRoute: typeof AuthenticatedManageProductsRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
+      fullPath: '/pv-panel-bc4b658d-manage/products'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageProductsRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
     }
-    '/_authenticated/manage/settings': {
-      id: '/_authenticated/manage/settings'
+    '/_authenticated/pv-panel-bc4b658d-manage/settings': {
+      id: '/_authenticated/pv-panel-bc4b658d-manage/settings'
       path: '/settings'
-      fullPath: '/manage/settings'
-      preLoaderRoute: typeof AuthenticatedManageSettingsRouteImport
-      parentRoute: typeof AuthenticatedManageRoute
+      fullPath: '/pv-panel-bc4b658d-manage/settings'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dManageSettingsRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dManageRoute
+    }
+    '/_authenticated/pv-panel-bc4b658d/': {
+      id: '/_authenticated/pv-panel-bc4b658d/'
+      path: '/'
+      fullPath: '/pv-panel-bc4b658d/'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dIndexRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dRoute
+    }
+    '/_authenticated/pv-panel-bc4b658d/$slug': {
+      id: '/_authenticated/pv-panel-bc4b658d/$slug'
+      path: '/$slug'
+      fullPath: '/pv-panel-bc4b658d/$slug'
+      preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dSlugRouteImport
+      parentRoute: typeof AuthenticatedPvPanelBc4b658dRoute
     }
     '/checkout/payment/bkash': {
       id: '/checkout/payment/bkash'
@@ -1062,48 +1066,64 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedAdminRouteChildren {
-  AuthenticatedAdminSlugRoute: typeof AuthenticatedAdminSlugRoute
-  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+interface AuthenticatedPvPanelBc4b658dRouteChildren {
+  AuthenticatedPvPanelBc4b658dSlugRoute: typeof AuthenticatedPvPanelBc4b658dSlugRoute
+  AuthenticatedPvPanelBc4b658dIndexRoute: typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
 
-const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
-  AuthenticatedAdminSlugRoute: AuthenticatedAdminSlugRoute,
-  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+const AuthenticatedPvPanelBc4b658dRouteChildren: AuthenticatedPvPanelBc4b658dRouteChildren =
+  {
+    AuthenticatedPvPanelBc4b658dSlugRoute:
+      AuthenticatedPvPanelBc4b658dSlugRoute,
+    AuthenticatedPvPanelBc4b658dIndexRoute:
+      AuthenticatedPvPanelBc4b658dIndexRoute,
+  }
+
+const AuthenticatedPvPanelBc4b658dRouteWithChildren =
+  AuthenticatedPvPanelBc4b658dRoute._addFileChildren(
+    AuthenticatedPvPanelBc4b658dRouteChildren,
+  )
+
+interface AuthenticatedPvPanelBc4b658dManageRouteChildren {
+  AuthenticatedPvPanelBc4b658dManageBannersRoute: typeof AuthenticatedPvPanelBc4b658dManageBannersRoute
+  AuthenticatedPvPanelBc4b658dManageCategoriesRoute: typeof AuthenticatedPvPanelBc4b658dManageCategoriesRoute
+  AuthenticatedPvPanelBc4b658dManageOrdersRoute: typeof AuthenticatedPvPanelBc4b658dManageOrdersRoute
+  AuthenticatedPvPanelBc4b658dManageProductsRoute: typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
+  AuthenticatedPvPanelBc4b658dManageSettingsRoute: typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
+  AuthenticatedPvPanelBc4b658dManageIndexRoute: typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
 }
 
-const AuthenticatedAdminRouteWithChildren =
-  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+const AuthenticatedPvPanelBc4b658dManageRouteChildren: AuthenticatedPvPanelBc4b658dManageRouteChildren =
+  {
+    AuthenticatedPvPanelBc4b658dManageBannersRoute:
+      AuthenticatedPvPanelBc4b658dManageBannersRoute,
+    AuthenticatedPvPanelBc4b658dManageCategoriesRoute:
+      AuthenticatedPvPanelBc4b658dManageCategoriesRoute,
+    AuthenticatedPvPanelBc4b658dManageOrdersRoute:
+      AuthenticatedPvPanelBc4b658dManageOrdersRoute,
+    AuthenticatedPvPanelBc4b658dManageProductsRoute:
+      AuthenticatedPvPanelBc4b658dManageProductsRoute,
+    AuthenticatedPvPanelBc4b658dManageSettingsRoute:
+      AuthenticatedPvPanelBc4b658dManageSettingsRoute,
+    AuthenticatedPvPanelBc4b658dManageIndexRoute:
+      AuthenticatedPvPanelBc4b658dManageIndexRoute,
+  }
 
-interface AuthenticatedManageRouteChildren {
-  AuthenticatedManageBannersRoute: typeof AuthenticatedManageBannersRoute
-  AuthenticatedManageCategoriesRoute: typeof AuthenticatedManageCategoriesRoute
-  AuthenticatedManageOrdersRoute: typeof AuthenticatedManageOrdersRoute
-  AuthenticatedManageProductsRoute: typeof AuthenticatedManageProductsRoute
-  AuthenticatedManageSettingsRoute: typeof AuthenticatedManageSettingsRoute
-  AuthenticatedManageIndexRoute: typeof AuthenticatedManageIndexRoute
-}
-
-const AuthenticatedManageRouteChildren: AuthenticatedManageRouteChildren = {
-  AuthenticatedManageBannersRoute: AuthenticatedManageBannersRoute,
-  AuthenticatedManageCategoriesRoute: AuthenticatedManageCategoriesRoute,
-  AuthenticatedManageOrdersRoute: AuthenticatedManageOrdersRoute,
-  AuthenticatedManageProductsRoute: AuthenticatedManageProductsRoute,
-  AuthenticatedManageSettingsRoute: AuthenticatedManageSettingsRoute,
-  AuthenticatedManageIndexRoute: AuthenticatedManageIndexRoute,
-}
-
-const AuthenticatedManageRouteWithChildren =
-  AuthenticatedManageRoute._addFileChildren(AuthenticatedManageRouteChildren)
+const AuthenticatedPvPanelBc4b658dManageRouteWithChildren =
+  AuthenticatedPvPanelBc4b658dManageRoute._addFileChildren(
+    AuthenticatedPvPanelBc4b658dManageRouteChildren,
+  )
 
 interface AuthenticatedRouteRouteChildren {
-  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
-  AuthenticatedManageRoute: typeof AuthenticatedManageRouteWithChildren
+  AuthenticatedPvPanelBc4b658dRoute: typeof AuthenticatedPvPanelBc4b658dRouteWithChildren
+  AuthenticatedPvPanelBc4b658dManageRoute: typeof AuthenticatedPvPanelBc4b658dManageRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
-  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
-  AuthenticatedManageRoute: AuthenticatedManageRouteWithChildren,
+  AuthenticatedPvPanelBc4b658dRoute:
+    AuthenticatedPvPanelBc4b658dRouteWithChildren,
+  AuthenticatedPvPanelBc4b658dManageRoute:
+    AuthenticatedPvPanelBc4b658dManageRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

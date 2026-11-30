@@ -1,7 +1,7 @@
 // @ts-nocheck
 import source from './screens.json';
 const slugs=['overview','products','product-editor','add-product','product-plans','categories','category-editor','account-stock','add-account','bulk-stock-import','stock-record','orders','paid-order','deliver-account','delivered-canva','delivered-chatgpt','customers','customer-details','payments','payment-details','refunds','refund-review','coupons','coupon-editor','website-pages','homepage-editor','publish-review','navigation-editor','media-library','media-details','faqs-policies','faq-editor','policy-editor','support-inbox','support-ticket','product-requests','reports','store-settings','payment-settings','delivery-automation','notifications','team-roles','role-permissions','activity-log','sign-in','verify-access','reset-access','restricted-access','out-of-stock','replacement-delivery','available-stock','replacement-delivered','archive-product','assigned-stock'];
-export const screens=source.map(s=>({...s,slug:slugs[s.number-1],path:'/admin/'+slugs[s.number-1],label:s.name.replace(/^Admin \/ \d+ /,'')}));
+export const screens=source.map(s=>({...s,slug:slugs[s.number-1],path:'/pv-panel-bc4b658d/'+slugs[s.number-1],label:s.name.replace(/^Admin \/ \d+ /,'')}));
 export type Screen=typeof screens[number];
 export const screenByNumber=(n:number)=>screens.find(s=>s.number===n)!;
 export const framePath=(id:string)=>screens.find(s=>s.id===id)?.path;

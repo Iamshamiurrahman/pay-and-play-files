@@ -35,7 +35,7 @@ function AuthPage() {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
       if (error) return void toast.error("ইমেইল বা পাসওয়ার্ড ভুল");
-      navigate({ to: "/admin" });
+      navigate({ to: "/pv-panel-bc4b658d" });
     } else {
       const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
       setBusy(false);

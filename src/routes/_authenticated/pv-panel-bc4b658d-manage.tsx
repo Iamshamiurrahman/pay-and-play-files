@@ -4,7 +4,7 @@ import { LayoutDashboard, Package, Tags, Image, ShoppingCart, Settings, LogOut, 
 import { supabase } from "@/integrations/supabase/client";
 import logoAsset from "@/assets/logo-white.png.asset.json";
 
-export const Route = createFileRoute("/_authenticated/manage")({
+export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d-manage")({
   head: () => ({ meta: [{ title: "অ্যাডমিন ড্যাশবোর্ড | 5xtools" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin").maybeSingle();
@@ -14,12 +14,12 @@ export const Route = createFileRoute("/_authenticated/manage")({
 });
 
 const nav = [
-  { to: "/manage", label: "ড্যাশবোর্ড", icon: LayoutDashboard, exact: true },
-  { to: "/manage/orders", label: "অর্ডার", icon: ShoppingCart },
-  { to: "/manage/products", label: "পণ্য", icon: Package },
-  { to: "/manage/categories", label: "ক্যাটাগরি", icon: Tags },
-  { to: "/manage/banners", label: "ব্যানার", icon: Image },
-  { to: "/manage/settings", label: "সেটিংস", icon: Settings },
+  { to: "/pv-panel-bc4b658d-manage", label: "ড্যাশবোর্ড", icon: LayoutDashboard, exact: true },
+  { to: "/pv-panel-bc4b658d-manage/orders", label: "অর্ডার", icon: ShoppingCart },
+  { to: "/pv-panel-bc4b658d-manage/products", label: "পণ্য", icon: Package },
+  { to: "/pv-panel-bc4b658d-manage/categories", label: "ক্যাটাগরি", icon: Tags },
+  { to: "/pv-panel-bc4b658d-manage/banners", label: "ব্যানার", icon: Image },
+  { to: "/pv-panel-bc4b658d-manage/settings", label: "সেটিংস", icon: Settings },
 ] as const;
 
 function AdminLayout() {
@@ -57,7 +57,7 @@ function AdminLayout() {
       </aside>
       <div className="flex-1">
         <div className="flex gap-1 overflow-x-auto border-b border-border p-2 md:hidden">
-          {nav.map(({ to, label }) => <Link key={to} to={to} activeOptions={{ exact: to === "/manage" }} activeProps={{ className: "bg-primary/15 text-primary" }} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm">{label}</Link>)}
+          {nav.map(({ to, label }) => <Link key={to} to={to} activeOptions={{ exact: to === "/pv-panel-bc4b658d-manage" }} activeProps={{ className: "bg-primary/15 text-primary" }} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm">{label}</Link>)}
         </div>
         <main className="mx-auto max-w-6xl p-6"><Outlet /></main>
       </div>
