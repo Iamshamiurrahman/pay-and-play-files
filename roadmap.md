@@ -7,6 +7,7 @@
 - [x] Verify signed-in order reads, guest tracking, checkout totals, and phone/desktop navigation.
 - [x] Store customer profile details permanently and connect account settings to the signed-in account.
 - [x] Remove the second demo admin login and connect admin sign-out to the real account session.
+- [x] Keep real admin login and sign-out on the fixed secret admin address, separate from customer login.
 
 Password reset now requests a real email and updates only a recovery session; requesting an actual recovery email and changing the owner's password were not exercised in this pass.
 

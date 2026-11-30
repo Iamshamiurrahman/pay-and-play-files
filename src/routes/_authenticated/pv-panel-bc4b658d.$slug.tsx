@@ -6,7 +6,7 @@ import { isLegacyAdminAuthScreen } from "@/admin-cms/auth-navigation";
 export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d/$slug")({
   beforeLoad: ({ params }) => {
     if (isLegacyAdminAuthScreen(params.slug)) {
-      throw redirect({ to: '/pv-panel-bc4b658d/$slug', params: { slug: 'overview' }, replace: true });
+      throw redirect({ to: '/pv-panel-bc4b658d/sign-in', replace: true });
     }
   },
   head: ({ params }) => {

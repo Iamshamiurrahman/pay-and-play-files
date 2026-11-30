@@ -48,6 +48,8 @@ import { Route as PaymentNotCompletedRouteImport } from './routes/payment.not-co
 import { Route as PreviewFrameRouteImport } from './routes/preview.$frame'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ProductsSlugRouteImport } from './routes/products/$slug'
+import { Route as PvPanelBc4b658dResetAccessRouteImport } from './routes/pv-panel-bc4b658d_.reset-access'
+import { Route as PvPanelBc4b658dSignInRouteImport } from './routes/pv-panel-bc4b658d_.sign-in'
 import { Route as SearchIndexRouteImport } from './routes/search.index'
 import { Route as SearchEmptyRouteImport } from './routes/search.empty'
 import { Route as AuthenticatedPvPanelBc4b658dManageIndexRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.index'
@@ -258,6 +260,17 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PvPanelBc4b658dResetAccessRoute =
+  PvPanelBc4b658dResetAccessRouteImport.update({
+    id: '/pv-panel-bc4b658d_/reset-access',
+    path: '/pv-panel-bc4b658d/reset-access',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PvPanelBc4b658dSignInRoute = PvPanelBc4b658dSignInRouteImport.update({
+  id: '/pv-panel-bc4b658d_/sign-in',
+  path: '/pv-panel-bc4b658d/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SearchIndexRoute = SearchIndexRouteImport.update({
   id: '/search/',
   path: '/search/',
@@ -367,6 +380,8 @@ export interface FileRoutesByFullPath {
   '/preview/$frame': typeof PreviewFrameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/pv-panel-bc4b658d/reset-access': typeof PvPanelBc4b658dResetAccessRoute
+  '/pv-panel-bc4b658d/sign-in': typeof PvPanelBc4b658dSignInRoute
   '/search/empty': typeof SearchEmptyRoute
   '/account/': typeof AccountIndexRoute
   '/cart/': typeof CartIndexRoute
@@ -418,6 +433,8 @@ export interface FileRoutesByTo {
   '/preview/$frame': typeof PreviewFrameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/pv-panel-bc4b658d/reset-access': typeof PvPanelBc4b658dResetAccessRoute
+  '/pv-panel-bc4b658d/sign-in': typeof PvPanelBc4b658dSignInRoute
   '/search/empty': typeof SearchEmptyRoute
   '/account': typeof AccountIndexRoute
   '/cart': typeof CartIndexRoute
@@ -473,6 +490,8 @@ export interface FileRoutesById {
   '/preview/$frame': typeof PreviewFrameRoute
   '/product/$slug': typeof ProductSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/pv-panel-bc4b658d_/reset-access': typeof PvPanelBc4b658dResetAccessRoute
+  '/pv-panel-bc4b658d_/sign-in': typeof PvPanelBc4b658dSignInRoute
   '/search/empty': typeof SearchEmptyRoute
   '/account/': typeof AccountIndexRoute
   '/cart/': typeof CartIndexRoute
@@ -528,6 +547,8 @@ export interface FileRouteTypes {
     | '/preview/$frame'
     | '/product/$slug'
     | '/products/$slug'
+    | '/pv-panel-bc4b658d/reset-access'
+    | '/pv-panel-bc4b658d/sign-in'
     | '/search/empty'
     | '/account/'
     | '/cart/'
@@ -579,6 +600,8 @@ export interface FileRouteTypes {
     | '/preview/$frame'
     | '/product/$slug'
     | '/products/$slug'
+    | '/pv-panel-bc4b658d/reset-access'
+    | '/pv-panel-bc4b658d/sign-in'
     | '/search/empty'
     | '/account'
     | '/cart'
@@ -633,6 +656,8 @@ export interface FileRouteTypes {
     | '/preview/$frame'
     | '/product/$slug'
     | '/products/$slug'
+    | '/pv-panel-bc4b658d_/reset-access'
+    | '/pv-panel-bc4b658d_/sign-in'
     | '/search/empty'
     | '/account/'
     | '/cart/'
@@ -686,6 +711,8 @@ export interface RootRouteChildren {
   PreviewFrameRoute: typeof PreviewFrameRoute
   ProductSlugRoute: typeof ProductSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  PvPanelBc4b658dResetAccessRoute: typeof PvPanelBc4b658dResetAccessRoute
+  PvPanelBc4b658dSignInRoute: typeof PvPanelBc4b658dSignInRoute
   SearchEmptyRoute: typeof SearchEmptyRoute
   AccountIndexRoute: typeof AccountIndexRoute
   CartIndexRoute: typeof CartIndexRoute
@@ -972,6 +999,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pv-panel-bc4b658d_/reset-access': {
+      id: '/pv-panel-bc4b658d_/reset-access'
+      path: '/pv-panel-bc4b658d/reset-access'
+      fullPath: '/pv-panel-bc4b658d/reset-access'
+      preLoaderRoute: typeof PvPanelBc4b658dResetAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pv-panel-bc4b658d_/sign-in': {
+      id: '/pv-panel-bc4b658d_/sign-in'
+      path: '/pv-panel-bc4b658d/sign-in'
+      fullPath: '/pv-panel-bc4b658d/sign-in'
+      preLoaderRoute: typeof PvPanelBc4b658dSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/search/': {
       id: '/search/'
       path: '/search'
@@ -1163,6 +1204,8 @@ const rootRouteChildren: RootRouteChildren = {
   PreviewFrameRoute: PreviewFrameRoute,
   ProductSlugRoute: ProductSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  PvPanelBc4b658dResetAccessRoute: PvPanelBc4b658dResetAccessRoute,
+  PvPanelBc4b658dSignInRoute: PvPanelBc4b658dSignInRoute,
   SearchEmptyRoute: SearchEmptyRoute,
   AccountIndexRoute: AccountIndexRoute,
   CartIndexRoute: CartIndexRoute,

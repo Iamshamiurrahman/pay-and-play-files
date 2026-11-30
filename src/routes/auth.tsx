@@ -10,10 +10,10 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail, Sh
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "অ্যাডমিন লগইন | 5xtools" },
-      { name: "description", content: "5xtools অ্যাডমিন প্যানেলে লগইন করুন।" },
-      { property: "og:title", content: "অ্যাডমিন লগইন | 5xtools" },
-      { property: "og:description", content: "অ্যাডমিন প্যানেল লগইন।" },
+      { title: "অ্যাকাউন্ট লগইন | 5xtools" },
+      { name: "description", content: "আপনার 5xtools অ্যাকাউন্টে লগইন করুন।" },
+      { property: "og:title", content: "অ্যাকাউন্ট লগইন | 5xtools" },
+      { property: "og:description", content: "5xtools অ্যাকাউন্টে লগইন।" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -64,7 +64,7 @@ function AuthPage() {
         }
         return void toast.error("ইমেইল বা পাসওয়ার্ড ভুল");
       }
-      navigate({ to: "/pv-panel-bc4b658d" });
+      navigate({ to: "/account/orders", replace: true });
     } else {
       const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
       setBusy(false);
@@ -84,7 +84,7 @@ function AuthPage() {
       <main className="flex flex-1 items-center justify-center py-12">
         <form onSubmit={submit} className="w-full max-w-md rounded-lg border border-border bg-card p-6 shadow-glow sm:p-10">
           <div className="mb-7 flex size-12 items-center justify-center rounded-lg bg-sage text-ink"><LockKeyhole size={24} /></div>
-          <h1 className="text-3xl font-bold leading-tight text-foreground">{mode === "in" ? "অ্যাডমিন লগইন" : "অ্যাকাউন্ট খুলুন"}</h1>
+          <h1 className="text-3xl font-bold leading-tight text-foreground">{mode === "in" ? "অ্যাকাউন্ট লগইন" : "অ্যাকাউন্ট খুলুন"}</h1>
           <p className="mb-8 mt-3 text-sm leading-relaxed text-muted-foreground">{mode === "in" ? "আপনার অ্যাকাউন্টে ফিরে আসুন।" : "ইমেইল ও পাসওয়ার্ড দিয়ে শুরু করুন।"}</p>
           {verificationEmail && <div className="mb-6 rounded-md border border-border bg-background p-4" role="status">
             <p className="text-sm leading-relaxed">{verificationMessage}</p>
