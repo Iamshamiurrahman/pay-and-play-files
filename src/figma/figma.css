@@ -27,5 +27,16 @@ html{background:#f6f5f1;scroll-behavior:auto}body{margin:0;font-family:Geist,sys
 @media(prefers-reduced-motion:reduce){[data-screen="3:318"] *{animation:none!important;opacity:1!important}.reveal{opacity:1;translate:none;scale:none}}
 .mobile-viewport{max-width:390px}
 
+/* Product prices must accommodate the current catalog amount, not the sample price. */
+[data-screen="5:755"] [data-node-id="5:820"]{width:100%!important}
+[data-screen="19:1798"] [data-node-id="19:1839"]{width:calc(100% - 48px)!important}
+[data-screen="5:755"] [data-node-id="5:821"],
+[data-screen="19:1798"] [data-node-id="19:1840"]{width:max-content!important;max-width:100%;white-space:nowrap!important}
+[data-screen="19:944"] [data-node-id="I19:977;18:438"]{left:auto!important;right:0;width:160px!important;transform:none!important}
+[data-screen="19:944"] [data-node-id="I19:977;18:439"],
+[data-screen="19:944"] [data-node-id="19:1016"],
+[data-screen="19:944"] [data-node-id="19:1023"]{left:auto!important;right:0;width:max-content!important;max-width:100%;transform:none!important;white-space:nowrap!important}
+[data-screen="5:440"] [data-node-id="5:673"]{width:100%!important}
+
 /* Account pages */
 .account-native{width:100%}.ui-toast a{margin-left:12px;text-decoration:underline}.aux-container{max-width:1100px;margin:auto;padding:40px 24px}.aux-header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:48px}.credential-box{padding:20px;border:1px solid #dedfd7;border-radius:10px;background:white;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/2 Geist,sans-serif;user-select:text}.helper-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.ui-secondary{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:12px 22px;border:1px solid #dedfd7;border-radius:8px;cursor:pointer}.helper-nav{display:flex;gap:16px;flex-wrap:wrap}.ui-dialog a:focus-visible,.ui-button:focus-visible,.ui-secondary:focus-visible{outline:2px solid #d94b25;outline-offset:3px}
