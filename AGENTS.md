@@ -32,7 +32,6 @@ use the editor.
 ## Project rules
 - Store content (products, categories, banners, site settings) lives in the database and is edited from /pv-panel-bc4b658d-manage (the working CMS); never hardcode catalog data. Why: the owner manages everything through the CMS.
 - Orders are created and tracked only through server functions in src/lib/orders.functions.ts; download links are returned only for paid orders. Why: download_url must never reach the browser for unpaid buyers.
-- The first account to sign up becomes admin (database trigger); roles live in user_roles. Why: bootstraps the owner without a manual step.
 - The storefront pages (/, /shop, /product, /cart, /checkout, /orders, /search...) render the Figma export in src/figma (scene JSON + ScenePage); edit design there, not by rebuilding layouts. Why: user wants the site identical to their Figma file.
 - Phones (≤767px) render the mobile Figma scenes from src/figma/mobile (MobileScenePage); ScenePage switches by matching paths between the desktop and mobile screen lists. Why: the user supplied a separate native mobile design.
 - Account pages (/sign-in, /verify-code, /account/*, password pages) render the Figma Account export in src/account (AccountPage picks desktop/mobile frame itself); its state uses a separate StoreProvider mounted in __root. Why: user supplied the Account tab as its own Figma package; sign-in is real email-code login (Supabase OTP); /account/orders shows the user's orders matched by verified email via getMyOrders (src/lib/my-orders.functions.ts).
@@ -41,4 +40,4 @@ use the editor.
 - /pv-panel-bc4b658d/* (secret admin path, no /admin route) renders the Figma Admin CMS export in src/admin-cms (54 screens, admin-role gated); its data is a local browser demo (localStorage) until wired to the database. The real database CMS moved to /pv-panel-bc4b658d-manage. Why: user supplied the admin design; keeping real store editing working.
 - Figma storefront reads names/prices from the products table via getCatalog (src/lib/catalog.functions.ts), matching products.slug to the Figma brand id; checkout "Pay" opens PayDialog which calls createCartOrder (prices recomputed server-side, bKash/Nagad + transaction ID, status pending). Why: real orders without changing the Figma layout.
 
-- New signups get role 'user' only; admin is granted manually to the owner's email. Why: customers now sign up, so first-signup-admin was unsafe.
+- New signups get role 'user' only; admin is granted only to the owner email hardcoded in handle_new_user_role(). Why: customers now sign up, so first-signup-admin was unsafe.
