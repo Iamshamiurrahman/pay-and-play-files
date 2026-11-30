@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -27,22 +27,51 @@ function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [resendWait, setResendWait] = useState(0);
+  const [verificationMessage, setVerificationMessage] = useState("");
+  useEffect(() => {
+    if (resendWait <= 0) return;
+    const timer = window.setTimeout(() => setResendWait(value => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendWait]);
+  async function resendVerification() {
+    if (!verificationEmail || busy || resendWait > 0) return;
+    setBusy(true);
+    const { error } = await supabase.auth.resend({ type: "signup", email: verificationEmail, options: { emailRedirectTo: window.location.origin } });
+    setBusy(false);
+    if (error) {
+      setVerificationMessage("লিংক পাঠানো যায়নি। একটু পরে আবার চেষ্টা করুন।");
+      return;
+    }
+    setResendWait(60);
+    setVerificationMessage("নতুন লিংকের অনুরোধ পাঠানো হয়েছে। Inbox ও Spam দেখুন।");
+  }
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    const email = String(f.get("email"));
+    const email = String(f.get("email")).trim().toLowerCase();
     const password = String(f.get("password"));
     setBusy(true);
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setBusy(false);
-      if (error) return void toast.error("ইমেইল বা পাসওয়ার্ড ভুল");
+      if (error) {
+        if (error.code === "email_not_confirmed") {
+          setVerificationEmail(email);
+          setVerificationMessage("লগইনের আগে ইমেইলের লিংকে ক্লিক করে অ্যাকাউন্ট যাচাই করুন। Inbox ও Spam দেখুন।");
+          return;
+        }
+        return void toast.error("ইমেইল বা পাসওয়ার্ড ভুল");
+      }
       navigate({ to: "/pv-panel-bc4b658d" });
     } else {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
+      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
       setBusy(false);
       if (error) return void toast.error(error.message);
-      toast.success("ইমেইলে পাঠানো লিংকে ক্লিক করে অ্যাকাউন্ট কনফার্ম করুন");
+      setVerificationEmail(email);
+      setVerificationMessage("যাচাইয়ের ইমেইলের অনুরোধ পাঠানো হয়েছে। Inbox বা Spam-এর লিংকে ক্লিক করুন।");
+      setResendWait(60);
       setMode("in");
     }
   }
@@ -57,6 +86,11 @@ function AuthPage() {
           <div className="mb-7 flex size-12 items-center justify-center rounded-lg bg-sage text-ink"><LockKeyhole size={24} /></div>
           <h1 className="text-3xl font-bold leading-tight text-foreground">{mode === "in" ? "অ্যাডমিন লগইন" : "অ্যাকাউন্ট খুলুন"}</h1>
           <p className="mb-8 mt-3 text-sm leading-relaxed text-muted-foreground">{mode === "in" ? "আপনার অ্যাকাউন্টে ফিরে আসুন।" : "ইমেইল ও পাসওয়ার্ড দিয়ে শুরু করুন।"}</p>
+          {verificationEmail && <div className="mb-6 rounded-md border border-border bg-background p-4" role="status">
+            <p className="text-sm leading-relaxed">{verificationMessage}</p>
+            <p className="mt-2 break-all text-sm font-medium">{verificationEmail}</p>
+            <Button type="button" variant="link" className="mt-2 h-auto whitespace-normal px-0 text-left" disabled={busy || resendWait > 0} onClick={resendVerification}>{resendWait > 0 ? `${resendWait} সেকেন্ড পরে আবার পাঠান` : "যাচাইয়ের লিংক আবার পাঠান"}</Button>
+          </div>}
           <div className="space-y-5">
             <div className="space-y-2">
               <Label htmlFor="email" className="text-sm font-medium">ইমেইল</Label>
