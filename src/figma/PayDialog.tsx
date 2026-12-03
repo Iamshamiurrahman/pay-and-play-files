@@ -10,12 +10,14 @@ function PayInner(){
   const store=useStore(),navigate=useNavigate(),send=useServerFn(createCartOrder);
   const method=store.payMethod;
   const [trx,setTrx]=useState(''),[name,setName]=useState(store.customer.name),[phone,setPhone]=useState(store.customer.whatsapp),[email,setEmail]=useState(store.customer.email);
+  const [agree,setAgree]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState('');
 
   const cards=method==='Cards';
   const number=method==='Nagad'?store.settings.nagad_number:store.settings.bkash_number;
   async function submit(e){e.preventDefault();setError('');
     if(!store.items.length){setError('Your cart is empty.');return;}
+    if(!agree){setError('Please accept the Terms & Conditions, Return & Refund Policy and Privacy Policy.');return;}
     setBusy(true);
     try{const r=await send({data:{items:store.items.map(i=>({slug:i.product.id,quantity:i.quantity})),name,email,phone,method:method==='Nagad'?'nagad':'bkash',trxId:trx}});
       store.setCustomer({name,whatsapp:phone,email});
@@ -33,8 +35,9 @@ function PayInner(){
       <label style={{display:'block',marginBottom:12}}>Full name<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} style={field}/></label>
       <label style={{display:'block',marginBottom:12}}>WhatsApp number<input required minLength={6} value={phone} onChange={e=>setPhone(e.target.value)} style={field}/></label>
       <label style={{display:'block',marginBottom:12}}>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} style={field}/></label>
+      <label style={{display:'flex',gap:8,alignItems:'flex-start',fontSize:14,lineHeight:1.5}}><input type="checkbox" required checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4}}/><span>I have read and agree to the <a href="/terms-of-service" style={{color:'#d94b25'}} target="_blank" rel="noopener">Terms & Conditions</a>, <a href="/refund-policy" style={{color:'#d94b25'}} target="_blank" rel="noopener">Return & Refund Policy</a> and <a href="/privacy-policy" style={{color:'#d94b25'}} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
       {error&&<p role="alert" style={{color:'#b3261e'}}>{error}</p>}
-      <div style={{display:'flex',gap:12,marginTop:16}}><button type="submit" disabled={busy} style={{flex:1,padding:'12px',borderRadius:8,border:0,background:'#d94b25',color:'#fff',cursor:'pointer'}}>{busy?'Placing order…':'Confirm order'}</button><button type="button" onClick={()=>store.setPayMethod(null)} style={{padding:'12px 18px',borderRadius:8,border:'1px solid #dedfd7',background:'transparent'}}>Cancel</button></div></>}
+      <div style={{display:'flex',gap:12,marginTop:16}}><button type="submit" disabled={busy||!agree} style={{flex:1,padding:'12px',borderRadius:8,border:0,background:'#d94b25',color:'#fff',cursor:'pointer'}}>{busy?'Placing order…':'Confirm order'}</button><button type="button" onClick={()=>store.setPayMethod(null)} style={{padding:'12px 18px',borderRadius:8,border:'1px solid #dedfd7',background:'transparent'}}>Cancel</button></div></>}
     </form></div>;
 }
 export function PayDialog(){const store=useStore();return store.payMethod?<PayInner key={store.payMethod}/>:null;}

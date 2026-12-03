@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { HelpPage } from '@/help/ScenePage';
+import { LegalPage } from '@/components/legal/LegalPage';
 import { helpHead } from '@/help/metadata';
 
 export const Route = createFileRoute('/privacy-policy')({
-  head: () => helpHead('Privacy policy', 'Read the 5xtools privacy policy and how account, order and support information is handled.'),
-  component: () => <HelpPage kind="privacy" />,
+  head: () => helpHead('Privacy Policy', '5xtools Privacy Policy — digital products sold in BDT, Bangladesh.'),
+  component: () => <LegalPage kind="privacy" />,
 });
