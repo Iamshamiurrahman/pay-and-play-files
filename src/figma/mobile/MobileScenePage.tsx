@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { withBusinessFooter } from '@/figma/footer-scene';
+import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { Minus } from 'lucide-react';
@@ -19,7 +21,7 @@ function FittedText({width,text,children}:{width:number;text:string;children:Rea
  useEffect(()=>{let alive=true;void document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(alive&&ref.current?.scrollWidth)setRatio(Math.max(.8,Math.min(1.2,width/ref.current.scrollWidth)));}));return()=>{alive=false;};},[width,text]);
  return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;
 }
-export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing mobile Figma frame ${id}`);return v;}
+export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing mobile Figma frame ${id}`);return withBusinessFooter(v);}
 export default function MobileScenePage({frame,order}:{frame:string;order?:OrderView}){
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
  const params=new URL(location.href,'https://5xtools.local').searchParams;
@@ -121,6 +123,7 @@ payment is verified.`;}
   if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
   if(yDelta.has(n.id))style=shift(style,yDelta.get(n.id)!);
   if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
+  if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
   if(n.component==='5:434'){const c=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===c?'#F3EFE5':'transparent';}
   const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='#D94B25';

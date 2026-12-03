@@ -160,6 +160,8 @@
 /* Store theme: warm minimalist cream */
 :root {
   --background: oklch(0.965 0.012 85);
+  --footer-muted: #71736a;
+  --footer-background: #f3efe5;
   --foreground: oklch(0.22 0.015 60);
   --card: oklch(0.99 0.005 85);
   --card-foreground: oklch(0.22 0.015 60);
@@ -213,3 +215,9 @@
 @media (prefers-reduced-motion: reduce) { .animate-marquee, .animate-floaty { animation: none; } }
 body { font-family: "Inter", "Hind Siliguri", sans-serif; background: var(--background); color: var(--foreground); }
 .font-mono { font-family: "JetBrains Mono", monospace; }
+.business-footer-link { text-decoration: none; }
+.business-footer-link:hover { color: var(--primary); text-decoration: underline; }
+.business-footer-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
+.legal-scene-footer { background: var(--footer-background); font-family: "Geist", sans-serif; overflow: hidden; }
+.legal-footer-viewport { position: relative; margin: 0 auto; }
+.legal-footer-canvas { position: relative; transform-origin: top left; }

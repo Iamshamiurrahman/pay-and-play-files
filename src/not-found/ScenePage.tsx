@@ -1,3 +1,5 @@
+import { withBusinessFooter } from '@/figma/footer-scene';
+import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
@@ -34,7 +36,8 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
     return () => media.removeEventListener('change', update);
   }, []);
   const frame = (layout ? layout === 'mobile' : mobile) ? '22:863' : '22:594';
-  const scene = modules[`./design/${frame.replace(':', '-')}.json`];
+  const rawScene = modules[`./design/${frame.replace(':', '-')}.json`];
+  const scene = rawScene ? withBusinessFooter(rawScene) : undefined;
   useEffect(() => {
     const el = viewport.current;
     if (!el || !scene) return;
@@ -98,6 +101,7 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   function render(n: DesignNode, insideAction = false): ReactNode {
     const style: CSSProperties = { ...n.style };
     if (n.id === frame) Object.assign(style, { position: 'relative', transform: 'none', margin: 0 });
+    if (n.name.startsWith('Business footer / ')) return <FooterSceneText key={n.id} node={n} style={style}/>;
     const act = insideAction ? null : action(n);
     let content: ReactNode = n.asset
       ? <img src={`${scene?.assetRoot ?? '/figma/'}${n.asset}`} alt="" aria-hidden="true" draggable={false} className="nf-image" />

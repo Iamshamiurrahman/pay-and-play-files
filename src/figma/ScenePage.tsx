@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { withBusinessFooter } from '@/figma/footer-scene';
+import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { Check, Minus, Plus } from 'lucide-react';
@@ -22,7 +24,7 @@ function FittedText({width,text,children}:{width:number;text:string;children:Rea
  return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;
 }
 
-export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing Figma screen ${id}`);return v;}
+export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing Figma screen ${id}`);return withBusinessFooter(v);}
 import MobileScenePage from './mobile/MobileScenePage';
 import { screens as desktopScreens } from './screens';
 import { screens as mobileScreens } from './mobile/screens';
@@ -141,6 +143,7 @@ payment is verified.`;}
   if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
   if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='#D94B25';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
   if(searchExtra){if(searchAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+searchExtra;if(n.parent===frame&&n.name==='Footer / Desktop')style=shift(style,searchExtra);}
+  if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
   if(contextProduct&&n.name==='Category badge')style.width=Math.max(Number(style.width),24+contextProduct.category.length*6.3);
   if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100&&n.name!=='Cart introduction')style=shift(style,cartExtra);}

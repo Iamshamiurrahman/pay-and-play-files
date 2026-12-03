@@ -7,7 +7,7 @@ export function helpHead(title: string, description: string, noIndex = false) {
       { property: 'og:description', content: description },
       { property: 'og:type', content: 'website' },
       { name: 'twitter:card', content: 'summary' },
-      ...(noIndex ? [{ name: 'robots', content: 'noindex' }] : []),
+      { name: 'robots', content: 'noindex, nofollow' },
     ],
   };
 }

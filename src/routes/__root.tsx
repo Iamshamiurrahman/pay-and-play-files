@@ -16,7 +16,6 @@ import figmaCss from "../figma/figma.css?url";
 import { StoreProvider } from "../figma/store";
 import { Feedback } from "../figma/Helpers";
 import { PayDialog } from "../figma/PayDialog";
-import { BusinessInfoBar } from "@/components/legal/BusinessInfoBar";
 import { StoreProvider as AccountStoreProvider } from "../account/store";
 import { Feedback as AccountFeedback } from "../account/Helpers";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -84,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
-      ...(matches.some(match => match._notFound || match.status === 'notFound') ? [{ name: "robots", content: "noindex" }] : []),
+      { name: "robots", content: "noindex, nofollow" },
     ],
     links: [
       {
@@ -109,6 +108,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="bn">
       <head>
         <HeadContent />
+        <meta name="robots" content="noindex, nofollow" />
       </head>
       <body>
         {children}
@@ -143,7 +143,6 @@ function RootComponent() {
         <AccountStoreProvider>
           <HelpProvider>
             <Outlet />
-            <BusinessInfoBar />
             <Feedback />
             <PayDialog />
             <AccountFeedback />

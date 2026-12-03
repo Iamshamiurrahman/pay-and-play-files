@@ -45,3 +45,4 @@ use the editor.
 - Customer order entry points share authenticated MyOrders; detail and receipt scenes receive server-read order data, and guest tracking requires the full order UUID plus checkout email. Why: previews must not impersonate purchases or payment confirmation.
 - Customer contact details live in owner-only public.profiles and use authenticated profile functions; the verified auth email is read-only in settings. Why: browser storage is not durable identity and editing a contact number must not grant order access.
 - Checkout totals do not apply browser-only promo discounts until a server-validated promotion system exists. Why: the amount shown must match the database-computed amount.
+- Extend Figma footer scenes through the shared footer-scene adapter and reuse those scenes on legal pages; keep business data in the shared legal business definition. Why: compliance details stay inside the supplied design across desktop and mobile exports.

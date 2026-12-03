@@ -1,4 +1,6 @@
 // @ts-nocheck
+import { withBusinessFooter } from '@/figma/footer-scene';
+import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { Link,useLocation,useNavigate } from '@tanstack/react-router';
 import type { DesignNode,DesignScene } from './scene-types';
@@ -13,7 +15,7 @@ const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import
 const buttons=new Set(['3:190','3:192','3:194']);
 function matrix(style:CSSProperties){const m=String(style.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);return m?m[1].split(',').map(Number):[1,0,0,1,0,0];}
 function FittedText({width,text,children}:{width:number;text:string;children:ReactNode}){const ref=useRef<HTMLSpanElement>(null);const [ratio,setRatio]=useState(1);useEffect(()=>{let alive=true;void document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(alive&&ref.current?.scrollWidth)setRatio(Math.max(.8,Math.min(1.2,width/ref.current.scrollWidth)));}));return()=>{alive=false;};},[width,text]);return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;}
-export function sceneData(id:string){const data=modules[`./design/${id.replace(':','-')}.json`];if(!data)throw new Error('Missing Account source frame '+id);return data;}
+export function sceneData(id:string){const data=modules[`./design/${id.replace(':','-')}.json`];if(!data)throw new Error('Missing Account source frame '+id);return withBusinessFooter(data);}
 function useMobile(){const [mobile,setMobile]=useState(false);useEffect(()=>{const media=window.matchMedia('(max-width:1199px)'),update=()=>setMobile(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);return mobile;}
 export function AccountPage({kind}:{kind:AccountKind}){const mobile=useMobile(),page=accountPages.find(p=>p.kind===kind)!;return <ScenePage key={mobile?page.mobile:page.desktop} frame={mobile?page.mobile:page.desktop} kind={kind}/>;}
 export function SourcePreview({frame}:{frame:string}){const page=accountPages.find(p=>p.desktop===frame||p.mobile===frame);return page?<ScenePage key={frame} frame={frame} kind={page.kind}/>:<main className="review-container"><h1>Source screen not found</h1><Link to="/screens">Review Account screens</Link></main>;}
@@ -75,6 +77,7 @@ function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
  const primary=original.nodes.find(n=>n.text?.replace(/\s+/g,' ')===heading)?.id||original.nodes.filter(n=>n.type==='TEXT'&&n.text!=='5xtools'&&!/^\d+$/.test(n.text||'')).sort((a,b)=>Number(b.style.fontSize)-Number(a.style.fontSize))[0]?.id;
  function renderNode(n:DesignNode,insideAction=false):ReactNode{
   const style:CSSProperties={...n.style};if(n.id===frame)Object.assign(style,{position:'relative',transform:'none',margin:0});
+  if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   const f=n.type==='TEXT'?field(n):null;
   if(f&&n.id.endsWith(';5:422')){const key=f.key,parent=graph.byId.get(n.parent!);const type=key==='password'||key==='confirmPassword'?'password':['email','loginEmail','resetEmail'].includes(key)?'email':['phone','whatsapp'].includes(key)?'tel':'text';
    return <input key={n.id} id={f.id} data-node-id={n.id} data-field={key} name={key} readOnly={kind==='settings'&&(key==='email'||key==='loginEmail')} aria-label={f.label} className="native-input" style={{...style,width:Number(parent?.style.width||300)-matrix(n.style)[4]-17,height:25,color:store.values[key]?'#242521':style.color}} value={store.values[key]} placeholder={n.text} required={key!=='phone'} type={type} autoComplete={key==='code'?'one-time-code':key==='name'?'name':key==='phone'||key==='whatsapp'?'tel':type==='password'?'new-password':type==='email'?'email':'username'} inputMode={key==='code'?'numeric':undefined} maxLength={key==='code'?6:undefined} minLength={type==='password'?8:key==='name'?2:undefined} pattern={key==='code'?'[0-9]{6}':key==='name'?'.*\\S.*':undefined} onChange={e=>{e.target.setCustomValidity('');store.setValue(key,key==='code'?e.target.value.replace(/\D/g,''):e.target.value);}}/>;

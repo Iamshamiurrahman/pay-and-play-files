@@ -1,5 +1,8 @@
 # Connection corrections
 
+- [x] Integrate business details and policy links into the original desktop/mobile footer; remove the extra bar.
+- [x] Verify footer links, phone layout, and sitewide indexing block.
+
 - [x] Point storefront sign-in and order links to real customer flows on desktop and mobile.
 - [x] Remove the browser-only discount and prevent empty carts from showing sample purchases.
 - [x] Read real order details and generate truthful pending/paid receipts; preserve the supplied scenes.
