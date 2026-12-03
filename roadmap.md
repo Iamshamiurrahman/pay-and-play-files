@@ -1,5 +1,7 @@
 # Connection corrections
 
+- [x] Simplify the footer address, remove the payment column, and make one consistent set of policy links work on desktop and mobile.
+
 - [x] Integrate business details and policy links into the original desktop/mobile footer; remove the extra bar.
 - [x] Verify footer links, phone layout, and sitewide indexing block.
 
