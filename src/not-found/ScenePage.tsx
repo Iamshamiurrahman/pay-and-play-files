@@ -1,4 +1,4 @@
-import { withBusinessFooter } from '@/figma/footer-scene';
+import { withStoreChrome } from '@/figma/header-scene';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
@@ -37,7 +37,7 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   }, []);
   const frame = (layout ? layout === 'mobile' : mobile) ? '22:863' : '22:594';
   const rawScene = modules[`./design/${frame.replace(':', '-')}.json`];
-  const scene = rawScene ? withBusinessFooter(rawScene) : undefined;
+  const scene = rawScene ? withStoreChrome(rawScene) : undefined;
   useEffect(() => {
     const el = viewport.current;
     if (!el || !scene) return;
@@ -101,7 +101,7 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   function render(n: DesignNode, insideAction = false): ReactNode {
     const style: CSSProperties = { ...n.style };
     if (n.id === frame) Object.assign(style, { position: 'relative', transform: 'none', margin: 0 });
-    if (n.name.startsWith('Business footer / ')) return <FooterSceneText key={n.id} node={n} style={style}/>;
+    if (n.name.startsWith('Business footer / ') || n.name.startsWith('Store header / ')) return <FooterSceneText key={n.id} node={n} style={style}/>;
     const act = insideAction ? null : action(n);
     let content: ReactNode = n.asset
       ? <img src={`${scene?.assetRoot ?? '/figma/'}${n.asset}`} alt="" aria-hidden="true" draggable={false} className="nf-image" />

@@ -1,5 +1,7 @@
 // @ts-nocheck
-import { withBusinessFooter } from '@/figma/footer-scene';
+import { withStoreChrome } from '@/figma/header-scene';
+import { HomeHero } from '../home/HomeHero';
+import { PopularProducts } from '../home/PopularProducts';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
@@ -25,12 +27,12 @@ function FittedText({width,text,children}:{width:number;text:string;children:Rea
  useEffect(()=>{let alive=true;void document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(alive&&ref.current?.scrollWidth)setRatio(Math.max(.8,Math.min(1.2,width/ref.current.scrollWidth)));}));return()=>{alive=false;};},[width,text]);
  return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;
 }
-export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing mobile Figma frame ${id}`);return withBusinessFooter(v);}
+export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing mobile Figma frame ${id}`);return withStoreChrome(v);}
 export default function MobileScenePage({frame,order}:{frame:string;order?:OrderView}){
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'',category=params.get('category')||'All products';
- const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);
+ const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [homeH,setHomeH]=useState<Record<string,number>>({});
  const [search,setSearch]=useState(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));
  const [faq,setFaq]=useState<string|null>(null);const viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
@@ -70,6 +72,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  const descHidden=frame==='19:1798'?new Set(['19:1821','19:1822','19:1839','19:1842','19:1844','19:1846','19:1849','19:1850','19:1864','19:1865','19:1869','19:1873','19:1877']):new Set<string>();
  if(frame==='19:1798'&&buyH)expandRegion('19:1820',buyH-(882-423),false);
  if(frame==='19:1798'&&descH)expandRegion('19:1848',descH-(1694-947),false);
+ if(frame==='3:666'){for(const [id,h] of Object.entries(homeH)){const node=graph.byId.get(id);if(node&&h)expandRegion(id,h-Number(node.style.height),false);}}
  const pageHeight=original.height+(heightDelta.get(frame)||0);
  function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
   if(card&&product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}
@@ -133,10 +136,12 @@ payment is verified.`;}
   if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
   if(yDelta.has(n.id))style=shift(style,yDelta.get(n.id)!);
   if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
+  if(frame==='3:666'&&n.id==='3:684')return <HomeHero key={n.id} style={style} compact onHeight={h=>setHomeH(o=>o['3:684']===h?o:{...o,'3:684':h})}/>;
+  if(frame==='3:666'&&n.id==='3:719')return <PopularProducts key={n.id} style={style} compact onHeight={h=>setHomeH(o=>o['3:719']===h?o:{...o,'3:719':h})}/>;
   if(frame==='19:1798'&&n.id==='19:1814'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='19:1798'&&n.id==='19:1820')return <ProductBuyPanel key={n.id} product={selected} style={{...style,width:342}} compact onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='19:1798'&&n.id==='19:1848')return <ProductDescription key={n.id} product={selected} style={{...style,width:342,whiteSpace:'normal'}} compact onHeight={setDescH}/>;
-  if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
+  if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
   if(n.component==='5:434'){const c=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===c?'#F3EFE5':'transparent';}
   const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='#D94B25';

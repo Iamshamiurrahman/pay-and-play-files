@@ -14,6 +14,7 @@ import {screens,screenByNumber,sidebarRoutes,entityForScreen,entityEditor,dropdo
 import {useCMS,formSpecs,draftGroup,mask,exportCSV,type CMSRecord} from './store';
 import {bindings,current,orderScreens,stockScreens,ref,fmt} from './bindings';
 import {LiveTable} from './LiveTable';
+import {HomeBannersEditor} from './HomeBanners';
 import type {DesignNode,DesignScene} from './scene-types';
 const modules=import.meta.glob<DesignScene>('./design/*.json',{import:'default'}),cache=new Map<string,DesignScene>();
 const listScreens=new Set([1,2,5,6,8,12,14,17,18,19,21,23,25,31,34,36,37,40,41,42,44]);
@@ -223,6 +224,7 @@ function Canvas({screen,scene,source}:{screen:Screen;scene:DesignScene;source:bo
   if(!source&&[1,37].includes(n)&&node.parent&&node.type!=='TEXT'||!source&&[1,37].includes(n)&&node.type==='TEXT'&&/^[\d.,]+k?$/.test(node.text||'')){const col=node.parent?graph.map.get(node.parent):undefined,week=col&&/^Week W(\d)$/.exec(col.name);if(col&&week){const weeks:number[]=snap.stats?.weeks||[],max=Math.max(0,...weeks),cols=(graph.children.get(col.parent!)||[]).filter(c=>/^Week W\d$/.test(c.name)),room=Math.max(...cols.map(c=>Number(c.style.height)-48)),v=weeks[Number(week[1])-1]||0,h=max>0?Math.max(4,Math.round(v/max*room)):4,ch=Number(col.style.height),m=matrixOf(style.transform);if(m){if(node.type==='TEXT'){m[5]=ch-24-h-24;}else{m[5]=ch-24-h;style.height=h;}style.transform=`matrix(${m.join(',')})`;}}}
   const fullHeight=extraHeight&&node.id!==scene.id&&(Number(style.width)>=1200||node.parent===scene.id)&&(Math.abs(Number(style.height)-scene.height)<1||Math.abs(Number(style.height)-(scene.height-72))<1);if(fullHeight)style.height=Number(style.height)+extraHeight;else adjust(node,style);
   if(hiddenIds.has(node.id))return null;
+  if(!source&&n===26&&node.id==='49:6210')return <HomeBannersEditor key={node.id} style={style}/>;
   if(!source&&stick.h&&node.name==='Admin sidebar'&&node.parent===scene.id){const m=matrixOf(style.transform);if(m){m[5]=stick.y;style.transform=`matrix(${m.join(',')})`;}Object.assign(style,{height:stick.h,overflowY:'auto',overflowX:'hidden',zIndex:5});}
   const nativeProps={inert:!source&&n===53&&node.parent===scene.id&&['Admin sidebar','Admin workspace'].includes(node.name)||undefined,role:!source&&n===53&&node.name==='Archive product dialog'?'dialog':undefined,'aria-modal':!source&&n===53&&node.name==='Archive product dialog'?true:undefined,'data-node-id':node.id,'data-source-name':node.name,style,className:'cms-native-node'};
   const te=tableEntity[n]||entity;
