@@ -19,12 +19,17 @@ export const getMyOrders = createServerFn({ method: "GET" })
     const { data: prods } = paidIds.length
       ? await supabaseAdmin.from("products").select("id,download_url").in("id", paidIds)
       : { data: [] as { id: string; download_url: string | null }[] };
+    // Accounts delivered from the admin CMS (stock/manual delivery) for paid orders only.
+    const deliveries = paidIds.length || (rows ?? []).some((o) => o.status === "paid")
+      ? await import("./admin-cms.server").then((m) => m.readDeliveries(supabaseAdmin as any)).catch(() => ({}) as Record<string, { current: string }>)
+      : ({} as Record<string, { current: string }>);
     return {
       email,
       orders: (rows ?? []).map((o) => ({
         id: o.id, product_name: o.product_name, amount: Number(o.amount), status: o.status,
         created_at: o.created_at, payment_method: o.payment_method,
         downloadUrl: o.status === "paid" ? prods?.find((p) => p.id === o.product_id)?.download_url ?? null : null,
+        accountDetails: o.status === "paid" ? deliveries[o.id]?.current ?? null : null,
       })),
     };
   });

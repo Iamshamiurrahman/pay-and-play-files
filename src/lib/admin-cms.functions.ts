@@ -1,0 +1,447 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+// Admin CMS (/pv-panel-bc4b658d) server functions. Every call checks the admin role on the server;
+// writes use the service role after that check. See src/lib/admin-cms.server.ts for where data lives.
+
+type Ctx = { supabase: any; userId: string; claims?: { email?: string } };
+async function requireAdmin(context: Ctx) {
+  const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  if (error || !data) throw new Error("Only an admin can do this.");
+  return String(context.claims?.email ?? "Admin");
+}
+
+export const getAdminSnapshot = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await requireAdmin(context as Ctx);
+    const cms = await import("./admin-cms.server");
+    return cms.buildSnapshot(await cms.adminClient());
+  });
+
+const text = (max = 2000) => z.string().trim().max(max);
+const credential = z
+  .string()
+  .trim()
+  .min(1)
+  .max(4000)
+  .refine((v) => /Email:\s*\S+/i.test(v) && /Password:\s*\S+/i.test(v) && /Login:\s*\S+/i.test(v), {
+    message: "Include Email, Password and Login in the account information.",
+  });
+const docEntity = z.enum([
+  "plans",
+  "refunds",
+  "coupons",
+  "pages",
+  "faqs",
+  "policies",
+  "tickets",
+  "requests",
+  "rules",
+  "navigation",
+  "team",
+  "notifications",
+  "media",
+]);
+
+const Action = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("product.save"),
+    id: z.string().uuid().optional(),
+    name: text(120).min(1),
+    slug: text(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "URL slug: use lowercase letters, numbers and dashes."),
+    category: text(120),
+    price: z.number().min(0).max(10_000_000),
+    tagline: text(500).optional(),
+    description: text(10000).optional(),
+    active: z.boolean(),
+    sort: z.number().int().min(0).max(100000).optional(),
+    image_url: text(1000).optional(),
+  }),
+  z.object({ type: z.literal("product.archive"), id: z.string().uuid() }),
+  z.object({
+    type: z.literal("category.save"),
+    id: z.string().uuid().optional(),
+    name: text(120).min(1),
+    slug: text(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "URL slug: use lowercase letters, numbers and dashes."),
+    sort: z.number().int().min(0).max(100000),
+  }),
+  z.object({ type: z.literal("category.delete"), id: z.string().uuid() }),
+  z.object({
+    type: z.literal("order.status"),
+    id: z.string().uuid(),
+    status: z.enum(["pending", "paid", "test_paid", "cancelled", "refunded"]),
+  }),
+  z.object({ type: z.literal("note.save"), key: text(200).min(1), note: text(5000) }),
+  z.object({
+    type: z.literal("order.deliver"),
+    orderId: z.string().uuid(),
+    stockId: text(40).optional(),
+    credential: credential.optional(),
+    note: text(1000).optional(),
+    replacement: z.boolean().default(false),
+    reason: text(1000).optional(),
+    retireOriginal: z.boolean().default(false),
+  }),
+  z.object({
+    type: z.literal("stock.add"),
+    product: text(120).min(1),
+    plan: text(120),
+    credential,
+    note: text(1000).optional(),
+    supplier: text(200).optional(),
+    cost: text(40).optional(),
+  }),
+  z.object({
+    type: z.literal("stock.import"),
+    product: text(120).min(1),
+    plan: text(120),
+    blocks: z.array(credential).min(1).max(500),
+  }),
+  z.object({
+    type: z.literal("stock.update"),
+    id: text(40).min(1),
+    credential: credential.optional(),
+    state: z.enum(["Available", "Retired"]).optional(),
+  }),
+  z.object({ type: z.literal("stock.remove"), id: text(40).min(1) }),
+  z.object({
+    type: z.literal("record.save"),
+    entity: docEntity,
+    id: text(80).optional(),
+    cells: z.array(text(4000)).max(8),
+    data: z.record(z.string(), text(20000)).optional(),
+  }),
+  z.object({ type: z.literal("record.remove"), entity: docEntity, id: text(80).min(1) }),
+  z.object({
+    type: z.literal("settings.store"),
+    site_name: text(120).optional(),
+    announcement: text(500).optional(),
+    footer_text: text(1000).optional(),
+    whatsapp: text(40).optional(),
+    bkash_number: text(20).optional(),
+    nagad_number: text(20).optional(),
+  }),
+  z.object({
+    type: z.literal("ui.save"),
+    settings: z.record(z.string(), z.boolean()).optional(),
+    sections: z.array(text(80)).max(30).optional(),
+    group: text(120).optional(),
+    fields: z.record(z.string(), text(20000)).optional(),
+    publish: z.boolean().optional(),
+  }),
+  z.object({
+    type: z.literal("team.invite"),
+    name: text(120).min(1),
+    email: z.string().trim().toLowerCase().email(),
+    role: text(40),
+  }),
+  z.object({
+    type: z.literal("media.upload"),
+    name: text(200).min(1),
+    mime: z.enum(["image/png", "image/jpeg", "image/webp", "image/svg+xml", "image/gif"]),
+    base64: z.string().max(3_000_000),
+  }),
+]);
+export type AdminAction = z.input<typeof Action>;
+
+const emailOf = (c: string) => c.match(/Email:\s*([^\n]+)/i)?.[1]?.trim() ?? "";
+const dateNow = () =>
+  new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
+
+export const runAdminAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => Action.parse(d))
+  .handler(async ({ data: a, context }) => {
+    const actor = await requireAdmin(context as Ctx);
+    const cms = await import("./admin-cms.server");
+    const sb = await cms.adminClient();
+    const log = (action: string, target: string) => cms.logActivity(sb, actor, action, target);
+    const out: { id?: string; url?: string; count?: number } = {};
+
+    switch (a.type) {
+      case "product.save": {
+        let category_id: string | null = null;
+        if (a.category) {
+          const { data: c } = await sb.from("categories").select("id").eq("name", a.category).maybeSingle();
+          category_id = c?.id ?? null;
+        }
+        const row = {
+          name: a.name,
+          slug: a.slug,
+          price: a.price,
+          active: a.active,
+          category_id,
+          ...(a.tagline !== undefined ? { tagline: a.tagline } : {}),
+          ...(a.description !== undefined ? { description: a.description } : {}),
+          ...(a.sort !== undefined ? { sort: a.sort } : {}),
+          ...(a.image_url ? { image_url: a.image_url } : {}),
+        };
+        const r = a.id
+          ? await sb.from("products").update(row).eq("id", a.id).select("id").single()
+          : await sb.from("products").insert(row).select("id").single();
+        if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "This URL slug is already used by another product." : "Could not save the product.");
+        out.id = r.data.id;
+        await log(a.id ? "Updated product" : "Created product", a.name);
+        break;
+      }
+      case "product.archive": {
+        const r = await sb.from("products").update({ active: false }).eq("id", a.id).select("name").single();
+        if (r.error) throw new Error("Could not archive the product.");
+        await log("Archived product (hidden from store)", r.data.name);
+        break;
+      }
+      case "category.save": {
+        const row = { name: a.name, slug: a.slug, sort: a.sort };
+        const r = a.id
+          ? await sb.from("categories").update(row).eq("id", a.id).select("id").single()
+          : await sb.from("categories").insert(row).select("id").single();
+        if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "This URL slug is already used." : "Could not save the category.");
+        out.id = r.data.id;
+        await log(a.id ? "Updated category" : "Created category", a.name);
+        break;
+      }
+      case "category.delete": {
+        const r = await sb.from("categories").delete().eq("id", a.id).select("name").single();
+        if (r.error) throw new Error("Could not delete the category.");
+        await log("Deleted category", r.data.name);
+        break;
+      }
+      case "order.status": {
+        const r = await sb
+          .from("orders")
+          .update({ status: a.status, ...(a.status === "paid" ? { paid_at: new Date().toISOString() } : {}) })
+          .eq("id", a.id)
+          .select("id")
+          .single();
+        if (r.error) throw new Error("Could not update the order.");
+        await log("Order status → " + a.status, cms.orderRef(a.id));
+        break;
+      }
+      case "note.save": {
+        const notes = await cms.readNotes(sb);
+        notes[a.key] = a.note;
+        await cms.writeDoc(sb, "notes", notes);
+        await log("Saved internal note", a.key.replace(/^order:(.{8}).*/, (_, id) => "#" + id.toUpperCase()));
+        break;
+      }
+      case "order.deliver": {
+        const { data: order, error } = await sb.from("orders").select("id,status,product_name").eq("id", a.orderId).maybeSingle();
+        if (error || !order) throw new Error("Order not found.");
+        if (order.status !== "paid") throw new Error("Only paid orders can be delivered. Confirm the payment first.");
+        const [stock, deliveries] = await Promise.all([cms.readStock(sb), cms.readDeliveries(sb)]);
+        const existing = deliveries[a.orderId];
+        if (existing && !a.replacement) throw new Error("This order already has a delivered account. Use Create replacement.");
+        if (!existing && a.replacement) throw new Error("This order has no delivery to replace yet.");
+        let details = a.credential ?? "";
+        let item: (typeof stock)[number] | undefined;
+        if (a.stockId) {
+          item = stock.find((s) => s.id === a.stockId);
+          if (!item) throw new Error("That stock record no longer exists.");
+          if (item.state !== "Available") throw new Error("That account is already assigned. Choose another one.");
+          details ||= item.credential;
+          item.state = "Assigned";
+          item.orderId = a.orderId;
+        }
+        if (!details) throw new Error("Choose an available account or enter the complete account information.");
+        if (a.replacement && a.retireOriginal && existing?.stockId) {
+          const old = stock.find((s) => s.id === existing.stockId);
+          if (old) old.state = "Retired";
+        }
+        const at = new Date().toISOString();
+        deliveries[a.orderId] = {
+          current: details,
+          stockId: item?.id ?? (a.replacement ? undefined : existing?.stockId),
+          note: a.note || existing?.note,
+          deliveredAt: existing?.deliveredAt ?? at,
+          history: [
+            ...(existing?.history ?? []),
+            { details, at, stockId: item?.id, reason: a.reason, by: actor },
+          ],
+        };
+        if (item) await cms.writeDoc(sb, "stock", stock);
+        await cms.writeDoc(sb, "deliveries", deliveries);
+        await log(a.replacement ? "Delivered replacement account" : "Delivered account", cms.orderRef(a.orderId) + (item ? " · " + item.id : ""));
+        if (item) out.id = item.id;
+        break;
+      }
+      case "stock.add":
+      case "stock.import": {
+        const stock = await cms.readStock(sb);
+        const seen = new Set(stock.map((s) => s.email.toLowerCase()));
+        const blocks = a.type === "stock.add" ? [a.credential] : a.blocks;
+        let added = 0;
+        for (const block of blocks) {
+          const email = emailOf(block);
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Invalid email in account information: " + email);
+          if (seen.has(email.toLowerCase())) {
+            if (a.type === "stock.add") throw new Error("This email is already in account stock.");
+            continue;
+          }
+          seen.add(email.toLowerCase());
+          const id = cms.shortId("ACC");
+          stock.unshift({
+            id,
+            product: a.product,
+            plan: a.plan,
+            email,
+            credential: block,
+            note: a.type === "stock.add" ? (a.note ?? "") : "",
+            supplier: a.type === "stock.add" ? (a.supplier ?? "") : "",
+            cost: a.type === "stock.add" ? (a.cost ?? "") : "",
+            state: "Available",
+            added: dateNow(),
+          });
+          out.id ??= id;
+          added++;
+        }
+        await cms.writeDoc(sb, "stock", stock);
+        out.count = added;
+        await log(`Added ${added} account${added === 1 ? "" : "s"} to stock`, a.product);
+        break;
+      }
+      case "stock.update": {
+        const stock = await cms.readStock(sb);
+        const item = stock.find((s) => s.id === a.id);
+        if (!item) throw new Error("Stock record not found.");
+        if (a.credential) {
+          item.credential = a.credential;
+          item.email = emailOf(a.credential);
+        }
+        if (a.state) {
+          if (item.state === "Assigned") throw new Error("An assigned account stays with its order.");
+          item.state = a.state;
+        }
+        await cms.writeDoc(sb, "stock", stock);
+        await log("Updated stock record", item.id);
+        break;
+      }
+      case "stock.remove": {
+        const stock = await cms.readStock(sb);
+        const item = stock.find((s) => s.id === a.id);
+        if (item?.state === "Assigned") throw new Error("An assigned account stays with its order history.");
+        await cms.writeDoc(sb, "stock", stock.filter((s) => s.id !== a.id));
+        await log("Removed stock record", a.id);
+        break;
+      }
+      case "record.save": {
+        const rows = await cms.readRecords(sb, a.entity);
+        const id = a.id && a.id !== "new" ? a.id : cms.shortId(a.entity.slice(0, 4).toUpperCase());
+        const prev = rows.find((r) => r.id === id);
+        const headers = cms.HEADERS[a.entity] ?? [];
+        const cells = headers.map((_, i) => a.cells[i] ?? prev?.cells[i] ?? (i === headers.length - 1 ? "Edit" : ""));
+        const rec = { id, cells, data: { ...prev?.data, ...a.data }, created_at: prev?.created_at ?? new Date().toISOString() };
+        await cms.writeRecords(sb, a.entity, prev ? rows.map((r) => (r.id === id ? rec : r)) : [rec, ...rows]);
+        out.id = id;
+        await log(`Saved ${a.entity.replace(/s$/, "")}`, (cells[0] ?? "").split("\n")[0] ?? "");
+        break;
+      }
+      case "record.remove": {
+        const rows = await cms.readRecords(sb, a.entity);
+        await cms.writeRecords(sb, a.entity, rows.filter((r) => r.id !== a.id));
+        await log(`Removed ${a.entity.replace(/s$/, "")}`, a.id);
+        break;
+      }
+      case "settings.store": {
+        const { type: _t, ...fields } = a;
+        const clean = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Record<string, string>;
+        if (Object.keys(clean).length) {
+          const r = await sb.from("site_settings").update(clean as never).eq("id", 1);
+          if (r.error) throw new Error("Could not save store settings.");
+        }
+        await log("Updated store settings", Object.keys(clean).join(", ") || "—");
+        break;
+      }
+      case "ui.save": {
+        const ui = await cms.readUi(sb);
+        if (a.settings) ui.settings = { ...ui.settings, ...a.settings };
+        if (a.sections) ui.sections = a.sections;
+        if (a.group && a.fields) ui.fields[a.group] = { ...ui.fields[a.group], ...a.fields };
+        if (a.publish) ui.publishedAt = new Date().toISOString();
+        await cms.writeDoc(sb, "ui", ui);
+        if (a.publish || a.group) await log(a.publish ? "Published website changes" : "Saved settings", a.group ?? "Website");
+        break;
+      }
+      case "team.invite": {
+        const rows = await cms.readRecords(sb, "team");
+        const { data: list } = await sb.auth.admin.listUsers({ perPage: 1000 });
+        const user = list?.users.find((u) => u.email?.toLowerCase() === a.email);
+        if (user) {
+          const r = await sb.from("user_roles").upsert({ user_id: user.id, role: "admin" }, { onConflict: "user_id,role" });
+          if (r.error) throw new Error("Could not grant admin access.");
+        }
+        const rec = {
+          id: cms.shortId("TEAM"),
+          cells: [a.name, a.email, a.role || "Admin", user ? "Has an account" : "Not yet signed up", user ? "Active" : "Invited", "Manage"],
+        };
+        await cms.writeRecords(sb, "team", [rec, ...rows.filter((r) => r.cells[1]?.toLowerCase() !== a.email)]);
+        await log(user ? "Granted admin access" : "Recorded team invitation", a.email);
+        out.id = rec.id;
+        break;
+      }
+      case "media.upload": {
+        await cms.ensureBuckets(sb);
+        const bytes = Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0));
+        if (bytes.byteLength > 2 * 1024 * 1024) throw new Error("Choose an image smaller than 2 MB.");
+        const safe = a.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-80);
+        const path = `${Date.now()}-${safe}`;
+        const up = await sb.storage.from(cms.MEDIA_BUCKET).upload(path, bytes, { contentType: a.mime, upsert: false });
+        if (up.error) throw new Error("Could not upload the image.");
+        out.url = sb.storage.from(cms.MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
+        const rows = await cms.readRecords(sb, "media");
+        const rec = { id: cms.shortId("MED"), cells: [a.name, path, "Uploads", dateNow(), "Published", "View"], data: { url: out.url } };
+        await cms.writeRecords(sb, "media", [rec, ...rows]);
+        out.id = rec.id;
+        await log("Uploaded media", a.name);
+        break;
+      }
+    }
+    return out;
+  });
+
+// Public: contact and product-request forms from the help pages become support tickets / product requests.
+export const submitHelpRequest = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        kind: z.enum(["contact", "request"]),
+        name: text(120).min(1),
+        email: z.string().trim().toLowerCase().email(),
+        order: text(80).optional(),
+        subject: text(200).optional(),
+        product: text(200).optional(),
+        plan: text(120).optional(),
+        message: text(5000).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const cms = await import("./admin-cms.server");
+    const sb = await cms.adminClient();
+    const when = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
+    if (data.kind === "contact") {
+      const rows = await cms.readRecords(sb, "tickets");
+      if (rows.length > 5000) throw new Error("Support is busy. Please message us on WhatsApp.");
+      const id = cms.shortId("SUP");
+      rows.unshift({
+        id,
+        cells: [id + "\n" + (data.subject || "Support request"), data.name + "\n" + data.email, data.order || "—", when, "Open", "Reply"],
+        data: { Message: data.message ?? "", email: data.email },
+        created_at: new Date().toISOString(),
+      });
+      await cms.writeRecords(sb, "tickets", rows);
+      return { id };
+    }
+    const rows = await cms.readRecords(sb, "requests");
+    if (rows.length > 5000) throw new Error("Requests are busy. Please message us on WhatsApp.");
+    const id = cms.shortId("REQ");
+    rows.unshift({
+      id,
+      cells: [id + " / " + (data.product || "Product"), data.email, data.plan || "Any", when, "New", "Review"],
+      data: { "Customer note": data.message ?? "", name: data.name },
+      created_at: new Date().toISOString(),
+    });
+    await cms.writeRecords(sb, "requests", rows);
+    return { id };
+  });

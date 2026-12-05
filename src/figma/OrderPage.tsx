@@ -23,7 +23,7 @@ export function OrderPage({ id }: { id?: string }) {
     try {
       const result = await track({ data: { id: orderId, email: address } });
       if (!result.found) { setError('No order matches this order number and email.'); setOrder(null); }
-      else setOrder({ ...result.order, amount: Number(result.order.amount), downloadUrl: result.downloadUrl });
+      else setOrder({ ...result.order, amount: Number(result.order.amount), downloadUrl: result.downloadUrl, accountDetails: result.accountDetails });
     } catch { setError('Could not load this order. Please try again.'); }
     finally { setLoading(false); }
   }
@@ -45,7 +45,7 @@ export function OrderPage({ id }: { id?: string }) {
         const saved = store.orders.find(row => row.fullIds.includes(orderId));
         if (saved?.customer.email) {
           const result = await track({ data: { id: orderId, email: saved.customer.email } });
-          if (alive && result.found) setOrder({ ...result.order, amount: Number(result.order.amount), downloadUrl: result.downloadUrl });
+          if (alive && result.found) setOrder({ ...result.order, amount: Number(result.order.amount), downloadUrl: result.downloadUrl, accountDetails: result.accountDetails });
         }
       } catch { if (alive) setError('Could not load this order. Please try again.'); }
       finally { if (alive) setLoading(false); }

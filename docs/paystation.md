@@ -35,7 +35,7 @@ Paste this into Lovable chat:
 
 Until this migration runs, the gateway simply stays off and manual bKash/Nagad checkout keeps working.
 
-## 2. Turn it on (admin panel → সেটিংস → PayStation পেমেন্ট গেটওয়ে)
+## 2. Turn it on (admin → Settings → Payments, /pv-panel-bc4b658d/payment-settings)
 
 1. Enter the Sandbox Merchant ID / Password, keep the environment on **Sandbox**, save, press **সংযোগ পরীক্ষা করুন**.
    PayStation's public sandbox account (from their docs) works for a first test: `104-1653730183` / `gamecoderstorepass`.
