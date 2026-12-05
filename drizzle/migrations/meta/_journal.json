@@ -43,6 +43,13 @@
       "when": 1796008259709,
       "tag": "0005_private_customer_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796495603257,
+      "tag": "0006_paystation_payment_gateway_settings",
+      "breakpoints": true
     }
   ]
 }
