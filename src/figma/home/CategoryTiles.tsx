@@ -14,6 +14,15 @@ const TONES: Record<string, string> = {
   Productivity: 'linear-gradient(150deg,#3d5a80,#1b2a3d)',
 };
 
+/** Default tile art (generated with ChatGPT). An image uploaded in Admin → Categories replaces it. */
+const DEFAULT_IMAGES: Record<string, string> = {
+  'AI Assistants': '/categories/ai-assistants.webp',
+  'AI Builders': '/categories/ai-builders.webp',
+  'Design & Creative': '/categories/design-creative.webp',
+  Entertainment: '/categories/entertainment.webp',
+  Productivity: '/categories/productivity.webp',
+};
+
 export function CategoryTiles({ compact }: { compact?: boolean }) {
   const { categoryImages } = useStore();
   return (
@@ -23,11 +32,12 @@ export function CategoryTiles({ compact }: { compact?: boolean }) {
         {CATEGORY_NAMES.map(c => {
           const list = products.filter(p => p.category === c);
           const Icon = CATEGORY_ICONS[c];
+          const image = categoryImages?.[c] || DEFAULT_IMAGES[c];
           return (
             <Link key={c} {...urlParts('/shop?category=' + encodeURIComponent(c))} className="home-cat" style={{ flex: compact ? '0 0 128px' : undefined, padding: compact ? 8 : 12 }}>
-              {categoryImages?.[c] ? (
+              {image ? (
                 <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: compact ? 12 : 16, overflow: 'hidden', background: '#1f2420' }}>
-                  <img src={categoryImages[c]} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  <img src={image} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                 </div>
               ) : (
               <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: compact ? 12 : 16, background: TONES[c], overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
