@@ -61,9 +61,11 @@ import { Route as AuthenticatedPvPanelBc4b658dManageProductsRouteImport } from '
 import { Route as AuthenticatedPvPanelBc4b658dManageSettingsRouteImport } from './routes/_authenticated/pv-panel-bc4b658d-manage.settings'
 import { Route as AuthenticatedPvPanelBc4b658dIndexRouteImport } from './routes/_authenticated/pv-panel-bc4b658d.index'
 import { Route as AuthenticatedPvPanelBc4b658dSlugRouteImport } from './routes/_authenticated/pv-panel-bc4b658d.$slug'
+import { Route as ApiPaystationIpnRouteImport } from './routes/api.paystation.ipn'
 import { Route as CheckoutPaymentBkashRouteImport } from './routes/checkout.payment.bkash'
 import { Route as CheckoutPaymentCardsRouteImport } from './routes/checkout.payment.cards'
 import { Route as CheckoutPaymentNagadRouteImport } from './routes/checkout.payment.nagad'
+import { Route as PaymentPaystationInvoiceRouteImport } from './routes/payment.paystation.$invoice'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -335,6 +337,11 @@ const AuthenticatedPvPanelBc4b658dSlugRoute =
     path: '/$slug',
     getParentRoute: () => AuthenticatedPvPanelBc4b658dRoute,
   } as any)
+const ApiPaystationIpnRoute = ApiPaystationIpnRouteImport.update({
+  id: '/api/paystation/ipn',
+  path: '/api/paystation/ipn',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CheckoutPaymentBkashRoute = CheckoutPaymentBkashRouteImport.update({
   id: '/checkout/payment/bkash',
   path: '/checkout/payment/bkash',
@@ -350,6 +357,12 @@ const CheckoutPaymentNagadRoute = CheckoutPaymentNagadRouteImport.update({
   path: '/checkout/payment/nagad',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PaymentPaystationInvoiceRoute =
+  PaymentPaystationInvoiceRouteImport.update({
+    id: '/payment/paystation/$invoice',
+    path: '/payment/paystation/$invoice',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -401,9 +414,11 @@ export interface FileRoutesByFullPath {
   '/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
   '/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
   '/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
+  '/api/paystation/ipn': typeof ApiPaystationIpnRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
+  '/payment/paystation/$invoice': typeof PaymentPaystationInvoiceRoute
   '/pv-panel-bc4b658d-manage/': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
   '/pv-panel-bc4b658d/': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
@@ -455,9 +470,11 @@ export interface FileRoutesByTo {
   '/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
   '/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
   '/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
+  '/api/paystation/ipn': typeof ApiPaystationIpnRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
+  '/payment/paystation/$invoice': typeof PaymentPaystationInvoiceRoute
   '/pv-panel-bc4b658d-manage': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
   '/pv-panel-bc4b658d': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
@@ -513,9 +530,11 @@ export interface FileRoutesById {
   '/_authenticated/pv-panel-bc4b658d-manage/products': typeof AuthenticatedPvPanelBc4b658dManageProductsRoute
   '/_authenticated/pv-panel-bc4b658d-manage/settings': typeof AuthenticatedPvPanelBc4b658dManageSettingsRoute
   '/_authenticated/pv-panel-bc4b658d/$slug': typeof AuthenticatedPvPanelBc4b658dSlugRoute
+  '/api/paystation/ipn': typeof ApiPaystationIpnRoute
   '/checkout/payment/bkash': typeof CheckoutPaymentBkashRoute
   '/checkout/payment/cards': typeof CheckoutPaymentCardsRoute
   '/checkout/payment/nagad': typeof CheckoutPaymentNagadRoute
+  '/payment/paystation/$invoice': typeof PaymentPaystationInvoiceRoute
   '/_authenticated/pv-panel-bc4b658d-manage/': typeof AuthenticatedPvPanelBc4b658dManageIndexRoute
   '/_authenticated/pv-panel-bc4b658d/': typeof AuthenticatedPvPanelBc4b658dIndexRoute
 }
@@ -571,9 +590,11 @@ export interface FileRouteTypes {
     | '/pv-panel-bc4b658d-manage/products'
     | '/pv-panel-bc4b658d-manage/settings'
     | '/pv-panel-bc4b658d/$slug'
+    | '/api/paystation/ipn'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
+    | '/payment/paystation/$invoice'
     | '/pv-panel-bc4b658d-manage/'
     | '/pv-panel-bc4b658d/'
   fileRoutesByTo: FileRoutesByTo
@@ -625,9 +646,11 @@ export interface FileRouteTypes {
     | '/pv-panel-bc4b658d-manage/products'
     | '/pv-panel-bc4b658d-manage/settings'
     | '/pv-panel-bc4b658d/$slug'
+    | '/api/paystation/ipn'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
+    | '/payment/paystation/$invoice'
     | '/pv-panel-bc4b658d-manage'
     | '/pv-panel-bc4b658d'
   id:
@@ -682,9 +705,11 @@ export interface FileRouteTypes {
     | '/_authenticated/pv-panel-bc4b658d-manage/products'
     | '/_authenticated/pv-panel-bc4b658d-manage/settings'
     | '/_authenticated/pv-panel-bc4b658d/$slug'
+    | '/api/paystation/ipn'
     | '/checkout/payment/bkash'
     | '/checkout/payment/cards'
     | '/checkout/payment/nagad'
+    | '/payment/paystation/$invoice'
     | '/_authenticated/pv-panel-bc4b658d-manage/'
     | '/_authenticated/pv-panel-bc4b658d/'
   fileRoutesById: FileRoutesById
@@ -732,9 +757,11 @@ export interface RootRouteChildren {
   CheckoutIndexRoute: typeof CheckoutIndexRoute
   OrdersIndexRoute: typeof OrdersIndexRoute
   SearchIndexRoute: typeof SearchIndexRoute
+  ApiPaystationIpnRoute: typeof ApiPaystationIpnRoute
   CheckoutPaymentBkashRoute: typeof CheckoutPaymentBkashRoute
   CheckoutPaymentCardsRoute: typeof CheckoutPaymentCardsRoute
   CheckoutPaymentNagadRoute: typeof CheckoutPaymentNagadRoute
+  PaymentPaystationInvoiceRoute: typeof PaymentPaystationInvoiceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1103,6 +1130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPvPanelBc4b658dSlugRouteImport
       parentRoute: typeof AuthenticatedPvPanelBc4b658dRoute
     }
+    '/api/paystation/ipn': {
+      id: '/api/paystation/ipn'
+      path: '/api/paystation/ipn'
+      fullPath: '/api/paystation/ipn'
+      preLoaderRoute: typeof ApiPaystationIpnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/checkout/payment/bkash': {
       id: '/checkout/payment/bkash'
       path: '/checkout/payment/bkash'
@@ -1122,6 +1156,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout/payment/nagad'
       fullPath: '/checkout/payment/nagad'
       preLoaderRoute: typeof CheckoutPaymentNagadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/payment/paystation/$invoice': {
+      id: '/payment/paystation/$invoice'
+      path: '/payment/paystation/$invoice'
+      fullPath: '/payment/paystation/$invoice'
+      preLoaderRoute: typeof PaymentPaystationInvoiceRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -1233,9 +1274,11 @@ const rootRouteChildren: RootRouteChildren = {
   CheckoutIndexRoute: CheckoutIndexRoute,
   OrdersIndexRoute: OrdersIndexRoute,
   SearchIndexRoute: SearchIndexRoute,
+  ApiPaystationIpnRoute: ApiPaystationIpnRoute,
   CheckoutPaymentBkashRoute: CheckoutPaymentBkashRoute,
   CheckoutPaymentCardsRoute: CheckoutPaymentCardsRoute,
   CheckoutPaymentNagadRoute: CheckoutPaymentNagadRoute,
+  PaymentPaystationInvoiceRoute: PaymentPaystationInvoiceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

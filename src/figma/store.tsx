@@ -15,9 +15,10 @@ function useModel(){
  const [ready,setReady]=useState(false);
  const [access,setAccess]=useState<string[]>([]);
  const [payMethod,setPayMethod]=useState<string|null>(null);
- const [settings,setSettings]=useState({bkash_number:'',nagad_number:'',whatsapp:''});
+ const [settings,setSettings]=useState({bkash_number:'',nagad_number:'',whatsapp:'',gateway_enabled:false,gateway_test:false});
+ const [catalogError,setCatalogError]=useState(false);
  const [,setCatalogVersion]=useState(0);
- useEffect(()=>{getCatalog().then(c=>{for(const row of c.products){const p=products.find(x=>x.id===row.slug);if(p){p.name=row.name;p.price=row.price;if(row.tagline)p.description=row.tagline;}}setSettings(c.settings);setCatalogVersion(v=>v+1);}).catch(()=>{});},[]);
+ useEffect(()=>{getCatalog().then(c=>{for(const row of c.products){const p=products.find(x=>x.id===row.slug);if(p){p.name=row.name;p.price=row.price;if(row.tagline)p.description=row.tagline;}}setSettings(c.settings);setCatalogError(false);setCatalogVersion(v=>v+1);}).catch(()=>setCatalogError(true));},[]);
  useEffect(()=>{try{const s=JSON.parse(localStorage.getItem('5xtools-desktop-v1')||'null');if(s){const valid:Partial<Record<Brand,number>>={};for(const p of products){const n=s.cart?.[p.id];if(Number.isInteger(n)&&n>0&&n<=20)valid[p.id]=n;}setCart(valid);if(typeof s.customer?.name==='string'&&typeof s.customer?.email==='string'&&typeof s.customer?.whatsapp==='string')setCustomer(s.customer);if(Array.isArray(s.orders)){const saved=s.orders.filter((o:DemoOrder)=>products.some(p=>p.id===o.product)&&typeof o.total==='number'&&Array.isArray(o.fullIds)&&o.fullIds.length>0&&o.fullIds.every(id=>/^[0-9a-f-]{36}$/i.test(id)));setOrders(saved);setLastOrder(saved[0]||null);}}}catch{}setReady(true);},[]);
  useEffect(()=>{if(ready)try{localStorage.setItem('5xtools-desktop-v1',JSON.stringify({cart,customer,orders}));}catch{}},[cart,customer,orders,ready]);
  useEffect(()=>{if(!notice)return;const t=window.setTimeout(()=>setNotice(''),3000);return()=>window.clearTimeout(t);},[notice]);
@@ -27,7 +28,10 @@ function useModel(){
  function add(id:Brand){change(id,1);setNotice('Added to your cart.');}
  function reset(){setCart({});setCustomer({name:'',whatsapp:'',email:''});setLastOrder(null);setAccess([]);}
  function completeOrder(method:string,ids:string[],total:number,details=customer){const first=items[0],id=ids[0];if(!first||!id)throw new Error('Order confirmation is incomplete.');const o:DemoOrder={id,fullIds:ids,product:first.product.id,quantity:first.quantity,total,payment:method,customer:details,createdAt:new Date().toISOString()};setLastOrder(o);setCart({});setOrders(old=>[o,...old]);setNotice('Order placed. We will confirm your payment soon.');return o;}
- return {payMethod,setPayMethod,settings,completeOrder,cart,setCart,customer,setCustomer,orders,lastOrder,dialog,setDialog,notice,setNotice,access,setAccess,items,subtotal,total,change,add,reset,ready};
+ // Gateway checkout: remember the orders before leaving for PayStation, keep the cart until payment is confirmed.
+ function savePendingOrder(method:string,ids:string[],total:number,details=customer){const first=items[0];if(!first||!ids[0])return null;const o:DemoOrder={id:ids[0],fullIds:ids,product:first.product.id,quantity:first.quantity,total,payment:method,customer:details,createdAt:new Date().toISOString()};setOrders(old=>[o,...old.filter(x=>x.id!==o.id)]);return o;}
+ function finishOrder(ids:string[]){const o=orders.find(x=>ids.some(id=>x.fullIds.includes(id)));if(o){setLastOrder(o);setCart({});}return o||null;}
+ return {payMethod,setPayMethod,settings,catalogError,savePendingOrder,finishOrder,completeOrder,cart,setCart,customer,setCustomer,orders,lastOrder,dialog,setDialog,notice,setNotice,access,setAccess,items,subtotal,total,change,add,reset,ready};
 }
 type Model=ReturnType<typeof useModel>;
 const Context=createContext<Model|null>(null);
