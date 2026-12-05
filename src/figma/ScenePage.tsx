@@ -8,6 +8,7 @@ import type { DesignNode, DesignScene } from './scene-types';
 import { bySlug, money, products, productSlug, type Product } from './products';
 import { PayStationChoice } from './PayStationChoice';
 import { ProductDescription } from './ProductDescription';
+import { ProductBuyPanel } from './ProductBuyPanel';
 import { frameToPath } from './screens';
 import { useStore } from './store';
 import { urlParts } from './Helpers';
@@ -38,7 +39,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'';const category=params.get('category')||'All products';const sort=params.get('sort')||'Featured';
  const [search,setSearch]=useState(query||(frame==='22:400'?'AI':frame==='22:518'?'Something new':''));
- const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0);const [faq,setFaq]=useState<number|null>(0);
+ const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [faq,setFaq]=useState<number|null>(0);
  const viewport=useRef<HTMLDivElement>(null);const form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
  const cartProduct=store.items[0]?.product||products[1];
@@ -58,7 +59,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  function receipt(){if(order)downloadReceipt(order);else store.setNotice('Open a verified order before downloading its receipt.');}
  function help(title='Talk to our team'){store.setDialog({title,kind:'support'});}
  const cartItems=store.items.length?store.items:[{product:products[1],quantity:1}];
- const descExtra=frame==='5:755'&&descH?descH-587:0;const cartRow=graph.byId.get('19:977');const cartExtra=frame==='19:944'?Math.max(0,cartItems.length-1)*(Number(cartRow?.style.height||166)+24):0;
+ const heroExtra=frame==='5:755'&&buyH?Math.max(0,buyH+16+48-652):0;const descExtra=(frame==='5:755'&&descH?descH-587:0)+heroExtra;const cartRow=graph.byId.get('19:977');const cartExtra=frame==='19:944'?Math.max(0,cartItems.length-1)*(Number(cartRow?.style.height||166)+24):0;
  const cartAncestors=new Set(cartRow?ancestors(cartRow).map(n=>n.id):[]);
 
  function displayText(n:DesignNode,product?:Product,amount=1){
@@ -149,7 +150,10 @@ payment is verified.`;}
   if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
   if(contextProduct&&n.name==='Category badge')style.width=Math.max(Number(style.width),24+contextProduct.category.length*6.3);
+  if(heroExtra&&n.id==='5:788')style.height=652+heroExtra;
+  if(heroExtra&&n.parent===frame&&xy(n.style)[5]>185&&xy(n.style)[5]<=837)style=shift(style,heroExtra);
   if(descExtra&&n.parent===frame&&xy(n.style)[5]>837)style=shift(style,descExtra);
+  if(frame==='5:755'&&n.id==='5:798')return <ProductBuyPanel key={n.id} product={selected} style={style} onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='5:755'&&n.id==='5:830')return <ProductDescription key={n.id} product={selected} style={style} onHeight={setDescH}/>;
   if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100&&n.name!=='Cart introduction')style=shift(style,cartExtra);}
   if(dynamicGrid&&n.component==='3:247'&&firstRow&&!override){const i=cardIndex.get(n.id)!;const parent=graph.byId.get(n.parent!)!;const firstY=xy(firstRow.style)[5];style=shift({...style,transform:'matrix(1,0,0,1,0,0)'},firstY+Math.floor(i/3)*405-xy(parent.style)[5],(i%3)*336);}
