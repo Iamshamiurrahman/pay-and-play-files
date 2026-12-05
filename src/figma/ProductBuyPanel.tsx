@@ -5,13 +5,14 @@ import { useEffect, useRef, type CSSProperties } from 'react';
 import { money, type Product } from './products';
 import { useStore } from './store';
 import { discountOf } from './ProductArtwork';
+import { ClipboardCheck, MessageCircle, PackageCheck } from 'lucide-react';
 
 const methods = [['bKash', '#e2136e'], ['Nagad', '#ec1c24'], ['Rocket', '#8c3494'], ['Upay', '#0b6bb5'], ['Visa', '#1a1f71'], ['Mastercard', '#eb001b']];
 const notes = [
-  ['Check before you buy', 'Read the description, delivery and refund policy before placing an order.'],
-  ['Delivery', 'Once your payment is confirmed, the account details appear in My orders.'],
-  ['Support', 'Contact us with your order number if you need help with activation.'],
-];
+  ['Check before you buy', 'Read the description, delivery and refund policy before placing an order.', ClipboardCheck, '#d94b25'],
+  ['Delivery', 'Once your payment is confirmed, the account details appear in My orders.', PackageCheck, '#2f7a45'],
+  ['Support', 'Message us on WhatsApp with your order number if you need help with activation.', MessageCircle, '#4a2f86'],
+] as const;
 
 function StockBox({ product }: { product: Product }) {
   if (product.available == null) return null;
@@ -55,7 +56,7 @@ export function ProductBuyPanel({ product, style, compact = false, onHeight, onA
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{methods.map(([m, c]) => <span key={m} style={{ padding: '5px 12px', borderRadius: 999, border: `1px solid ${c}33`, background: `${c}0d`, color: c, fontSize: 13, fontWeight: 500 }}>{m}</span>)}</div>
       </div>
       <div style={{ display: 'grid', gap: 14, padding: compact ? 18 : '20px 22px', borderRadius: 14, background: '#f3efe5' }}>
-        {notes.map(([t, b]) => <div key={t}><div style={{ fontWeight: 500, fontSize: 15 }}>{t}</div><div style={{ fontSize: 14, lineHeight: 1.5, color: '#5d5f57' }}>{b}</div></div>)}
+        {notes.map(([t, b, Icon, c]) => <div key={t} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}><span aria-hidden style={{ width: 34, height: 34, borderRadius: 10, background: '#fff', color: c, display: 'grid', placeItems: 'center', flex: 'none', boxShadow: '0 1px 3px rgba(36,37,33,.1)' }}><Icon size={18} /></span><div><div style={{ fontWeight: 500, fontSize: 15 }}>{t}</div><div style={{ fontSize: 14, lineHeight: 1.5, color: '#5d5f57' }}>{b}</div></div></div>)}
       </div>
     </div>
   );

@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import figmaCss from "../figma/figma.css?url";
 import { StoreProvider } from "../figma/store";
+import { SupportWidget } from "../figma/SupportWidget";
 import { Feedback } from "../figma/Helpers";
 import { PayDialog } from "../figma/PayDialog";
 import { StoreProvider as AccountStoreProvider } from "../account/store";
@@ -144,6 +145,7 @@ function RootComponent() {
           <HelpProvider>
             <Outlet />
             <Feedback />
+            <SupportWidget />
             <PayDialog />
             <AccountFeedback />
             <HelpFeedback />

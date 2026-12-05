@@ -2,6 +2,7 @@
 import { withStoreChrome, headerOffset } from '@/figma/header-scene';
 import { HomeHero } from './home/HomeHero';
 import { PopularProducts } from './home/PopularProducts';
+import { ProductGrid, relatedTo } from './home/ProductGrid';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
@@ -42,7 +43,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'';const category=params.get('category')||'All products';const sort=params.get('sort')||'Featured';
  const [search,setSearch]=useState(query||(frame==='22:400'?'AI':frame==='22:518'?'Something new':''));
- const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [faq,setFaq]=useState<number|null>(0);const [homeH,setHomeH]=useState<Record<string,number>>({});
+ const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [faq,setFaq]=useState<number|null>(0);const [homeH,setHomeH]=useState<Record<string,number>>({});const [gridH,setGridH]=useState<Record<string,number>>({});
  const viewport=useRef<HTMLDivElement>(null);const form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
  const cartProduct=store.items[0]?.product||products[1];
@@ -60,7 +61,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  function payment(){if(frame==='5:996'&&form.current&&!form.current.reportValidity())return;go('/checkout/payment/bkash');}
  function copyDetails(){const n=original.nodes.find(n=>n.text?.startsWith('Email:'));const value=n?displayText(n):'';navigator.clipboard.writeText(value).then(()=>store.setNotice('Account details copied.')).catch(()=>store.setNotice('Select the account text and copy it manually.'));}
  function receipt(){if(order)downloadReceipt(order);else store.setNotice('Open a verified order before downloading its receipt.');}
- function help(title='Talk to our team'){store.setDialog({title,kind:'support'});}
+ function help(title='Talk to our team'){void title;store.setSupportOpen(true);}
  const cartItems=store.items.length?store.items:[{product:products[1],quantity:1}];
  const heroExtra=frame==='5:755'&&buyH?Math.max(0,buyH+16+48-652):0;const descExtra=(frame==='5:755'&&descH?descH-587:0)+heroExtra;const cartRow=graph.byId.get('19:977');const cartExtra=frame==='19:944'?Math.max(0,cartItems.length-1)*(Number(cartRow?.style.height||166)+24):0;
  const H=headerOffset(original);
@@ -136,20 +137,35 @@ payment is verified.`;}
  const dynamicSearch=frame==='22:400'&&query.toLowerCase()!=='ai';
  const searchResults=products.filter(p=>(p.name+' '+p.category+' '+p.description).toLowerCase().includes(query.toLowerCase()));
  const searchRow=sourceCards[0]?graph.byId.get(sourceCards[0].parent!):undefined;
- const searchExtra=dynamicSearch?Math.max(0,Math.ceil(searchResults.length/4)-1)*405:0;
+ const searchExtra=0;
  const searchAncestors=new Set(searchRow?ancestors(searchRow).map(n=>n.id):[]);
- const rootStyle:CSSProperties={...graph.byId.get(frame)?.style,position:'relative',transform:'none',height:original.height+cartExtra+searchExtra+descExtra+homeExtra,margin:0};
+ // The store's product cards replace the design's card rows on shop, search, cart and product pages.
+ const shopList=products.filter(p=>(category==='All products'||p.category===category)&&(!search||(p.name+' '+p.description+' '+p.category).toLowerCase().includes(search.toLowerCase()))&&(!store.access.length||store.access.some(f=>matchesAccess(p,f))));
+ if(sort==='Price: low to high')shopList.sort((a,b)=>a.price-b.price);if(sort==='Price: high to low')shopList.sort((a,b)=>b.price-a.price);
+ const recommended=[...products.filter(p=>!store.items.some(i=>i.product.id===p.id))].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)).slice(0,4);
+ const gridRegions:Record<string,{list:Product[],columns:number,width?:number,header?:ReactNode,empty?:ReactNode}>=frame==='5:440'?{'5:520':{list:shopList,columns:3,header:<div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:24,fontSize:15,color:'#71736a'}}><span>{shopList.length} product{shopList.length===1?'':'s'}</span><label style={{display:'inline-flex',alignItems:'center',gap:8}}>Sort by<select className="store-pill" style={{height:36}} value={sort} onChange={e=>go('/shop?'+new URLSearchParams({...(category!=='All products'?{category}:{}),sort:e.target.value}).toString())}><option>Featured</option><option>Price: low to high</option><option>Price: high to low</option></select></label></div>,empty:<div style={{padding:'48px 0',fontSize:20,color:'#71736a'}}>No matching products. Try another filter.</div>}}
+  :frame==='22:400'?{'22:440':{list:searchResults,columns:4,width:1248,empty:<div style={{padding:'24px 0',fontSize:18,color:'#71736a'}}>No products match this search.</div>}}
+  :frame==='19:944'?{'19:1039':{list:recommended,columns:4,width:1248}}:frame==='19:1141'?{'19:1183':{list:recommended,columns:4,width:1248}}
+  :frame==='5:755'?{'5:868':{list:relatedTo(selected,products,4),columns:4}}:{};
+ // Grow each replaced region by its measured height: ancestors grow, and everything below it moves down.
+ const gridHeight=new Map<string,number>(),gridY=new Map<string,number>();
+ for(const id of Object.keys(gridRegions)){const h=gridH[id];let node=graph.byId.get(id);if(!h||!node)continue;const d=h-Number(node.style.height);if(!d)continue;while(node?.parent){const parent=graph.byId.get(node.parent);if(!parent)break;const y0=xy(node.style)[5];for(const sib of graph.children.get(parent.id)||[])if(sib.id!==node.id&&xy(sib.style)[5]>y0+0.5)gridY.set(sib.id,(gridY.get(sib.id)||0)+d);gridHeight.set(parent.id,(gridHeight.get(parent.id)||0)+d);node=parent;}}
+ const gridExtra=gridHeight.get(frame)||0;
+ const rootStyle:CSSProperties={...graph.byId.get(frame)?.style,position:'relative',transform:'none',height:original.height+cartExtra+searchExtra+descExtra+homeExtra+gridExtra,margin:0};
 
  const faqList=original.nodes.find(n=>(graph.children.get(n.id)||[]).filter(c=>c.component==='3:275').length>=3);
  function renderNode(n:DesignNode,interactiveParent=false,contextProduct?:Product,amount=1,override?:CSSProperties,skipCart=false):ReactNode{
   if(n.name==='Payment options'&&!override)return <PayStationChoice key={n.id} style={n.style}/>;
   if(frame==='3:318'&&n.id==='3:392'&&!override){const kids=graph.children.get(n.id)||[];return <div key={n.id} data-node-id={n.id} className="brand-marquee" style={{...n.style,overflow:'hidden',maskImage:'linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)'}}><div className="brand-track">{[0,1,2].map(k=><span key={k} style={{position:'absolute',left:k*1423,top:0}}>{kids.map(c=>renderNode(c))}</span>)}</div></div>;}
-  if(dynamicSearch&&searchRow&&n.id===searchRow.id)return <div key={n.id} style={{...n.style,height:381+searchExtra,overflow:'visible'}}>{searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,${i%4*318},${Math.floor(i/4)*405})`})}</span>)}</div>;
+  if(false&&dynamicSearch&&searchRow&&n.id===searchRow.id)return <div key={n.id} style={{...n.style,height:381+searchExtra,overflow:'visible'}}>{searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,${i%4*318},${Math.floor(i/4)*405})`})}</span>)}</div>;
   if(frame==='19:944'&&n.id==='19:977'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
   if(dynamicGrid&&n.name.startsWith('Results row')&&n.id!=='5:527')return null;
   if(dynamicGrid&&n.id==='5:527')return <div key={n.id} style={{...n.style,height:Math.max(381,Math.ceil(filteredCards.length/3)*405-24),overflow:'visible'}}>{filteredCards.length?filteredCards.map((card,i)=>renderNode(card,false,undefined,1,{...card.style,transform:`matrix(1,0,0,1,${i%3*336},${Math.floor(i/3)*405})`})):<div style={{padding:40,fontSize:24}}>No matching products. Try another filter.</div>}</div>;
   if(dynamicGrid&&n.component==='3:247'&&!cardIndex.has(n.id))return null;
   let style:CSSProperties={...n.style,...override};
+  if(gridHeight.has(n.id)&&n.id!==frame)style.height=Number(style.height)+gridHeight.get(n.id)!;
+  if(gridY.has(n.id))style=shift(style,gridY.get(n.id)!);
+  if(gridRegions[n.id]){const g=gridRegions[n.id];return <ProductGrid key={n.id} style={{...style,width:g.width??style.width}} list={g.list} columns={g.columns} header={g.header} empty={g.empty} onHeight={h=>setGridH(o=>o[n.id]===h?o:{...o,[n.id]:h})}/>;}
   if(n.id===frame)style=rootStyle;
   if(n.component==='5:434'){const selectedCategory=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===selectedCategory?'#F3EFE5':'transparent';}
   if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
@@ -165,7 +181,7 @@ payment is verified.`;}
   if(heroExtra&&n.id==='5:788')style.height=652+heroExtra;
   if(heroExtra&&n.parent===frame&&xy(n.style)[5]>185+H&&xy(n.style)[5]<=837+H)style=shift(style,heroExtra);
   if(descExtra&&n.parent===frame&&xy(n.style)[5]>837+H)style=shift(style,descExtra);
-  if(frame==='5:755'&&n.id==='5:789'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
+  if(frame==='5:755'&&n.id==='5:789')return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='5:755'&&n.id==='5:798')return <ProductBuyPanel key={n.id} product={selected} style={style} onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='5:755'&&n.id==='5:830')return <ProductDescription key={n.id} product={selected} style={style} onHeight={setDescH}/>;
   if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100+H&&n.name!=='Cart introduction')style=shift(style,cartExtra);}
@@ -203,5 +219,5 @@ payment is verified.`;}
   if(n.type==='TEXT'){const primary=frame==='5:755'?'5:800':original.nodes.find(x=>x.type==='TEXT'&&Number(x.style.fontSize)>=40)?.id;const tag=n.id===primary?'h1':Number(style.fontSize)>=30?'h2':'span';if(tag==='h1')return <h1 key={n.id} {...props}>{content}</h1>;if(tag==='h2')return <h2 key={n.id} {...props}>{content}</h2>;return <span key={n.id} {...props}>{content}</span>;}
   return <div key={n.id} {...props}>{content}</div>;
  }
- return <main className="design-viewport" ref={viewport} data-screen={frame} style={{height:(original.height+cartExtra+searchExtra+descExtra+homeExtra)*scale}}><form ref={form} className="design-canvas" noValidate={false} style={{width:1440,height:original.height+cartExtra+searchExtra+descExtra+homeExtra,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();payment();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
+ return <main className="design-viewport" ref={viewport} data-screen={frame} style={{height:(original.height+cartExtra+searchExtra+descExtra+homeExtra+gridExtra)*scale}}><form ref={form} className="design-canvas" noValidate={false} style={{width:1440,height:original.height+cartExtra+searchExtra+descExtra+homeExtra+gridExtra,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();payment();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
 }

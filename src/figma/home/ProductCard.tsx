@@ -2,19 +2,11 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, MessageSquare, ShoppingCart, Star, TrendingUp } from 'lucide-react';
 import { money, productSlug, type Product } from '../products';
-import { discountOf } from '../ProductArtwork';
+import { discountOf, ProductArt } from '../ProductArtwork';
 import { urlParts } from '../Helpers';
 import { useStore } from '../store';
 
-/** Product art: the admin-uploaded image, or the brand logo on the product's colour. */
-export function ProductArt({ product, logo = '42%' }: { product: Product; logo?: string }) {
-  if (product.image) return <img src={product.image} alt="" loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />;
-  return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, background: `radial-gradient(circle at 30% 20%, #ffffffaa, transparent 60%), ${product.background}`, display: 'grid', placeItems: 'center' }}>
-      <img src={`/brands/${product.id}.svg`} alt="" style={{ width: logo, height: logo, objectFit: 'contain', filter: 'drop-shadow(0 12px 22px rgba(36,37,33,.18))' }} />
-    </div>
-  );
-}
+export { ProductArt };
 
 export function Badges({ product, compact }: { product: Product; compact?: boolean }) {
   const off = discountOf(product);
@@ -43,17 +35,18 @@ export function ProductCard({ product, compact }: { product: Product; compact?: 
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: compact ? '12px 12px 14px' : '18px 20px 20px' }}>
         <div style={{ color: '#d94b25', fontSize: compact ? 10 : 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase' }}>{product.category}</div>
         <Link {...urlParts(to)} style={{ marginTop: 6, fontSize: compact ? 15 : 20, fontWeight: 600, lineHeight: 1.25, color: '#242521', textDecoration: 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: compact ? 38 : 50 }}>{product.name}</Link>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: compact ? 4 : 6, marginTop: compact ? 8 : 12 }}>
-          {product.rating != null && <span style={chip(compact)}><Star size={compact ? 11 : 14} fill="#f0a020" color="#f0a020" aria-hidden /> {product.rating.toFixed(1)}</span>}
-          {!compact && product.reviews > 0 && <span style={{ ...chip(compact), border: 'none', padding: '4px 2px' }}><MessageSquare size={14} aria-hidden /> {product.reviews} review{product.reviews === 1 ? '' : 's'}</span>}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: compact ? 4 : 6, marginTop: compact ? 8 : 12 }}>
+          <span style={chip(compact)}><Star size={compact ? 11 : 14} fill={product.rating != null ? '#f0a020' : 'none'} color="#f0a020" aria-hidden /> {product.rating != null ? product.rating.toFixed(1) : 'New'}</span>
+          <span style={{ ...chip(compact), border: 'none', padding: compact ? '3px 1px' : '4px 2px' }}><MessageSquare size={compact ? 11 : 14} aria-hidden /> {product.reviews || 0}{compact ? '' : ` review${product.reviews === 1 ? '' : 's'}`}</span>
           {product.sold > 0 && <span style={{ ...chip(compact), background: '#e9f3ec', borderColor: '#e9f3ec', color: '#1f6b3b' }}><TrendingUp size={compact ? 11 : 14} aria-hidden /> {product.sold} sold</span>}
-          {product.available != null && <span style={{ ...chip(compact), color: out ? '#a33a1c' : '#1f6b3b' }}>{out ? 'Out of stock' : 'In stock'}</span>}
+          {out && <span style={{ ...chip(compact), color: '#a33a1c', borderColor: '#f2d3c8' }}>Out of stock</span>}
         </div>
         <div style={{ borderTop: '1px solid #efeee8', marginTop: compact ? 10 : 16, paddingTop: compact ? 8 : 14 }}>
           <div style={{ fontSize: compact ? 10 : 12, letterSpacing: '.14em', color: '#71736a', fontWeight: 500 }}>STARTING FROM</div>
           <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: compact ? 6 : 10, marginTop: 4 }}>
             <span style={{ fontSize: compact ? 19 : 28, fontWeight: 700, letterSpacing: '-.01em' }}>{money(product.price)}</span>
             {off > 0 && <s style={{ fontSize: compact ? 12 : 15, color: '#8b8d84' }}>{money(product.oldPrice)}</s>}
+            {off > 0 && <span style={{ fontSize: compact ? 10 : 12, fontWeight: 700, color: '#1f6b3b', background: '#e9f3ec', borderRadius: 999, padding: compact ? '2px 6px' : '3px 9px' }}>Save {off}%</span>}
           </div>
         </div>
         <div style={{ display: 'flex', gap: compact ? 6 : 10, marginTop: 'auto', paddingTop: compact ? 10 : 16 }}>

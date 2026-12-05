@@ -2,6 +2,7 @@
 import { withStoreChrome } from '@/figma/header-scene';
 import { HomeHero } from '../home/HomeHero';
 import { PopularProducts } from '../home/PopularProducts';
+import { ProductGrid } from '../home/ProductGrid';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
@@ -32,7 +33,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'',category=params.get('category')||'All products';
- const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [homeH,setHomeH]=useState<Record<string,number>>({});
+ const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [homeH,setHomeH]=useState<Record<string,number>>({});const [gridH,setGridH]=useState<Record<string,number>>({});
  const [search,setSearch]=useState(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));
  const [faq,setFaq]=useState<string|null>(null);const viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
@@ -53,7 +54,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  function payment(){if(frame==='19:2165'&&form.current&&!form.current.reportValidity())return;go('/checkout/payment/bkash');}
  function copyDetails(){const n=original.nodes.find(n=>n.text?.startsWith('Email:'));const value=n?displayText(n):'';void navigator.clipboard.writeText(value).then(()=>store.setNotice('Account details copied.')).catch(()=>store.setNotice('Select the account text and copy it manually.'));}
  function receipt(){if(order)downloadReceipt(order);else store.setNotice('Open a verified order before downloading its receipt.');}
- function support(title='Talk to our team'){store.setDialog({title,kind:'support'});}
+ function support(title='Talk to our team'){void title;store.setSupportOpen(true);}
  const sourceCards=original.nodes.filter(n=>n.component==='3:247').sort((a,b)=>matrix(a.style)[5]-matrix(b.style)[5]);
  const filteredCards=sourceCards.filter(n=>{const p=nativeProduct(n);return p&&(category==='All products'||p.category===category)&&(!search||(p.name+' '+p.description+' '+p.category).toLowerCase().includes(search.toLowerCase()));});
  const dynamicShop=frame==='19:1660'&&(category!=='All products'||!!search);
@@ -66,8 +67,14 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  // Growing a region moves only following siblings at every enclosing level.
  function expandRegion(id:string,delta:number,includeSelf=true){if(!delta)return;let n=graph.byId.get(id);if(!n)return;if(includeSelf)add(heightDelta,n.id,delta);while(n.parent){const parent=graph.byId.get(n.parent);if(!parent)break;for(const sibling of graph.children.get(parent.id)||[])if((sibling.order??0)>(n.order??0))add(yDelta,sibling.id,delta);add(heightDelta,parent.id,delta);n=parent;}}
  if(cartExtra)expandRegion('19:1913',cartExtra,false);
- if(dynamicShop)expandRegion('19:1674',(Math.max(1,filteredCards.length)-sourceCards.length)*405);
- if(dynamicSearch)expandRegion('22:754',(Math.max(1,searchResults.length)-2)*405);
+ // The store's product cards (two columns) replace the design's card stacks on shop, search and cart pages.
+ const shopList=products.filter(p=>(category==='All products'||p.category===category)&&(!search||(p.name+' '+p.description+' '+p.category).toLowerCase().includes(search.toLowerCase())));
+ const recommended=[...products.filter(p=>!store.items.some(i=>i.product.id===p.id))].sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)).slice(0,4);
+ const firstCard=sourceCards[0],lastCard=sourceCards[sourceCards.length-1];
+ const gridRegions:Record<string,{list:Product[],span:number,empty?:ReactNode}>=frame==='19:1660'&&firstCard?{[firstCard.id]:{list:shopList,span:matrix(lastCard.style)[5]+Number(lastCard.style.height)-matrix(firstCard.style)[5],empty:<p style={{padding:'24px 0',fontSize:16,color:'#71736a'}}>No matching products. Try another filter.</p>}}
+  :frame==='22:726'?{'22:754':{list:searchResults,span:786,empty:<p style={{padding:'12px 0',fontSize:16,color:'#71736a'}}>No products match this search.</p>}}
+  :frame==='19:1891'?{'19:1964':{list:recommended,span:1191}}:frame==='19:2049'?{'19:2080':{list:recommended,span:1191}}:{};
+ for(const [id,g] of Object.entries(gridRegions))if(gridH[id])expandRegion(id,gridH[id]-g.span,false);
  if(faq)expandRegion(faq,124);
  const descHidden=frame==='19:1798'?new Set(['19:1821','19:1822','19:1839','19:1842','19:1844','19:1846','19:1849','19:1850','19:1864','19:1865','19:1869','19:1873','19:1877']):new Set<string>();
  if(frame==='19:1798'&&buyH)expandRegion('19:1820',buyH-(882-423),false);
@@ -78,7 +85,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
   if(card&&product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}
   if(product&&a.some(p=>p.id==='19:1913')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*quantity);if(n.id.endsWith(';18:426'))return String(quantity);}
   if(frame==='19:1891'&&!card){if(t==='1 item in your cart'){const q=store.items.reduce((s,i)=>s+i.quantity,0)||1;return `${q} item${q===1?'':'s'} in your cart`;}if(t==='৳ 990')return money(n.id==='19:1948'?store.total||990:store.subtotal||990);}
-  if(frame==='19:1660'&&t==='11 products'&&dynamicShop)t=filteredCards.length+' products';
+  if(frame==='19:1660'&&t==='11 products')t=shopList.length+' product'+(shopList.length===1?'':'s');
   if(isCheckout&&!card){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Your name\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
   if(frame==='19:1798'&&selected.id!=='canva'){t=t.replaceAll('Canva Pro',selected.name).replace('A bigger canvas for your ideas.',selected.name+' for your everyday.').replace('Design & Creative',selected.category).replace('Turn your ideas into something worth sharing.',selected.description).replace('A little more creative freedom.','More possibilities, every day.').replace('Bring presentations, social posts and everyday ideas together in one creative workspace.','Explore '+selected.name+' and review your access details before checkout.').replaceAll('৳ 990',money(selected.price));}
   if(isOrder&&orderId==='TL-1048'&&savedOrder){t=t.replaceAll('Canva Pro',active.name).replaceAll('৳ 990',money(savedOrder.total));if(t==='bKash')t=savedOrder.payment;if(t.includes('login details'))t=`Your ${active.name} login details
@@ -129,8 +136,9 @@ payment is verified.`;}
  function renderNode(n:DesignNode,insideAction=false,contextProduct?:Product,quantity=1,override?:CSSProperties,skipCart=false):ReactNode{
   if(n.name==='Payment options'&&!override)return <PayStationChoice key={n.id} style={n.style}/>;
   if(frame==='19:1891'&&n.id==='19:1913'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
-  if(dynamicSearch&&n.id==='22:754'){const style={...n.style,height:Number(n.style.height)+(heightDelta.get(n.id)||0)};return <div key={n.id} data-node-id={n.id} style={style}>{searchResults.length?searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,0,${i*405})`})}</span>):<p style={{padding:24}}>No matching products. Try another search.</p>}</div>;}
-  if(dynamicShop&&n.component==='3:247'&&!filteredCards.some(c=>c.id===n.id))return null;
+  if(false&&dynamicSearch&&n.id==='22:754'){const style={...n.style,height:Number(n.style.height)+(heightDelta.get(n.id)||0)};return <div key={n.id} data-node-id={n.id} style={style}>{searchResults.length?searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,0,${i*405})`})}</span>):<p style={{padding:24}}>No matching products. Try another search.</p>}</div>;}
+  if(gridRegions[n.id]){const g=gridRegions[n.id];let st={...n.style};if(yDelta.has(n.id))st=shift(st,yDelta.get(n.id)!);return <ProductGrid key={n.id} style={st} list={g.list} columns={2} compact empty={g.empty} onHeight={h=>setGridH(o=>o[n.id]===h?o:{...o,[n.id]:h})}/>;}
+  if(frame==='19:1660'&&n.component==='3:247'&&n.parent==='19:1674')return null;
   if(descHidden.has(n.id))return null;
   let style:CSSProperties={...n.style,...override};
   if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
@@ -138,11 +146,11 @@ payment is verified.`;}
   if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
   if(frame==='3:666'&&n.id==='3:684')return <HomeHero key={n.id} style={style} compact onHeight={h=>setHomeH(o=>o['3:684']===h?o:{...o,'3:684':h})}/>;
   if(frame==='3:666'&&n.id==='3:719')return <PopularProducts key={n.id} style={style} compact onHeight={h=>setHomeH(o=>o['3:719']===h?o:{...o,'3:719':h})}/>;
-  if(frame==='19:1798'&&n.id==='19:1814'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
+  if(frame==='19:1798'&&n.id==='19:1814')return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='19:1798'&&n.id==='19:1820')return <ProductBuyPanel key={n.id} product={selected} style={{...style,width:342}} compact onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='19:1798'&&n.id==='19:1848')return <ProductDescription key={n.id} product={selected} style={{...style,width:342,whiteSpace:'normal'}} compact onHeight={setDescH}/>;
   if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
-  if(dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
+  if(false&&dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
   if(n.component==='5:434'){const c=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===c?'#F3EFE5':'transparent';}
   const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='#D94B25';
   const categoryAll=ancestors(n).find(p=>p.name==='All products selected');if(category!=='All products'&&categoryAll&&n.type==='TEXT')style.color='#242521';if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';

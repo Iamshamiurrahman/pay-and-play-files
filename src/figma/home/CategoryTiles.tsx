@@ -2,7 +2,7 @@
 import { Link } from '@tanstack/react-router';
 import { products } from '../products';
 import { urlParts } from '../Helpers';
-import { CATEGORY_NAMES } from '../StoreHeader';
+import { CATEGORY_ICONS, CATEGORY_NAMES } from '../StoreHeader';
 import { SectionTitle } from './PopularProducts';
 
 const TONES: Record<string, string> = {
@@ -20,16 +20,19 @@ export function CategoryTiles({ compact }: { compact?: boolean }) {
       <div className={compact ? 'home-cat-scroll' : undefined} style={compact ? { display: 'flex', gap: 10, overflowX: 'auto', margin: '0 -24px', padding: '0 24px 6px' } : { display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0,1fr))', gap: 18 }}>
         {CATEGORY_NAMES.map(c => {
           const list = products.filter(p => p.category === c);
+          const Icon = CATEGORY_ICONS[c];
           return (
             <Link key={c} {...urlParts('/shop?category=' + encodeURIComponent(c))} className="home-cat" style={{ flex: compact ? '0 0 128px' : undefined, padding: compact ? 8 : 12 }}>
               <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: compact ? 12 : 16, background: TONES[c], overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
-                <div style={{ display: 'flex' }}>
+                <span aria-hidden style={{ position: 'absolute', width: '70%', height: '70%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.22), transparent 70%)' }} />
+                <Icon size={compact ? 42 : 68} color="#fff" strokeWidth={1.6} aria-hidden style={{ position: 'relative', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.35))' }} />
+                <span aria-hidden style={{ position: 'absolute', top: compact ? 6 : 10, right: compact ? 6 : 10, display: 'flex' }}>
                   {list.slice(0, 3).map((p, i) => (
-                    <span key={p.id} style={{ width: compact ? 40 : 64, height: compact ? 40 : 64, marginLeft: i ? (compact ? -10 : -16) : 0, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', boxShadow: '0 8px 18px rgba(0,0,0,.3)' }}>
-                      <img src={`/brands/${p.id}.svg`} alt="" style={{ width: '58%', height: '58%' }} />
+                    <span key={p.id} style={{ width: compact ? 18 : 26, height: compact ? 18 : 26, marginLeft: i ? -6 : 0, borderRadius: '50%', background: '#fff', display: 'grid', placeItems: 'center', boxShadow: '0 2px 6px rgba(0,0,0,.25)' }}>
+                      <img src={`/brands/${p.id}.svg`} alt="" style={{ width: '62%', height: '62%' }} />
                     </span>
                   ))}
-                </div>
+                </span>
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: compact ? 8 : 12, textAlign: 'center', color: '#fff', fontSize: compact ? 10 : 12, fontWeight: 600, letterSpacing: '.04em', opacity: 0.9 }}>{c}</span>
               </div>
               <div style={{ textAlign: 'center', marginTop: compact ? 8 : 12, fontWeight: 600, fontSize: compact ? 13 : 17 }}>{c}</div>

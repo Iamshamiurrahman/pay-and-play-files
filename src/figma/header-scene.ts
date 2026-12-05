@@ -33,8 +33,14 @@ export function withStoreHeader<T extends DesignScene>(source: T): T {
   const size = mobile ? HEADER.mobile : HEADER.desktop;
   const announce = top.find(n => n.name === 'Announcement' || n.name === 'Mobile announcement');
   const removed = new Set<string>();
-  if (announce) {
-    const queue = [announce.id];
+  // Desktop: the store links move to the links row, so the navigation gets a search bar in their place.
+  const navKids = source.nodes.filter(n => n.parent === nav.id);
+  const primary = mobile ? undefined : navKids.find(n => n.name === 'Primary links');
+  const accountLinks = navKids.find(n => n.name === 'Account links');
+  const searchIcon = mobile ? undefined : source.nodes.find(n => n.parent === accountLinks?.id && n.name === 'Icon / search');
+  const roots = [announce?.id, primary?.id, searchIcon?.id].filter(Boolean) as string[];
+  if (roots.length) {
+    const queue = [...roots];
     while (queue.length) {
       const id = queue.pop()!;
       removed.add(id);
@@ -60,6 +66,10 @@ export function withStoreHeader<T extends DesignScene>(source: T): T {
   }
   nodes.push(block('topbar', announce ? y(announce) : 0, topbarHeight, (announce?.order ?? nav.order ?? 0) - 0.5));
   nodes.push(block('navrow', navBottom + topbarAdded, size.navrow, (nav.order ?? 0) + 0.5));
+  if (primary) {
+    nodes.push({ id: `${source.id}:store-header:search`, parent: nav.id, name: 'Store header / search', type: 'FRAME', order: primary.order ?? 0,
+      style: { position: 'absolute', left: 0, top: 0, width: 700, height: 50, transform: 'matrix(1,0,0,1,370,25)', transformOrigin: '0 0' } });
+  }
   const result = { ...source, height: source.height + added, nodes };
   cache.set(source, result);
   offsets.set(result, added);
