@@ -30,7 +30,7 @@ export function ScenePage({screen,source=false}:{screen:Screen;source?:boolean})
 function Canvas({screen,scene,source}:{screen:Screen;scene:DesignScene;source:boolean}){
  const queryClient=useQueryClient();
  const [authFields,setAuthFields]=useState<Record<string,string>>({}),[authBusy,setAuthBusy]=useState(false);
- const cms=useCMS(),snap=cms.snap,navigate=useNavigate(),viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null),[scale,setScale]=useState(1),[revealed,setRevealed]=useState(false),[copied,setCopied]=useState<string|null>(null),[deliverStock,setDeliverStock]=useState(''),[section,setSection]=useState(0),[extraHeight,setExtraHeight]=useState(0);
+ const cms=useCMS(),snap=cms.snap,navigate=useNavigate(),viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null),[scale,setScale]=useState(1),[revealed,setRevealed]=useState(false),[copied,setCopied]=useState<string|null>(null),[deliverStock,setDeliverStock]=useState(''),[section,setSection]=useState(0),[extraHeight,setExtraHeight]=useState(0),[filter,setFilter]=useState('');
  const n=screen.number,entity=entityForScreen[n]||'settings',specs=formSpecs[String(n)]||[];
  const cur=current(snap,cms.state.selected),order=cur.order,stock=cur.stock,product=cur.product;
  const dataset=cms.state.datasets[entity];
@@ -234,6 +234,12 @@ function Canvas({screen,scene,source}:{screen:Screen;scene:DesignScene;source:bo
   if(node.type==='TEXT'&&style.whiteSpace==='pre'&&source)content=<TextFit n={node}>{content}</TextFit>;
   const waiting=(authBusy&&[45,47].includes(n))||(cms.busy&&node.component==='45:96');
   const locked=!source&&!!order&&order.status!=='paid'&&orderScreens.includes(n)&&/^(Assign & deliver account|Assign account|Enter account manually)$/.test(label);
+  if(!source&&(node.component==='45:96'||node.component==='45:98')&&node.parent&&graph.map.get(node.parent)?.name==='Filters'){
+   // Filters are a segmented choice, not calls to action: one subtle chip shows the current filter.
+   const chips=(graph.children.get(node.parent)||[]).filter(c=>c.component==='45:96'||c.component==='45:98').map(c=>graph.text(c).replace(/\s+/g,' ').trim()),on=(filter||chips[0])===label;
+   return <div key={node.id} {...nativeProps}><button type="button" className={'cms-chip'+(on?' is-on':'')} aria-pressed={on} onClick={()=>{setFilter(label);cms.setSearch(/^All|^Last 7 days$/.test(label)?'':label.replace(/^Drafts$/,'Hidden'));}}>{label}</button></div>;
+  }
+  if(!source&&n===42&&label==='Edit permissions'&&(node.component==='45:96'||node.component==='45:98'))return <div key={node.id} {...nativeProps} style={{...style,overflow:'visible'}}><div className="cms-header-actions"><Button density="admin" variant="secondary" onClick={()=>go(43)}>Edit permissions</Button><Button density="admin" variant="primary" onClick={()=>{const id=specs.find(f=>f.label==='Email')?.id;const el=id?document.querySelector<HTMLElement>(`[data-node-id="${id}"]`):null;el?.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>el?.querySelector<HTMLInputElement>('input')?.focus(),400);}}>Invite member</Button></div></div>;
   if(active&&(node.component==='45:96'||node.component==='45:98'))return <div key={node.id} {...nativeProps}><Button density="admin" variant={node.component==='45:96'?'primary':'secondary'} style={{width:'100%',height:'100%'}} disabled={waiting||locked} title={locked?'Delivery unlocks once the payment is confirmed.':undefined} onClick={()=>action(label,node)}>{waiting?'Please wait…':copied===node.id?'Details copied':display(label)}</Button></div>;
   if(active)return <button key={node.id} {...nativeProps} type="button" className="cms-native-node cms-action" aria-label={node.component==='45:114'?(sidebarNames.find(k=>label===k||label.startsWith(k+' '))||label):label} onClick={()=>action(label,node)}>{content}</button>;
   if(!source&&node.type==='TEXT'&&typeof content==='string'&&!content.includes('\n')&&style.whiteSpace==='pre'){

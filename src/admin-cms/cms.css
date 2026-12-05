@@ -3,3 +3,4 @@ body{margin:0;background:#f6f5f1;color:#242521;font-family:Geist,sans-serif;font
 @media(max-width:520px){.cms-screen-grid{grid-template-columns:1fr}.cms-index h1{font-size:32px}.cms-screen-grid article{padding:20px}}
 
 .cms-field .five-textarea{resize:none}
+.cms-chip{appearance:none;width:100%;height:100%;padding:0 16px;border:1px solid #dedfd7;border-radius:999px;background:transparent;color:#5d5f57;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}.cms-chip:hover{background:#fbfaf6;color:#242521}.cms-chip.is-on{background:#242521;border-color:#242521;color:#fff}.cms-chip:focus-visible{outline:2px solid #d94b25;outline-offset:2px}.cms-header-actions{position:absolute;top:0;right:0;height:100%;display:flex;gap:12px;white-space:nowrap}.cms-header-actions>*{height:100%}
