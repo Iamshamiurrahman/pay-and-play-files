@@ -29,7 +29,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
       nagad_number: settings?.nagad_number ?? "",
       whatsapp: settings?.whatsapp ?? "",
       gateway_enabled: gatewayEnabled,
-      // When PayStation is on, checkout uses it only; manual Send Money is the fallback when it is off.
+      // Checkout is PayStation-only; when it is off or missing credentials, checkout shows payment unavailable.
       gateway_test: gatewayEnabled && gateway.mode === "sandbox",
     },
   };
