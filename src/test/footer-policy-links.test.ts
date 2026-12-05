@@ -41,6 +41,11 @@ describe('shared business footer', () => {
     for (const source of [desktopSource, mobileSource]) {
       const scene = withBusinessFooter(source as DesignScene);
       expect(scene.nodes.some(node => node.name === 'Business footer / paystation')).toBe(true);
+      const caption = scene.nodes.find(node => node.name === 'Business footer / payments-caption');
+      const legal = scene.nodes.find(node => node.name === 'Legal' || node.text?.startsWith('©'));
+      const y = (n?: { style: { transform?: unknown } }) => parseFloat(String(n?.style.transform).split(',')[5]);
+      expect(caption?.text).toBe('100% secure payments powered by PayStation');
+      expect(y(caption)).toBeLessThan(y(legal));
     }
   });
 });
