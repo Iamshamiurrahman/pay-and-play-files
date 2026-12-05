@@ -58,7 +58,7 @@ export const DOC_ENTITIES = [
 export type DocEntity = (typeof DOC_ENTITIES)[number];
 
 export const HEADERS: Record<string, string[]> = {
-  products: ["Product", "Category", "Plans / Stock", "Storefront price", "Status", "Manage"],
+  products: ["Product", "Category", "Stock", "Storefront price", "Status", "Manage"],
   plans: ["Plan", "Duration", "Price / Cost", "Stock pool", "Status", "Manage"],
   categories: ["Category", "Examples", "Products", "Sort order", "Visibility", "Manage"],
   stock: ["Account record", "Product", "Plan", "Added", "State", "Manage"],
@@ -281,7 +281,6 @@ export async function buildSnapshot(sb: Admin) {
   const docMap = Object.fromEntries(DOC_ENTITIES.map((e, i) => [e, docs[i]])) as Record<DocEntity, Rec[]>;
   const catName = (id: string | null) => cats.find((c) => c.id === id)?.name ?? "Uncategorised";
   const available = (name: string) => stock.filter((s) => s.product === name && s.state === "Available").length;
-  const planCount = (name: string) => docMap.plans.filter((p) => p.data?.["product"] === name).length;
 
   const datasets: Record<string, { headers: string[]; rows: Rec[] }> = {};
   const set = (k: string, rows: Rec[]) => (datasets[k] = { headers: HEADERS[k] ?? [], rows });
@@ -293,7 +292,7 @@ export async function buildSnapshot(sb: Admin) {
       cells: [
         p.name + "\n" + p.slug,
         catName(p.category_id),
-        `${planCount(p.name) || 1} plan${planCount(p.name) > 1 ? "s" : ""} · ${available(p.name)} available`,
+        `${available(p.name)} in stock`,
         taka(Number(p.price)),
         p.active ? "Published" : "Hidden",
         "Edit",
