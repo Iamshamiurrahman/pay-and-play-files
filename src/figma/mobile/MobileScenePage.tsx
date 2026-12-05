@@ -9,6 +9,7 @@ import { bySlug, money, products, productSlug, type Product } from '../products'
 import { PayStationChoice } from '../PayStationChoice';
 import { ProductDescription } from '../ProductDescription';
 import { ProductBuyPanel } from '../ProductBuyPanel';
+import { ProductArtwork } from '../ProductArtwork';
 import { frameToPath } from './screens';
 import { useStore } from '../store';
 import { urlParts } from '../Helpers';
@@ -132,6 +133,7 @@ payment is verified.`;}
   if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
   if(yDelta.has(n.id))style=shift(style,yDelta.get(n.id)!);
   if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
+  if(frame==='19:1798'&&n.id==='19:1814'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='19:1798'&&n.id==='19:1820')return <ProductBuyPanel key={n.id} product={selected} style={{...style,width:342}} compact onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='19:1798'&&n.id==='19:1848')return <ProductDescription key={n.id} product={selected} style={{...style,width:342,whiteSpace:'normal'}} compact onHeight={setDescH}/>;
   if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
