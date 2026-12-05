@@ -44,6 +44,12 @@ describe("admin design bindings", () => {
     expect(b.exact["Paid"]).toBe("Pending");
   });
 
+  it("fills the order and stock summary cards from live data", () => {
+    expect(bindings(12, snap, {}).metrics["TOTAL ORDERS"]).toBe("1");
+    expect(bindings(8, { ...snap, stock: [{ id: "ACC-1", state: "Available" }] }, {}).metrics["AVAILABLE"]).toBe("1");
+    expect(bindings(19, snap, {}).metrics["COLLECTED"]).toBe("৳ 450");
+  });
+
   it("picks the first paid undelivered order when nothing is selected", () => {
     expect(current(snap, {}).order?.id).toBe(order.id);
   });

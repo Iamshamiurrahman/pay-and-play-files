@@ -137,7 +137,7 @@ function isMissing(error: unknown) {
 
 /** Reads a JSON document; a document that was never written gives the fallback. Other errors throw. */
 export async function readDoc<T>(sb: Admin, name: string, fallback: T): Promise<T> {
-  await ensureBuckets(sb);
+  // No bucket check here: reads run on every page load, and a missing bucket simply reads as "not saved yet".
   const { data, error } = await sb.storage.from(CMS_BUCKET).download(`${name}.json`);
   if (error) {
     if (isMissing(error)) return structuredClone(fallback);
