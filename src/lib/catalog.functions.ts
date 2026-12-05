@@ -7,7 +7,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
   const { loadGatewaySettings, configFor } = await import("./paystation.server");
   const { readStock } = await import("./admin-cms.server");
   const [{ data: products, error }, { data: settings }, gateway, stock] = await Promise.all([
-    supabaseAdmin.from("products").select("slug,name,tagline,description,price,active").order("sort"),
+    supabaseAdmin.from("products").select("slug,name,tagline,description,price,old_price,featured,image_url,active").order("sort"),
     supabaseAdmin
       .from("site_settings")
       .select("bkash_number,nagad_number,whatsapp")
@@ -34,6 +34,9 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
       available: stock ? (available.get(p.name) ?? 0) : null,
       sold: stock ? (sold.get(p.name) ?? 0) : null,
       price: Number(p.price),
+      old_price: p.old_price == null ? null : Number(p.old_price),
+      featured: !!p.featured,
+      image_url: p.image_url ?? null,
       active: p.active,
     })),
     settings: {

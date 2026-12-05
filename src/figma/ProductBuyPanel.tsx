@@ -4,6 +4,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { money, type Product } from './products';
 import { useStore } from './store';
+import { discountOf } from './ProductArtwork';
 
 const methods = [['bKash', '#e2136e'], ['Nagad', '#ec1c24'], ['Rocket', '#8c3494'], ['Upay', '#0b6bb5'], ['Visa', '#1a1f71'], ['Mastercard', '#eb001b']];
 const notes = [
@@ -41,7 +42,10 @@ export function ProductBuyPanel({ product, style, compact = false, onHeight, onA
       </div>
       <div style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere', fontSize: compact ? 15 : 16, lineHeight: 1.65, color: '#3c3e37', padding: compact ? '16px 18px' : '18px 22px', border: '1px solid #e6e4dc', borderRadius: 14, background: '#fbfaf6' }}>{text}</div>
       <StockBox product={product} />
-      <div style={{ fontFamily: '"DM Sans", sans-serif', fontSize: compact ? 36 : 44, fontWeight: 500, lineHeight: 1 }}>{money(product.price)}</div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ fontFamily: '"DM Sans", sans-serif', fontSize: compact ? 36 : 44, fontWeight: 500, lineHeight: 1 }}>{money(product.price)}</span>
+        {discountOf(product) > 0 && <><s style={{ fontSize: 18, color: '#8b8d84' }}>{money(product.oldPrice)}</s><span style={{ padding: '3px 10px', borderRadius: 999, background: '#fbe3da', color: '#a8381a', fontSize: 13, fontWeight: 600 }}>Save {discountOf(product)}%</span></>}
+      </div>
       <div style={{ display: 'grid', gap: 12 }}>
         <button type="button" onClick={onAdd} disabled={out} style={{ ...btn(true), opacity: out ? .5 : 1, cursor: out ? 'not-allowed' : 'pointer' }}>{out ? 'Out of stock' : 'Add to cart'}</button>
         <button type="button" onClick={onBuy} disabled={out} style={{ ...btn(false), opacity: out ? .5 : 1, cursor: out ? 'not-allowed' : 'pointer' }}>Buy now</button>

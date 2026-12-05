@@ -58,6 +58,8 @@ const Action = z.discriminatedUnion("type", [
     active: z.boolean(),
     sort: z.number().int().min(0).max(100000).optional(),
     image_url: text(1000).optional(),
+    old_price: z.number().min(0).max(10_000_000).nullable().optional(),
+    featured: z.boolean().optional(),
   }),
   z.object({ type: z.literal("product.archive"), id: z.string().uuid() }),
   z.object({
@@ -177,6 +179,8 @@ export const runAdminAction = createServerFn({ method: "POST" })
           ...(a.description !== undefined ? { description: a.description } : {}),
           ...(a.sort !== undefined ? { sort: a.sort } : {}),
           ...(a.image_url ? { image_url: a.image_url } : {}),
+          ...(a.old_price !== undefined ? { old_price: a.old_price && a.old_price > a.price ? a.old_price : null } : {}),
+          ...(a.featured !== undefined ? { featured: a.featured } : {}),
         };
         const r = a.id
           ? await sb.from("products").update(row).eq("id", a.id).select("id").single()

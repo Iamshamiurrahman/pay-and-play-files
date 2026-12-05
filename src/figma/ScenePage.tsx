@@ -9,6 +9,7 @@ import { bySlug, money, products, productSlug, type Product } from './products';
 import { PayStationChoice } from './PayStationChoice';
 import { ProductDescription } from './ProductDescription';
 import { ProductBuyPanel } from './ProductBuyPanel';
+import { ProductArtwork } from './ProductArtwork';
 import { frameToPath } from './screens';
 import { useStore } from './store';
 import { urlParts } from './Helpers';
@@ -153,6 +154,7 @@ payment is verified.`;}
   if(heroExtra&&n.id==='5:788')style.height=652+heroExtra;
   if(heroExtra&&n.parent===frame&&xy(n.style)[5]>185&&xy(n.style)[5]<=837)style=shift(style,heroExtra);
   if(descExtra&&n.parent===frame&&xy(n.style)[5]>837)style=shift(style,descExtra);
+  if(frame==='5:755'&&n.id==='5:789'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='5:755'&&n.id==='5:798')return <ProductBuyPanel key={n.id} product={selected} style={style} onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='5:755'&&n.id==='5:830')return <ProductDescription key={n.id} product={selected} style={style} onHeight={setDescH}/>;
   if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100&&n.name!=='Cart introduction')style=shift(style,cartExtra);}

@@ -1,7 +1,7 @@
 // @ts-nocheck
 export type Brand="chatgpt"|"canva"|"claude"|"spotify"|"figma"|"notion"|"netflix"|"lovable"|"bolt"|"gemini"|"prime";
 export type Category="AI Builders"|"AI Assistants"|"Design & Creative"|"Entertainment"|"Productivity";
-export type Product={id:Brand;name:string;category:Category;description:string;price:number;background:string;access:string;login:string;details?:string;available?:number|null;sold?:number|null};
+export type Product={id:Brand;name:string;category:Category;description:string;price:number;background:string;access:string;login:string;details?:string;available?:number|null;sold?:number|null;image?:string|null;oldPrice?:number|null;featured?:boolean};
 export const products: Product[] = [
   { id: "chatgpt", name: "ChatGPT Plus", category: "AI Assistants", description: "Your everyday thinking partner.", price: 1990, background: "#DBE5DA", access: "Account access", login: "https://chatgpt.com/" },
   { id: "canva", name: "Canva Pro", category: "Design & Creative", description: "From first idea to final design.", price: 990, background: "#E4DFF1", access: "Account access", login: "https://www.canva.com/login/" },
