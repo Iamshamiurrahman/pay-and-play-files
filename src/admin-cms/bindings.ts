@@ -27,7 +27,7 @@ export function bindings(number:number,snap,selected){
  const pairs:[string,string][]=[],exact:Record<string,string>={},metrics:Record<string,string>={};
  const s=snap.stats||{},{order,stock,product,row}=current(snap,selected);
  const counts={'Products':s.products,'Account stock':s.availableStock,'Orders':s.awaitingDelivery,'Refunds':s.refundsOpen,'Support':s.openTickets};
- if(number===1||number===37){
+ if(number===1||number===37){/* chart values */
   metrics['FULFILLED REVENUE']=fmt(s.revenue6w);metrics['AWAITING DELIVERY']=String(s.awaitingDelivery??0);metrics['AVAILABLE ACCOUNTS']=String(s.availableStock??0);metrics['SUPPORT INBOX']=String(s.openTickets??0);
   pairs.push(['৳ 107,650',fmt(s.revenue6w)]);
   exact['116 delivered orders · last 6 weeks']=`${s.delivered6w??0} delivered of ${s.paid6w??0} paid orders · last 6 weeks`;
@@ -36,6 +36,14 @@ export function bindings(number:number,snap,selected){
   exact['Waiting for a reply']=s.openTickets?'Waiting for a reply':'No open tickets';
   ['12.9k','14.9k','18.5k','16.3k','23.6k','21.4k'].forEach((v,i)=>exact[v]=k(s.weeks?.[i]||0));
  }
+ const orders=snap.orders||[],stockAll=snap.stock||[],refunds=snap.datasets?.refunds?.rows||[];
+ const paidAll=orders.filter(o=>o.status==='paid'),deliveredAll=paidAll.filter(o=>snap.deliveries?.[o.id]);
+ const refundOpen=refunds.filter(r=>/review|new|pending/i.test(r.cells[4]||'')).length,refundDone=refunds.filter(r=>/approved/i.test(r.cells[4]||''));
+ if(number===8){metrics['AVAILABLE']=String(stockAll.filter(x=>x.state==='Available').length);metrics['RESERVED']=String(stockAll.filter(x=>x.state==='Retired').length);metrics['ASSIGNED']=String(stockAll.filter(x=>x.state==='Assigned').length);metrics['LOW STOCK PLANS']=String(s.lowStockProducts??0);Object.assign(exact,{'RESERVED':'RETIRED','Waiting for delivery':'Not used for delivery','LOW STOCK PLANS':'OUT OF STOCK','Below configured threshold':'Live products with no account'});}
+ if(number===12){metrics['TOTAL ORDERS']=String(orders.length);metrics['AWAITING DELIVERY']=String(s.awaitingDelivery??0);metrics['PAYMENT PENDING']=String(orders.filter(o=>o.status==='pending').length);metrics['REFUND REQUESTS']=String(refundOpen);exact['Last 6 weeks']='All time';}
+ if(number===19){metrics['COLLECTED']=fmt(paidAll.reduce((a,o)=>a+o.amount,0));metrics['PENDING']=String(orders.filter(o=>o.status==='pending').length);metrics['FAILED']=String(orders.filter(o=>o.status==='cancelled').length);metrics['REFUNDED']=fmt(refundDone.reduce((a,r)=>a+(Number(String(r.cells[3]).replace(/[^\d.]/g,''))||0),0));Object.assign(exact,{'Last 6 weeks':'All time','2 orders':`${refundDone.length} order${refundDone.length===1?'':'s'}`,'Waiting on provider':'Waiting for payment','FAILED':'CANCELLED'});}
+ if(number===37){metrics['FULFILLED REVENUE']=fmt(paidAll.reduce((a,o)=>a+o.amount,0));metrics['TOTAL ORDERS']=String(orders.length);metrics['DELIVERED ORDERS']=String(deliveredAll.length);metrics['REFUND REQUESTS']=String(refundOpen);exact['After ৳ 1,298 discounts']='Paid orders, all time';}
+ if(number===39)exact['Available methods']='Checkout options';
  if(orderScreens.includes(number)&&order){
   const d=snap.deliveries?.[order.id],paid=order.status==='paid',amount=fmt(order.amount),payRef=order.trx_id||(order.payment_invoice?'INV '+order.payment_invoice:'—');
   for(const [a,b] of [['TL-1049',ref(order.id)],['TL-1048',ref(order.id)],['nadia@example.com',order.email],['rafi@example.com',order.email],['Nadia K.',order.customer_name],['Rafi H.',order.customer_name],['ChatGPT Plus',order.product_name],['Canva Pro Annual',order.product_name],['Canva Pro',order.product_name],['৳ 1,990',amount],['৳ 990',amount],['29 November 2026',longDate(order.created_at)],['EPS-1049',payRef],['EPS-1048',payRef],['1 month · Account access','Account access'],['1 year · Account access','Account access'],['1 month','Account access']])pairs.push([a,b]);
