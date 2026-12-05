@@ -4,7 +4,7 @@ import { BusinessFooter } from './BusinessFooter';
 
 export type LegalKind = 'terms' | 'refund' | 'privacy' | 'delivery' | 'about';
 type Section = { h: string; p: string[] };
-const contact = `যোগাযোগ: ${BUSINESS.name}, ${BUSINESS.address}, পোস্ট কোড ${BUSINESS.postcode}, ${BUSINESS.country}। ফোন/WhatsApp: ${BUSINESS.phone}। ট্রেড লাইসেন্স নম্বর: ${BUSINESS.license}।`;
+const contact = `ফোন/WhatsApp: ${BUSINESS.phone}`;
 const PAY_METHODS = 'PayStation-এর মাধ্যমে bKash, Nagad, Rocket, Upay এবং Visa/Mastercard কার্ড';
 const WARRANTY = 'আমাদের অ্যাকাউন্ট ও সাবস্ক্রিপশনে সাধারণভাবে কোনো ওয়ারেন্টি নেই। কোনো পণ্যে ওয়ারেন্টি থাকলে তা সেই পণ্যের পেজে সংক্ষিপ্ত বিবরণে (যেমন "৫ দিনের ওয়ারেন্টি") লেখা থাকে। শুধু সেই লেখা সময়ের মধ্যে এবং সেই শর্তে আমরা ঠিক করে দিই, বদলে দিই অথবা টাকা ফেরত দিই।';
 
