@@ -1,5 +1,5 @@
 // Home page banner slots. Images are uploaded in admin → Website → Homepage editor and stored in the
-// "home-banners" group of the admin UI document; the storefront falls back to the built-in banner per slot.
+// "home-banners" group of the admin UI document; the storefront falls back to DEFAULT_BANNERS per slot.
 export const BANNER_GROUP = 'home-banners';
 export const BANNER_SLOTS = [
   { key: 'main', label: 'Main banner (left, large)', size: '1640 × 920 px', ratio: '820 / 460', link: '/shop' },
@@ -9,6 +9,13 @@ export const BANNER_SLOTS = [
 export type BannerKey = (typeof BANNER_SLOTS)[number]['key'];
 export type Banner = { image: string; link: string; alt: string };
 export type Banners = Partial<Record<BannerKey, Banner>>;
+
+/** Built-in banners (made with ChatGPT, in public/banners). An image uploaded for a slot in admin replaces it. */
+export const DEFAULT_BANNERS: Record<BannerKey, Banner> = {
+  main: { image: '/banners/main.webp', link: '/shop', alt: 'Premium digital tools, now within reach. Shop now' },
+  top: { image: '/banners/top.webp', link: '/shop', alt: 'Popular picks, better prices. Shop deals' },
+  bottom: { image: '/banners/bottom.webp', link: '/shop', alt: 'Pay securely, get it fast: bKash, Nagad, Rocket and cards' },
+};
 
 const safeImage = (v?: string) => (v && /^https:\/\/[^\s"'<>]+$/i.test(v) ? v : '');
 const safeLink = (v?: string) => (v && (/^\/[^\s]*$/.test(v) || /^https:\/\/[^\s"'<>]+$/i.test(v)) ? v : '');
