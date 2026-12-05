@@ -35,7 +35,7 @@ export function withBusinessFooter<T extends DesignScene>(source: T): T {
   if (!footer) return source;
   const mobile = source.width < 600;
   const footerId = footer.id;
-  const extra = mobile ? 362 : 340;
+  const extra = mobile ? 423 : 208;
   let nodes = source.nodes.map(n => ({ ...n, style: { ...n.style } }));
   const sourceChildren = (id: string) => nodes.filter(n => n.parent === id);
   const sourceColumns = sourceChildren(footerId).find(n => n.name === 'Footer columns');
@@ -63,8 +63,8 @@ export function withBusinessFooter<T extends DesignScene>(source: T): T {
   const brand = columns ? children(columns.id).find(n => n.name === 'Brand and purpose') : target;
   const support = columns ? children(columns.id).find(n => n.name === 'Help') : target;
   if (!brand || !support) return source;
-  if (columns) columns.style.height = 360;
-  if (!mobile) { brand.style.height = 360; support.style.height = 360; }
+  if (columns) columns.style.height = mobile ? 360 : 300;
+  if (!mobile) { brand.style.height = 300; support.style.height = 300; }
   if (columns && !mobile) {
     const explore = children(columns.id).find(n => n.name === 'Explore');
     if (explore) explore.style = moveTo(explore.style, 520, 0);
@@ -83,16 +83,28 @@ export function withBusinessFooter<T extends DesignScene>(source: T): T {
   add('address', 'Faridpur, 7830, Bangladesh', brand.id, x, start, width);
   add('phone', `Phone: ${BUSINESS.phone}`, brand.id, x, start + 33, width);
   add('license', `Trade License No: ${BUSINESS.license}`, brand.id, x, start + 66, width);
+  const divider = direct.find(n => n.name === 'Divider');
+  /** Full-width secure-payments strip (caption + PayStation logos) between two divider lines. */
+  function payments(x: number, y: number, width: number, stripHeight: number) {
+    if (divider) {
+      nodes.push({ ...divider, id: `${footerId}:business-footer:divider-payments`, order: 100 + nodes.length,
+        style: { ...divider.style, transform: `matrix(1,0,0,1,${x},${y})` } });
+    }
+    add('payments-caption', `100% secure payments powered by PayStation`, footerId, x, y + 24, width, 16);
+    const caption = nodes.at(-1);
+    if (caption) Object.assign(caption.style, { fontSize: mobile ? 10 : 11, lineHeight: '16px' });
+    add('paystation', '', footerId, x, y + 50, width, stripHeight);
+  }
   const policyKeys = ['terms', 'refund', 'privacy', 'delivery'] as const;
   const policyLinks = POLICY_LINKS.map((link, index) => ({ ...link, key: policyKeys[index] ?? 'delivery' }));
   if (mobile) {
     for (const n of direct) {
       if (n.name === 'Footer links' || n.name === 'Footer quick links') n.style = move(n.style, 315);
       if (n.name === 'Divider') n.style = move(n.style, 470);
-      if (n.text?.startsWith('©')) n.style = move(n.style, 647);
+      if (n.text?.startsWith('©')) n.style = move(n.style, 716);
       if (n.type === 'TEXT' && n.text?.includes('Privacy') && n.text.includes('Terms')) n.text = '';
     }
-    add('paystation', '', footerId, 24, 562, 342, 68);
+    payments(24, 552, 342, 96);
     add('heading', 'Here to help', support.id, 24, 385, 342);
     add('about', 'About Us', support.id, 24, 425, 342);
     policyLinks.forEach((link, i) => {
@@ -104,10 +116,10 @@ export function withBusinessFooter<T extends DesignScene>(source: T): T {
     });
   } else {
     add('about', 'About Us', support.id, 0, 185, 220);
-    add('paystation', '', footerId, 96, 440, 620, 122);
+    payments(96, 372, 1248, 34);
     for (const n of direct) {
-      if (n.name === 'Divider') n.style = move(n.style, 590);
-      if (n.name === 'Legal') n.style = move(n.style, 623);
+      if (n.name === 'Divider') n.style = move(n.style, 486);
+      if (n.name === 'Legal') n.style = move(n.style, 515);
     }
     const legal = direct.find(n => n.name === 'Legal');
     if (legal) {
