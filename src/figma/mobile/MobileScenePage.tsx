@@ -8,6 +8,7 @@ import type { DesignNode, DesignScene } from '../scene-types';
 import { bySlug, money, products, productSlug, type Product } from '../products';
 import { PayStationChoice } from '../PayStationChoice';
 import { ProductDescription } from '../ProductDescription';
+import { ProductBuyPanel } from '../ProductBuyPanel';
 import { frameToPath } from './screens';
 import { useStore } from '../store';
 import { urlParts } from '../Helpers';
@@ -28,7 +29,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'',category=params.get('category')||'All products';
- const [descH,setDescH]=useState(0);
+ const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);
  const [search,setSearch]=useState(query||(frame==='22:726'?'AI':frame==='22:815'?'Something new':''));
  const [faq,setFaq]=useState<string|null>(null);const viewport=useRef<HTMLDivElement>(null),form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
@@ -65,7 +66,8 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  if(dynamicShop)expandRegion('19:1674',(Math.max(1,filteredCards.length)-sourceCards.length)*405);
  if(dynamicSearch)expandRegion('22:754',(Math.max(1,searchResults.length)-2)*405);
  if(faq)expandRegion(faq,124);
- const descHidden=frame==='19:1798'?new Set(['19:1849','19:1850','19:1864','19:1865','19:1869','19:1873','19:1877']):new Set<string>();
+ const descHidden=frame==='19:1798'?new Set(['19:1821','19:1822','19:1839','19:1842','19:1844','19:1846','19:1849','19:1850','19:1864','19:1865','19:1869','19:1873','19:1877']):new Set<string>();
+ if(frame==='19:1798'&&buyH)expandRegion('19:1820',buyH-(882-423),false);
  if(frame==='19:1798'&&descH)expandRegion('19:1848',descH-(1694-947),false);
  const pageHeight=original.height+(heightDelta.get(frame)||0);
  function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
@@ -130,6 +132,7 @@ payment is verified.`;}
   if(heightDelta.has(n.id))style.height=Number(style.height)+heightDelta.get(n.id)!;
   if(yDelta.has(n.id))style=shift(style,yDelta.get(n.id)!);
   if(n.id===frame){style={...style,position:'relative',transform:'none',height:pageHeight,margin:0};}
+  if(frame==='19:1798'&&n.id==='19:1820')return <ProductBuyPanel key={n.id} product={selected} style={{...style,width:342}} compact onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='19:1798'&&n.id==='19:1848')return <ProductDescription key={n.id} product={selected} style={{...style,width:342,whiteSpace:'normal'}} compact onHeight={setDescH}/>;
   if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}

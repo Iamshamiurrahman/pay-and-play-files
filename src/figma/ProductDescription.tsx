@@ -1,6 +1,6 @@
 // @ts-nocheck
-// Product page tabs: Description (admin's Full description, shown as written), Reviews (buyers only)
-// and FAQ (admin FAQs for this product or for all products), with live stock and how delivery works.
+// Product page tabs below the buy panel: Reviews (buyers only) and FAQ (admin FAQs for this product
+// or for all products). The description itself is in the buy panel (ProductBuyPanel).
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
@@ -32,14 +32,13 @@ export function ProductDescription({ product, style, compact = false, onHeight }
     const ro = new ResizeObserver(() => onHeight(el.offsetHeight)); ro.observe(el);
     return () => ro.disconnect();
   }, [onHeight]);
-  const text = (product.details || '').trim() || product.description;
   const load = useServerFn(getProductInfo), send = useServerFn(submitReview);
-  const [tab, setTab] = useState<'description' | 'reviews' | 'faq'>('description');
+  const [tab, setTab] = useState<'reviews' | 'faq'>('reviews');
   const [info, setInfo] = useState<Info>({ reviews: [], faqs: [] });
   const [open, setOpen] = useState<number | null>(0);
   const [rating, setRating] = useState(5), [review, setReview] = useState(''), [busy, setBusy] = useState(false), [msg, setMsg] = useState('');
   const refresh = () => load({ data: { slug: product.id, name: product.name } }).then(setInfo).catch(() => {});
-  useEffect(() => { setTab('description'); setMsg(''); void refresh(); }, [product.id]);
+  useEffect(() => { setTab('reviews'); setMsg(''); void refresh(); }, [product.id]);
   const avg = info.reviews.length ? info.reviews.reduce((a, r) => a + r.rating, 0) / info.reviews.length : 0;
   async function post(e) {
     e.preventDefault(); setMsg(''); setBusy(true);
@@ -47,7 +46,7 @@ export function ProductDescription({ product, style, compact = false, onHeight }
     catch (err) { const m = String(err?.message || ''); setMsg(/unauthor|401|jwt|session/i.test(m) ? 'Sign in with the email you ordered with to write a review.' : m || 'Could not post your review. Please try again.'); }
     finally { setBusy(false); }
   }
-  const tabs = [['description', 'Description', null], ['reviews', 'Reviews', info.reviews.length], ['faq', 'FAQ', info.faqs.length]] as const;
+  const tabs = [['reviews', 'Reviews', info.reviews.length], ['faq', 'FAQ', info.faqs.length]] as const;
   const card = { padding: compact ? '20px' : '28px 32px', border: '1px solid #e6e4dc', borderRadius: 16, background: '#fbfaf6' };
   return (
     <section ref={ref} aria-label={`About ${product.name}`} data-source-name="Product description"
@@ -60,11 +59,9 @@ export function ProductDescription({ product, style, compact = false, onHeight }
               {label}{count !== null && <span style={{ minWidth: 22, padding: '1px 7px', borderRadius: 999, fontSize: 12, background: on ? 'rgba(255,255,255,.18)' : '#f0eee7', color: on ? '#fff' : '#5d5f57' }}>{count}</span>}
             </button>); })}
         </div>
-        <StockPill product={product} />
       </div>
-      <div style={{ display: compact ? 'block' : 'grid', gridTemplateColumns: 'minmax(0,1fr) 380px', gap: 48, alignItems: 'start' }}>
+      <div style={{ maxWidth: 880 }}>
         <div role="tabpanel">
-          {tab === 'description' && <div style={{ ...card, whiteSpace: 'pre-line', overflowWrap: 'anywhere', fontSize: compact ? 16 : 17, lineHeight: 1.7, color: '#3c3e37' }}>{text}</div>}
           {tab === 'reviews' && <div style={{ display: 'grid', gap: 16 }}>
             <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 16 }}>
               <div style={{ fontFamily: '"DM Sans", sans-serif', fontSize: 40, fontWeight: 500, lineHeight: 1 }}>{info.reviews.length ? avg.toFixed(1) : '–'}</div>
@@ -91,13 +88,6 @@ export function ProductDescription({ product, style, compact = false, onHeight }
             </div>) : <div style={card}>No questions yet. <Link to="/contact" style={{ color: '#d94b25' }}>Ask our team</Link>.</div>}
           </div>}
         </div>
-        <aside style={{ display: 'grid', gap: 16, marginTop: compact ? 20 : 0, padding: compact ? 20 : 28, borderRadius: 16, background: '#f3efe5' }}>
-          {facts.map(([title, body]) => <div key={title}>
-            <div style={{ fontWeight: 500, fontSize: 15 }}>{title}</div>
-            <div style={{ fontSize: 14, lineHeight: 1.5, color: '#71736a', marginTop: 2 }}>{body}</div>
-          </div>)}
-          <Link to="/contact" style={{ justifySelf: 'start', marginTop: 4, padding: '10px 18px', border: '1px solid #dedfd7', borderRadius: 10, background: '#fff', color: '#242521', textDecoration: 'none', fontSize: 14 }}>Talk to our team</Link>
-        </aside>
       </div>
     </section>
   );

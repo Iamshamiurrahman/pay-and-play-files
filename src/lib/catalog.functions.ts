@@ -17,8 +17,11 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
     // Only a count per product leaves the server, never the account details themselves.
     readStock(supabaseAdmin).catch(() => null),
   ]);
-  const available = new Map<string, number>();
-  for (const item of stock ?? []) if (item.state === "Available") available.set(item.product, (available.get(item.product) ?? 0) + 1);
+  const available = new Map<string, number>(), sold = new Map<string, number>();
+  for (const item of stock ?? []) {
+    if (item.state === "Available") available.set(item.product, (available.get(item.product) ?? 0) + 1);
+    if (item.state === "Assigned") sold.set(item.product, (sold.get(item.product) ?? 0) + 1);
+  }
   if (error) throw new Error("Could not load the catalog.");
   const gatewayEnabled = gatewayReady(configFor(gateway));
   return {
@@ -29,6 +32,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
       description: p.description ?? "",
       // null when stock could not be read, so the page does not claim "out of stock" by mistake.
       available: stock ? (available.get(p.name) ?? 0) : null,
+      sold: stock ? (sold.get(p.name) ?? 0) : null,
       price: Number(p.price),
       active: p.active,
     })),
