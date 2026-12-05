@@ -50,6 +50,14 @@ describe("admin design bindings", () => {
     expect(bindings(19, snap, {}).metrics["COLLECTED"]).toBe("৳ 450");
   });
 
+  it("titles detail screens from live records instead of design samples", () => {
+    const pay = bindings(20, snap, { payments: order.id });
+    const apply = (t: string) => pay.exact[t] ?? pay.pairs.reduce((v, [a, r]) => v.split(a).join(r), t);
+    expect(apply("PAY-1049 / Payment")).toBe("TRX9 / Payment");
+    expect(bindings(36, snap, {}).exact["REQ-001 / Claude"]).toBe("No request selected");
+    expect(bindings(5, snap, {}).exact["Canva Pro / Plans & pricing"]).toBe("Plans & pricing");
+  });
+
   it("picks the first paid undelivered order when nothing is selected", () => {
     expect(current(snap, {}).order?.id).toBe(order.id);
   });
