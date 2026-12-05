@@ -7,7 +7,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
   const { loadGatewaySettings, configFor } = await import("./paystation.server");
   const { readStock, readDoc, readUi } = await import("./admin-cms.server");
   const { bannersFrom, BANNER_GROUP } = await import("@/figma/home/banners");
-  const [{ data: products, error }, { data: settings }, gateway, stock, reviews, ui] = await Promise.all([
+  const [{ data: products, error }, { data: settings }, gateway, stock, reviews, ui, { data: categories }] = await Promise.all([
     supabaseAdmin.from("products").select("slug,name,tagline,description,price,old_price,featured,image_url,active").order("sort"),
     supabaseAdmin
       .from("site_settings")
@@ -20,6 +20,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
     // Only the rating and the count per product, never reviewer emails.
     readDoc<{ slug: string; rating: number }[]>(supabaseAdmin, "reviews", []).catch(() => []),
     readUi(supabaseAdmin).catch(() => null),
+    supabaseAdmin.from("categories").select("name,icon").order("sort"),
   ]);
   const ratings = new Map<string, { sum: number; count: number }>();
   for (const r of reviews ?? []) {
@@ -52,6 +53,10 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
     })),
     // Home page banner images uploaded in admin (only image, link and alt text).
     banners: bannersFrom(ui?.fields?.[BANNER_GROUP]),
+    // Category images uploaded in admin (Category editor), keyed by category name.
+    categoryImages: Object.fromEntries(
+      (categories ?? []).filter((c) => c.icon && /^https:\/\/\S+$/.test(c.icon)).map((c) => [c.name, c.icon as string]),
+    ),
     settings: {
       bkash_number: settings?.bkash_number ?? "",
       nagad_number: settings?.nagad_number ?? "",
