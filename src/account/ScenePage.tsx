@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { withStoreChrome } from '@/figma/header-scene';
+import { useStore as useShopStore } from '@/figma/store';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect,useMemo,useRef,useState,type CSSProperties,type ReactNode } from 'react';
 import { Link,useLocation,useNavigate } from '@tanstack/react-router';
@@ -20,7 +21,7 @@ function useMobile(){const [mobile,setMobile]=useState(false);useEffect(()=>{con
 export function AccountPage({kind}:{kind:AccountKind}){const mobile=useMobile(),page=accountPages.find(p=>p.kind===kind)!;return <ScenePage key={mobile?page.mobile:page.desktop} frame={mobile?page.mobile:page.desktop} kind={kind}/>;}
 export function SourcePreview({frame}:{frame:string}){const page=accountPages.find(p=>p.desktop===frame||p.mobile===frame);return page?<ScenePage key={frame} frame={frame} kind={page.kind}/>:<main className="review-container"><h1>Source screen not found</h1><Link to="/screens">Review Account screens</Link></main>;}
 function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
- const original=sceneData(frame),store=useStore(),location=useLocation(),navigate=useNavigate();const form=useRef<HTMLFormElement>(null),viewport=useRef<HTMLDivElement>(null);const [scale,setScale]=useState(1);
+ const original=sceneData(frame),store=useStore(),support=useShopStore(),location=useLocation(),navigate=useNavigate();const form=useRef<HTMLFormElement>(null),viewport=useRef<HTMLDivElement>(null);const [scale,setScale]=useState(1);
  const loadProfile=useServerFn(getMyProfile),saveProfileData=useServerFn(saveMyProfile);const [busy,setBusy]=useState(false),[profileState,setProfileState]=useState('loading');
  useEffect(()=>{if(kind!=='settings')return;let alive=true;void supabase.auth.getUser().then(async ({data})=>{if(!alive)return;if(!data.user){setProfileState('out');return;}try{const profile=await loadProfile();if(!alive)return;store.setValues(old=>({...old,...profile,loginEmail:profile.email}));store.setSavedProfile({...profile,loginEmail:profile.email});store.setSignedIn(true);setProfileState('in');}catch{if(alive)setProfileState('error');}});return()=>{alive=false;};},[kind,loadProfile]);
  const intent=new URL(location.href,'https://5xtools.local').searchParams.get('intent');
@@ -68,7 +69,7 @@ function ScenePage({frame,kind}:{frame:string;kind:AccountKind}){
   if((n.name==='Action / All orders'||n.name==='Action / Ready')&&['All orders','Ready'].includes(base))return {label:base,pressed:store.filter===base,run:()=>store.setFilter(base)};
   if(['Shop all','All products','Explore the store','5xtools'].includes(base))return {label:base,to:'/shop'};
   if(['AI Assistants','Design & Creative','Entertainment'].includes(base))return {label:base,to:'/shop?category='+encodeURIComponent(base)};
-  if(['Get support','Get help','Contact support','Request a product'].includes(base))return {label:base,run:()=>store.setDialog({kind:'support',title:base})};
+  if(['Get support','Get help','Contact support','Request a product'].includes(base))return {label:base,run:()=>base==='Request a product'?store.setDialog({kind:'support',title:base}):support.setSupportOpen(true)};
   if(base==='FAQs')return {label:base,run:()=>store.setDialog({kind:'faq',title:'A little clarity'})};
   if(base==='Privacy policy Terms of service Refund policy'||base==='Privacy · Terms · Refund policy')return {label:'Store policies',run:()=>store.setDialog({kind:'policy',title:'Store policies'})};
   if(n.links?.[0]&&frameToPath[n.links[0]])return {label:base||n.name,to:frameToPath[n.links[0]]};return null;
