@@ -33,7 +33,7 @@ Paste this into Lovable chat:
 > create index orders_trx_id_lower_idx on public.orders (lower(trx_id));
 > ```
 
-Until this migration runs, the gateway simply stays off and manual bKash/Nagad checkout keeps working.
+
 
 ## 2. Turn it on (admin → Settings → Payments, /pv-panel-bc4b658d/payment-settings)
 
@@ -55,5 +55,4 @@ Until this migration runs, the gateway simply stays off and manual bKash/Nagad c
 - Callback query values and the IPN body are never trusted on their own; the amount PayStation reports must cover the
   order total.
 - Merchant passwords live only in `payment_gateway_settings` (service-role only) and are never sent to the browser.
-- When the gateway is off, checkout falls back to manual Send Money; a transaction ID can be used for only one checkout,
-  and checkout refuses to start if the bKash/Nagad number is missing.
+- Checkout is PayStation-only. When the gateway is off or has no credentials, customers see "Payment unavailable".
