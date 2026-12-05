@@ -25,6 +25,7 @@ export type Database = {
           subtitle: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -56,6 +57,7 @@ export type Database = {
           slug: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon?: string | null
@@ -80,10 +82,7 @@ export type Database = {
           created_at: string
           customer_name: string
           email: string
-          gateway_method: string | null
           id: string
-          paid_at: string | null
-          payment_invoice: string | null
           payment_method: string
           phone: string
           product_id: string | null
@@ -91,15 +90,13 @@ export type Database = {
           status: string
           trx_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
           customer_name: string
           email: string
-          gateway_method?: string | null
           id?: string
-          paid_at?: string | null
-          payment_invoice?: string | null
           payment_method: string
           phone: string
           product_id?: string | null
@@ -112,10 +109,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           email?: string
-          gateway_method?: string | null
           id?: string
-          paid_at?: string | null
-          payment_invoice?: string | null
           payment_method?: string
           phone?: string
           product_id?: string | null
@@ -132,42 +126,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      payment_gateway_settings: {
-        Row: {
-          enabled: boolean
-          id: number
-          live_merchant_id: string
-          live_password: string
-          mode: string
-          pay_with_charge: boolean
-          sandbox_merchant_id: string
-          sandbox_password: string
-          updated_at: string
-        }
-        Insert: {
-          enabled?: boolean
-          id?: number
-          live_merchant_id?: string
-          live_password?: string
-          mode?: string
-          pay_with_charge?: boolean
-          sandbox_merchant_id?: string
-          sandbox_password?: string
-          updated_at?: string
-        }
-        Update: {
-          enabled?: boolean
-          id?: number
-          live_merchant_id?: string
-          live_password?: string
-          mode?: string
-          pay_with_charge?: boolean
-          sandbox_merchant_id?: string
-          sandbox_password?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       products: {
         Row: {
@@ -189,6 +147,7 @@ export type Database = {
           tagline: string
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           category_id?: string | null
@@ -245,6 +204,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           id: string
           name?: string
@@ -271,6 +231,7 @@ export type Database = {
           site_name: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           announcement?: string | null
           bkash_number?: string | null
@@ -297,6 +258,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -315,7 +277,7 @@ export type Database = {
     }
     Functions: {
       admin_product_download_urls: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           download_url: string
           id: string
