@@ -1,5 +1,7 @@
 // @ts-nocheck
-import { withBusinessFooter } from '@/figma/footer-scene';
+import { withStoreChrome, headerOffset } from '@/figma/header-scene';
+import { HomeHero } from './home/HomeHero';
+import { PopularProducts } from './home/PopularProducts';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
@@ -28,7 +30,7 @@ function FittedText({width,text,children}:{width:number;text:string;children:Rea
  return <span ref={ref} style={{position:'absolute',left:0,top:0,display:'block',width:'max-content',transformOrigin:'top left',transform:`scaleX(${ratio})`}}>{children}</span>;
 }
 
-export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing Figma screen ${id}`);return withBusinessFooter(v);}
+export function sceneData(id:string){const v=modules[`./design/${id.replace(':','-')}.json`];if(!v)throw new Error(`Missing Figma screen ${id}`);return withStoreChrome(v);}
 import MobileScenePage from './mobile/MobileScenePage';
 import { screens as desktopScreens } from './screens';
 import { screens as mobileScreens } from './mobile/screens';
@@ -40,7 +42,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const params=new URL(location.href,'https://5xtools.local').searchParams;
  const query=params.get('q')||'';const category=params.get('category')||'All products';const sort=params.get('sort')||'Featured';
  const [search,setSearch]=useState(query||(frame==='22:400'?'AI':frame==='22:518'?'Something new':''));
- const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [faq,setFaq]=useState<number|null>(0);
+ const [tab,setTab]=useState('About this plan');const [descH,setDescH]=useState(0),[buyH,setBuyH]=useState(0);const [faq,setFaq]=useState<number|null>(0);const [homeH,setHomeH]=useState<Record<string,number>>({});
  const viewport=useRef<HTMLDivElement>(null);const form=useRef<HTMLFormElement>(null);const [scale,setScale]=useState(1);
  const selected=bySlug(location.pathname.split('/').pop()||'canva-pro');
  const cartProduct=store.items[0]?.product||products[1];
@@ -61,6 +63,11 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  function help(title='Talk to our team'){store.setDialog({title,kind:'support'});}
  const cartItems=store.items.length?store.items:[{product:products[1],quantity:1}];
  const heroExtra=frame==='5:755'&&buyH?Math.max(0,buyH+16+48-652):0;const descExtra=(frame==='5:755'&&descH?descH-587:0)+heroExtra;const cartRow=graph.byId.get('19:977');const cartExtra=frame==='19:944'?Math.max(0,cartItems.length-1)*(Number(cartRow?.style.height||166)+24):0;
+ const H=headerOffset(original);
+ // Home page: the design's hero, brand strip and product grid are replaced by live sections; content below moves with their height.
+ const homeParts:Record<string,number|undefined>=frame==='3:318'?{'3:351':homeH['3:351'],'3:390':0,'3:417':homeH['3:417']}:{};
+ const homeShifts=Object.entries(homeParts).filter(([,h])=>h!==undefined).map(([id,h])=>{const node=graph.byId.get(id);return node?{y:xy(node.style)[5],d:h!-Number(node.style.height)}:null;}).filter(Boolean) as {y:number,d:number}[];
+ const homeExtra=homeShifts.reduce((a,s)=>a+s.d,0);
  const cartAncestors=new Set(cartRow?ancestors(cartRow).map(n=>n.id):[]);
 
  function displayText(n:DesignNode,product?:Product,amount=1){
@@ -131,7 +138,7 @@ payment is verified.`;}
  const searchRow=sourceCards[0]?graph.byId.get(sourceCards[0].parent!):undefined;
  const searchExtra=dynamicSearch?Math.max(0,Math.ceil(searchResults.length/4)-1)*405:0;
  const searchAncestors=new Set(searchRow?ancestors(searchRow).map(n=>n.id):[]);
- const rootStyle:CSSProperties={...graph.byId.get(frame)?.style,position:'relative',transform:'none',height:original.height+cartExtra+searchExtra+descExtra,margin:0};
+ const rootStyle:CSSProperties={...graph.byId.get(frame)?.style,position:'relative',transform:'none',height:original.height+cartExtra+searchExtra+descExtra+homeExtra,margin:0};
 
  const faqList=original.nodes.find(n=>(graph.children.get(n.id)||[]).filter(c=>c.component==='3:275').length>=3);
  function renderNode(n:DesignNode,interactiveParent=false,contextProduct?:Product,amount=1,override?:CSSProperties,skipCart=false):ReactNode{
@@ -148,16 +155,20 @@ payment is verified.`;}
   if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
   if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='#D94B25';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
   if(searchExtra){if(searchAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+searchExtra;if(n.parent===frame&&n.name==='Footer / Desktop')style=shift(style,searchExtra);}
-  if(n.name.startsWith('Business footer / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
+  if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
   if(contextProduct&&n.name==='Category badge')style.width=Math.max(Number(style.width),24+contextProduct.category.length*6.3);
+  if(frame==='3:318'&&n.parent===frame){const y0=xy(n.style)[5];const d=homeShifts.reduce((a,s)=>a+(y0>s.y+0.5?s.d:0),0);if(d)style=shift(style,d);}
+  if(frame==='3:318'&&n.id==='3:390')return null;
+  if(frame==='3:318'&&n.id==='3:351')return <HomeHero key={n.id} style={style} onHeight={h=>setHomeH(o=>o['3:351']===h?o:{...o,'3:351':h})}/>;
+  if(frame==='3:318'&&n.id==='3:417')return <PopularProducts key={n.id} style={style} onHeight={h=>setHomeH(o=>o['3:417']===h?o:{...o,'3:417':h})}/>;
   if(heroExtra&&n.id==='5:788')style.height=652+heroExtra;
-  if(heroExtra&&n.parent===frame&&xy(n.style)[5]>185&&xy(n.style)[5]<=837)style=shift(style,heroExtra);
-  if(descExtra&&n.parent===frame&&xy(n.style)[5]>837)style=shift(style,descExtra);
+  if(heroExtra&&n.parent===frame&&xy(n.style)[5]>185+H&&xy(n.style)[5]<=837+H)style=shift(style,heroExtra);
+  if(descExtra&&n.parent===frame&&xy(n.style)[5]>837+H)style=shift(style,descExtra);
   if(frame==='5:755'&&n.id==='5:789'&&selected.image)return <ProductArtwork key={n.id} product={selected} style={style}/>;
   if(frame==='5:755'&&n.id==='5:798')return <ProductBuyPanel key={n.id} product={selected} style={style} onHeight={setBuyH} onAdd={()=>{store.add(selected.id);go('/cart');}} onBuy={()=>{store.setCart({[selected.id]:1});go('/checkout');}}/>;
   if(frame==='5:755'&&n.id==='5:830')return <ProductDescription key={n.id} product={selected} style={style} onHeight={setDescH}/>;
-  if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100&&n.name!=='Cart introduction')style=shift(style,cartExtra);}
+  if(cartExtra){if(cartAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+cartExtra;if(n.id==='19:1010')style=shift(style,cartExtra);if(n.parent===frame&&xy(n.style)[5]>100+H&&n.name!=='Cart introduction')style=shift(style,cartExtra);}
   if(dynamicGrid&&n.component==='3:247'&&firstRow&&!override){const i=cardIndex.get(n.id)!;const parent=graph.byId.get(n.parent!)!;const firstY=xy(firstRow.style)[5];style=shift({...style,transform:'matrix(1,0,0,1,0,0)'},firstY+Math.floor(i/3)*405-xy(parent.style)[5],(i%3)*336);}
   const label=displayText(n,contextProduct,amount);
   if(order){
@@ -192,5 +203,5 @@ payment is verified.`;}
   if(n.type==='TEXT'){const primary=frame==='5:755'?'5:800':original.nodes.find(x=>x.type==='TEXT'&&Number(x.style.fontSize)>=40)?.id;const tag=n.id===primary?'h1':Number(style.fontSize)>=30?'h2':'span';if(tag==='h1')return <h1 key={n.id} {...props}>{content}</h1>;if(tag==='h2')return <h2 key={n.id} {...props}>{content}</h2>;return <span key={n.id} {...props}>{content}</span>;}
   return <div key={n.id} {...props}>{content}</div>;
  }
- return <main className="design-viewport" ref={viewport} data-screen={frame} style={{height:(original.height+cartExtra+searchExtra+descExtra)*scale}}><form ref={form} className="design-canvas" noValidate={false} style={{width:1440,height:original.height+cartExtra+searchExtra+descExtra,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();payment();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
+ return <main className="design-viewport" ref={viewport} data-screen={frame} style={{height:(original.height+cartExtra+searchExtra+descExtra+homeExtra)*scale}}><form ref={form} className="design-canvas" noValidate={false} style={{width:1440,height:original.height+cartExtra+searchExtra+descExtra+homeExtra,transform:`scale(${scale})`}} onSubmit={e=>{e.preventDefault();payment();}}>{renderNode(graph.byId.get(frame)!)}</form></main>;
 }

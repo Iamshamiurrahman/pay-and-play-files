@@ -5,18 +5,25 @@ import { gatewayReady } from "./paystation";
 export const getCatalog = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { loadGatewaySettings, configFor } = await import("./paystation.server");
-  const { readStock } = await import("./admin-cms.server");
-  const [{ data: products, error }, { data: settings }, gateway, stock] = await Promise.all([
+  const { readStock, readDoc } = await import("./admin-cms.server");
+  const [{ data: products, error }, { data: settings }, gateway, stock, reviews] = await Promise.all([
     supabaseAdmin.from("products").select("slug,name,tagline,description,price,old_price,featured,image_url,active").order("sort"),
     supabaseAdmin
       .from("site_settings")
-      .select("bkash_number,nagad_number,whatsapp")
+      .select("bkash_number,nagad_number,whatsapp,announcement")
       .eq("id", 1)
       .maybeSingle(),
     loadGatewaySettings(),
     // Only a count per product leaves the server, never the account details themselves.
     readStock(supabaseAdmin).catch(() => null),
+    // Only the rating and the count per product, never reviewer emails.
+    readDoc<{ slug: string; rating: number }[]>(supabaseAdmin, "reviews", []).catch(() => []),
   ]);
+  const ratings = new Map<string, { sum: number; count: number }>();
+  for (const r of reviews ?? []) {
+    const cur = ratings.get(r.slug) ?? { sum: 0, count: 0 };
+    ratings.set(r.slug, { sum: cur.sum + Number(r.rating || 0), count: cur.count + 1 });
+  }
   const available = new Map<string, number>(), sold = new Map<string, number>();
   for (const item of stock ?? []) {
     if (item.state === "Available") available.set(item.product, (available.get(item.product) ?? 0) + 1);
@@ -37,12 +44,15 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
       old_price: p.old_price == null ? null : Number(p.old_price),
       featured: !!p.featured,
       image_url: p.image_url ?? null,
+      reviews: ratings.get(p.slug)?.count ?? 0,
+      rating: ratings.get(p.slug) ? Math.round((ratings.get(p.slug)!.sum / ratings.get(p.slug)!.count) * 10) / 10 : null,
       active: p.active,
     })),
     settings: {
       bkash_number: settings?.bkash_number ?? "",
       nagad_number: settings?.nagad_number ?? "",
       whatsapp: settings?.whatsapp ?? "",
+      announcement: settings?.announcement ?? "",
       gateway_enabled: gatewayEnabled,
       // Checkout is PayStation-only; when it is off or missing credentials, checkout shows payment unavailable.
       gateway_test: gatewayEnabled && gateway.mode === "sandbox",
