@@ -68,6 +68,8 @@ const Action = z.discriminatedUnion("type", [
     name: text(120).min(1),
     slug: text(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "URL slug: use lowercase letters, numbers and dashes."),
     sort: z.number().int().min(0).max(100000),
+    // Category image shown on the home page tiles (an uploaded media URL); null removes it, undefined keeps it.
+    icon: z.string().trim().max(1000).regex(/^https:\/\/\S+$/, "Use an uploaded image.").nullable().optional(),
   }),
   z.object({ type: z.literal("category.delete"), id: z.string().uuid() }),
   z.object({
@@ -197,7 +199,7 @@ export const runAdminAction = createServerFn({ method: "POST" })
         break;
       }
       case "category.save": {
-        const row = { name: a.name, slug: a.slug, sort: a.sort };
+        const row = { name: a.name, slug: a.slug, sort: a.sort, ...(a.icon !== undefined ? { icon: a.icon } : {}) };
         const r = a.id
           ? await sb.from("categories").update(row).eq("id", a.id).select("id").single()
           : await sb.from("categories").insert(row).select("id").single();

@@ -15,6 +15,7 @@ import {useCMS,formSpecs,draftGroup,mask,exportCSV,type CMSRecord} from './store
 import {bindings,current,orderScreens,stockScreens,ref,fmt} from './bindings';
 import {LiveTable} from './LiveTable';
 import {HomeBannersEditor} from './HomeBanners';
+import {CategoryImagePanel} from './CategoryImage';
 import type {DesignNode,DesignScene} from './scene-types';
 const modules=import.meta.glob<DesignScene>('./design/*.json',{import:'default'}),cache=new Map<string,DesignScene>();
 const listScreens=new Set([1,2,5,6,8,12,14,17,18,19,21,23,25,31,34,36,37,40,41,42,44]);
@@ -225,6 +226,7 @@ function Canvas({screen,scene,source}:{screen:Screen;scene:DesignScene;source:bo
   const fullHeight=extraHeight&&node.id!==scene.id&&(Number(style.width)>=1200||node.parent===scene.id)&&(Math.abs(Number(style.height)-scene.height)<1||Math.abs(Number(style.height)-(scene.height-72))<1);if(fullHeight)style.height=Number(style.height)+extraHeight;else adjust(node,style);
   if(hiddenIds.has(node.id))return null;
   if(!source&&n===26&&node.id==='49:6210')return <HomeBannersEditor key={node.id} style={style}/>;
+  if(!source&&n===7&&node.id==='46:2155')return <CategoryImagePanel key={node.id} style={style}/>;
   if(!source&&stick.h&&node.name==='Admin sidebar'&&node.parent===scene.id){const m=matrixOf(style.transform);if(m){m[5]=stick.y;style.transform=`matrix(${m.join(',')})`;}Object.assign(style,{height:stick.h,overflowY:'auto',overflowX:'hidden',zIndex:5});}
   const nativeProps={inert:!source&&n===53&&node.parent===scene.id&&['Admin sidebar','Admin workspace'].includes(node.name)||undefined,role:!source&&n===53&&node.name==='Archive product dialog'?'dialog':undefined,'aria-modal':!source&&n===53&&node.name==='Archive product dialog'?true:undefined,'data-node-id':node.id,'data-source-name':node.name,style,className:'cms-native-node'};
   const te=tableEntity[n]||entity;

@@ -4,6 +4,7 @@ import { products } from '../products';
 import { urlParts } from '../Helpers';
 import { CATEGORY_ICONS, CATEGORY_NAMES } from '../StoreHeader';
 import { SectionTitle } from './PopularProducts';
+import { useStore } from '../store';
 
 const TONES: Record<string, string> = {
   'AI Assistants': 'linear-gradient(150deg,#2f4a3a,#1f2420)',
@@ -14,6 +15,7 @@ const TONES: Record<string, string> = {
 };
 
 export function CategoryTiles({ compact }: { compact?: boolean }) {
+  const { categoryImages } = useStore();
   return (
     <div id="categories" style={{ paddingTop: compact ? 36 : 64, scrollMarginTop: 120, color: '#242521' }}>
       <SectionTitle compact={compact} title="Our categories" subtitle="Browse subscriptions and digital tools by category." action={{ label: compact ? 'Shop all' : 'View all in shop', to: '/shop' }} />
@@ -23,6 +25,11 @@ export function CategoryTiles({ compact }: { compact?: boolean }) {
           const Icon = CATEGORY_ICONS[c];
           return (
             <Link key={c} {...urlParts('/shop?category=' + encodeURIComponent(c))} className="home-cat" style={{ flex: compact ? '0 0 128px' : undefined, padding: compact ? 8 : 12 }}>
+              {categoryImages?.[c] ? (
+                <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: compact ? 12 : 16, overflow: 'hidden', background: '#1f2420' }}>
+                  <img src={categoryImages[c]} alt="" loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                </div>
+              ) : (
               <div style={{ position: 'relative', aspectRatio: '1 / 1', borderRadius: compact ? 12 : 16, background: TONES[c], overflow: 'hidden', display: 'grid', placeItems: 'center' }}>
                 <span aria-hidden style={{ position: 'absolute', width: '70%', height: '70%', borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,.22), transparent 70%)' }} />
                 <Icon size={compact ? 42 : 68} color="#fff" strokeWidth={1.6} aria-hidden style={{ position: 'relative', filter: 'drop-shadow(0 10px 18px rgba(0,0,0,.35))' }} />
@@ -35,6 +42,7 @@ export function CategoryTiles({ compact }: { compact?: boolean }) {
                 </span>
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: compact ? 8 : 12, textAlign: 'center', color: '#fff', fontSize: compact ? 10 : 12, fontWeight: 600, letterSpacing: '.04em', opacity: 0.9 }}>{c}</span>
               </div>
+              )}
               <div style={{ textAlign: 'center', marginTop: compact ? 8 : 12, fontWeight: 600, fontSize: compact ? 13 : 17 }}>{c}</div>
               <div style={{ textAlign: 'center', marginTop: 2, color: '#71736a', fontSize: compact ? 11 : 13 }}>{list.length} item{list.length === 1 ? '' : 's'}</div>
             </Link>
