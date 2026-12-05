@@ -143,7 +143,7 @@ const Action = z.discriminatedUnion("type", [
     type: z.literal("media.upload"),
     name: text(200).min(1),
     mime: z.enum(["image/png", "image/jpeg", "image/webp", "image/svg+xml", "image/gif"]),
-    base64: z.string().max(3_000_000),
+    base64: z.string().max(5_600_000),
   }),
 ]);
 export type AdminAction = z.input<typeof Action>;
@@ -387,7 +387,7 @@ export const runAdminAction = createServerFn({ method: "POST" })
       case "media.upload": {
         await cms.ensureBuckets(sb);
         const bytes = Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0));
-        if (bytes.byteLength > 2 * 1024 * 1024) throw new Error("Choose an image smaller than 2 MB.");
+        if (bytes.byteLength > 4 * 1024 * 1024) throw new Error("Choose an image smaller than 4 MB.");
         const safe = a.name.toLowerCase().replace(/[^a-z0-9.]+/g, "-").slice(-80);
         const path = `${Date.now()}-${safe}`;
         const up = await sb.storage.from(cms.MEDIA_BUCKET).upload(path, bytes, { contentType: a.mime, upsert: false });

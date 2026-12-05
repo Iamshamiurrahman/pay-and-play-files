@@ -5,8 +5,9 @@ import { gatewayReady } from "./paystation";
 export const getCatalog = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { loadGatewaySettings, configFor } = await import("./paystation.server");
-  const { readStock, readDoc } = await import("./admin-cms.server");
-  const [{ data: products, error }, { data: settings }, gateway, stock, reviews] = await Promise.all([
+  const { readStock, readDoc, readUi } = await import("./admin-cms.server");
+  const { bannersFrom, BANNER_GROUP } = await import("@/figma/home/banners");
+  const [{ data: products, error }, { data: settings }, gateway, stock, reviews, ui] = await Promise.all([
     supabaseAdmin.from("products").select("slug,name,tagline,description,price,old_price,featured,image_url,active").order("sort"),
     supabaseAdmin
       .from("site_settings")
@@ -18,6 +19,7 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
     readStock(supabaseAdmin).catch(() => null),
     // Only the rating and the count per product, never reviewer emails.
     readDoc<{ slug: string; rating: number }[]>(supabaseAdmin, "reviews", []).catch(() => []),
+    readUi(supabaseAdmin).catch(() => null),
   ]);
   const ratings = new Map<string, { sum: number; count: number }>();
   for (const r of reviews ?? []) {
@@ -48,6 +50,8 @@ export const getCatalog = createServerFn({ method: "GET" }).handler(async () => 
       rating: ratings.get(p.slug) ? Math.round((ratings.get(p.slug)!.sum / ratings.get(p.slug)!.count) * 10) / 10 : null,
       active: p.active,
     })),
+    // Home page banner images uploaded in admin (only image, link and alt text).
+    banners: bannersFrom(ui?.fields?.[BANNER_GROUP]),
     settings: {
       bkash_number: settings?.bkash_number ?? "",
       nagad_number: settings?.nagad_number ?? "",

@@ -12,6 +12,16 @@ import { ProductArt } from './ProductCard';
 import { homeProducts } from './PopularProducts';
 import { CategoryTiles } from './CategoryTiles';
 import { useHeight } from './useHeight';
+import { BANNER_SLOTS, type Banner } from './banners';
+
+/** A banner designed and uploaded in admin; keeps the slot's shape so the grid stays aligned. */
+function ImageBanner({ banner, ratio, compact }: { banner: Banner; ratio: string; compact?: boolean }) {
+  const img = <img src={banner.image} alt={banner.alt} style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }} />;
+  const shape: CSSProperties = { display: 'block', position: 'relative', overflow: 'hidden', borderRadius: compact ? 20 : 28, aspectRatio: ratio, background: '#1f2420' };
+  return banner.link.startsWith('/')
+    ? <Link {...urlParts(banner.link)} className="home-banner" style={shape}>{img}</Link>
+    : <a href={banner.link} className="home-banner" style={shape} rel="noopener">{img}</a>;
+}
 
 const FLOATING = ['canva', 'chatgpt', 'netflix', 'spotify'] as const;
 const POINTS = [
@@ -95,16 +105,21 @@ function PayBanner({ compact }: { compact?: boolean }) {
 
 /** Home page top: banner grid followed by category tiles. */
 export function HomeHero({ style, compact, onHeight }: { style: CSSProperties; compact?: boolean; onHeight?: (h: number) => void }) {
-  useStore();
+  const { banners } = useStore();
+  const slot = (key: string, fallback: JSX.Element) => {
+    const b = banners?.[key];
+    const ratio = BANNER_SLOTS.find(s => s.key === key)!.ratio;
+    return b ? <ImageBanner banner={b} ratio={ratio} compact={compact} /> : fallback;
+  };
   const ref = useHeight<HTMLElement>(onHeight);
   return (
     <section ref={ref} aria-label="Welcome" style={{ ...style, height: 'auto', fontFamily: 'Geist, sans-serif', padding: compact ? '20px 24px 8px' : '32px 96px 8px', boxSizing: 'border-box' }}>
       {compact ? (
-        <div style={{ display: 'grid', gap: 12 }}><MainBanner compact /><OfferBanner compact /><PayBanner compact /></div>
+        <div style={{ display: 'grid', gap: 12 }}>{slot('main', <MainBanner compact />)}{slot('top', <OfferBanner compact />)}{slot('bottom', <PayBanner compact />)}</div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 404px', gap: 24 }}>
-          <MainBanner />
-          <div style={{ display: 'grid', gridTemplateRows: '1fr 1fr', gap: 24 }}><OfferBanner /><PayBanner /></div>
+          {slot('main', <MainBanner />)}
+          <div style={{ display: 'grid', gridTemplateRows: '1fr 1fr', gap: 24 }}>{slot('top', <OfferBanner />)}{slot('bottom', <PayBanner />)}</div>
         </div>
       )}
       <CategoryTiles compact={compact} />
