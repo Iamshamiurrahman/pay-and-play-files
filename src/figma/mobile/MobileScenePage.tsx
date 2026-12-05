@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { Minus } from 'lucide-react';
 import type { DesignNode, DesignScene } from '../scene-types';
 import { bySlug, money, products, productSlug, type Product } from '../products';
+import { PayStationChoice } from '../PayStationChoice';
 import { frameToPath } from './screens';
 import { useStore } from '../store';
 import { urlParts } from '../Helpers';
@@ -63,7 +64,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  if(dynamicSearch)expandRegion('22:754',(Math.max(1,searchResults.length)-2)*405);
  if(faq)expandRegion(faq,124);
  const pageHeight=original.height+(heightDelta.get(frame)||0);
- function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
+ function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
   if(card&&product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}
   if(product&&a.some(p=>p.id==='19:1913')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*quantity);if(n.id.endsWith(';18:426'))return String(quantity);}
   if(frame==='19:1891'&&!card){if(t==='1 item in your cart'){const q=store.items.reduce((s,i)=>s+i.quantity,0)||1;return `${q} item${q===1?'':'s'} in your cart`;}if(t==='৳ 990')return money(n.id==='19:1948'?store.total||990:store.subtotal||990);}
@@ -116,6 +117,7 @@ payment is verified.`;}
  }
  const primary=original.nodes.filter(n=>n.type==='TEXT'&&n.text!=='5xtools'&&!n.text?.startsWith('৳')).sort((a,b)=>Number(b.style.fontSize)-Number(a.style.fontSize))[0]?.id;
  function renderNode(n:DesignNode,insideAction=false,contextProduct?:Product,quantity=1,override?:CSSProperties,skipCart=false):ReactNode{
+  if(n.name==='Payment options'&&!override)return <PayStationChoice key={n.id} style={n.style}/>;
   if(frame==='19:1891'&&n.id==='19:1913'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
   if(dynamicSearch&&n.id==='22:754'){const style={...n.style,height:Number(n.style.height)+(heightDelta.get(n.id)||0)};return <div key={n.id} data-node-id={n.id} style={style}>{searchResults.length?searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,0,${i*405})`})}</span>):<p style={{padding:24}}>No matching products. Try another search.</p>}</div>;}
   if(dynamicShop&&n.component==='3:247'&&!filteredCards.some(c=>c.id===n.id))return null;

@@ -56,3 +56,7 @@ Paste this into Lovable chat:
   order total.
 - Merchant passwords live only in `payment_gateway_settings` (service-role only) and are never sent to the browser.
 - Checkout is PayStation-only. When the gateway is off or has no credentials, customers see "Payment unavailable".
+
+## Payment banner
+
+PayStation requires its "Verified by PayStation" banner on the site. It is `public/paystation-banner.png`, shown in the shared footer (`src/figma/footer-scene.ts`, node `Business footer / paystation`) and on the checkout PayStation card (`src/figma/PayStationChoice.tsx`).

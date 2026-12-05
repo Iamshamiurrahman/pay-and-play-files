@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { Check, Minus, Plus } from 'lucide-react';
 import type { DesignNode, DesignScene } from './scene-types';
 import { bySlug, money, products, productSlug, type Product } from './products';
+import { PayStationChoice } from './PayStationChoice';
 import { frameToPath } from './screens';
 import { useStore } from './store';
 import { urlParts } from './Helpers';
@@ -60,7 +61,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const cartAncestors=new Set(cartRow?ancestors(cartRow).map(n=>n.id):[]);
 
  function displayText(n:DesignNode,product?:Product,amount=1){
-  let t=n.text||'';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&['19:1477','5:1140'].includes(frame))return orderSceneText(t,order);const a=ancestors(n);const card=a.find(p=>p.component==='3:247');if(card){if(product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}return t;}
+  let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&['19:1477','5:1140'].includes(frame))return orderSceneText(t,order);const a=ancestors(n);const card=a.find(p=>p.component==='3:247');if(card){if(product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}return t;}
   if(product&&a.some(p=>p.id==='19:977')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*amount);if(n.id.endsWith(';18:426'))return String(amount);}
   if(frame==='19:944'){if(t==='1 item in your cart')return `${store.items.reduce((s,i)=>s+i.quantity,0)||1} item${store.items.reduce((s,i)=>s+i.quantity,0)>1?'s':''} in your cart`;if(t==='৳ 990')return money(n.id==='19:1023'?store.total||990:store.subtotal||990);}
   if(['5:996','63:1696','63:1810','63:1924'].includes(frame)){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Your name\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
@@ -131,6 +132,7 @@ payment is verified.`;}
 
  const faqList=original.nodes.find(n=>(graph.children.get(n.id)||[]).filter(c=>c.component==='3:275').length>=3);
  function renderNode(n:DesignNode,interactiveParent=false,contextProduct?:Product,amount=1,override?:CSSProperties,skipCart=false):ReactNode{
+  if(n.name==='Payment options'&&!override)return <PayStationChoice key={n.id} style={n.style}/>;
   if(frame==='3:318'&&n.id==='3:392'&&!override){const kids=graph.children.get(n.id)||[];return <div key={n.id} data-node-id={n.id} className="brand-marquee" style={{...n.style,overflow:'hidden',maskImage:'linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)'}}><div className="brand-track">{[0,1,2].map(k=><span key={k} style={{position:'absolute',left:k*1423,top:0}}>{kids.map(c=>renderNode(c))}</span>)}</div></div>;}
   if(dynamicSearch&&searchRow&&n.id===searchRow.id)return <div key={n.id} style={{...n.style,height:381+searchExtra,overflow:'visible'}}>{searchResults.map((p,i)=><span key={p.id}>{renderNode(sourceCards[0],false,p,1,{...sourceCards[0].style,transform:`matrix(1,0,0,1,${i%4*318},${Math.floor(i/4)*405})`})}</span>)}</div>;
   if(frame==='19:944'&&n.id==='19:977'&&!skipCart)return cartItems.map((item,i)=><span key={item.product.id}>{renderNode(n,false,item.product,item.quantity,shift(n.style,i*(Number(n.style.height)+24)),true)}</span>);
