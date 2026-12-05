@@ -4,42 +4,44 @@ import { BusinessFooter } from './BusinessFooter';
 
 export type LegalKind = 'terms' | 'refund' | 'privacy' | 'delivery' | 'about';
 type Section = { h: string; p: string[] };
-const contact = `${BUSINESS.name}, ${BUSINESS.address}, Postal code ${BUSINESS.postcode}, ${BUSINESS.country}. Phone/WhatsApp: ${BUSINESS.phone}. Trade License No: ${BUSINESS.license}.`;
+const contact = `যোগাযোগ: ${BUSINESS.name}, ${BUSINESS.address}, পোস্ট কোড ${BUSINESS.postcode}, ${BUSINESS.country}। ফোন/WhatsApp: ${BUSINESS.phone}। ট্রেড লাইসেন্স নম্বর: ${BUSINESS.license}।`;
+const PAY_METHODS = 'PayStation-এর মাধ্যমে bKash, Nagad, Rocket, Upay এবং Visa/Mastercard কার্ড';
+const WARRANTY = 'আমাদের অ্যাকাউন্ট ও সাবস্ক্রিপশনে সাধারণভাবে কোনো ওয়ারেন্টি নেই। কোনো পণ্যে ওয়ারেন্টি থাকলে তা সেই পণ্যের পেজে সংক্ষিপ্ত বিবরণে (যেমন "৫ দিনের ওয়ারেন্টি") লেখা থাকে। শুধু সেই লেখা সময়ের মধ্যে এবং সেই শর্তে আমরা ঠিক করে দিই, বদলে দিই অথবা টাকা ফেরত দিই।';
 
 const DOCS: Record<LegalKind, { title: string; intro: string; sections: Section[] }> = {
-  about: { title: 'About Us', intro: '5xtools is a Bangladesh-based e-commerce business that sells digital tools and subscriptions — AI assistants, design, productivity and entertainment services — at fair prices in Taka.', sections: [
-    { h: 'Our story', p: ['Many people in Bangladesh struggle to pay for international software and subscriptions without a foreign card. 5xtools started to solve that: you pay locally with bKash or Nagad, and we deliver the digital product or account access quickly and safely.'] },
-    { h: 'What we do', p: ['We sell genuine digital products and subscriptions, verify every payment manually, and deliver through your account’s My Orders page, email or WhatsApp. Our support team helps before and after purchase.'] },
-    { h: 'Business information', p: [contact] },
+  about: { title: 'আমাদের সম্পর্কে', intro: '5xtools বাংলাদেশের একটি ই-কমার্স প্রতিষ্ঠান। আমরা AI, ডিজাইন, প্রোডাক্টিভিটি ও এন্টারটেইনমেন্টের ডিজিটাল টুল ও সাবস্ক্রিপশন টাকায় বিক্রি করি।', sections: [
+    { h: 'আমরা কী করি', p: [`বিদেশি কার্ড ছাড়াই আপনি ${PAY_METHODS} দিয়ে পেমেন্ট করতে পারেন। পেমেন্ট নিশ্চিত হলে অর্ডারের তথ্য আপনার My Orders পেজে দেওয়া হয়। কেনার আগে ও পরে WhatsApp-এ আমাদের সাপোর্ট পাবেন।`] },
+    { h: 'প্রতিষ্ঠানের তথ্য', p: [contact] },
   ] },
-  terms: { title: 'Terms & Conditions', intro: 'By using 5xtools and placing an order, you agree to these terms.', sections: [
-    { h: '1. Our service', p: ['5xtools sells digital products, software licences and subscription access. No physical goods are shipped.'] },
-    { h: '2. Prices and payment', p: ['All prices are shown in Bangladeshi Taka (BDT, ৳) and include any applicable charges unless stated otherwise. Payment is accepted through bKash and Nagad. An order is processed only after the payment is verified.'] },
-    { h: '3. Your account and order details', p: ['You must give a correct name, email and WhatsApp number. We are not responsible for delays caused by wrong information. Keep any delivered login details private.'] },
-    { h: '4. Use of products', p: ['Products must be used according to the original provider’s rules. Account sharing, resale, or misuse may cause the provider to suspend access, and such cases are not covered by refunds.'] },
-    { h: '5. Changes and availability', p: ['We may update prices, products and these terms at any time. The price shown when you place an order applies to that order.'] },
-    { h: '6. Contact', p: [contact] },
+  terms: { title: 'শর্তাবলি (Terms & Conditions)', intro: '5xtools ব্যবহার করে বা অর্ডার দিয়ে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।', sections: [
+    { h: '১. আমাদের সেবা', p: ['5xtools ডিজিটাল পণ্য, সফটওয়্যার লাইসেন্স ও সাবস্ক্রিপশন অ্যাক্সেস বিক্রি করে। কোনো ফিজিক্যাল পণ্য পাঠানো হয় না। এসব সেবা মূলত অন্য প্রতিষ্ঠানের (যেমন OpenAI, Canva, Netflix); 5xtools তাদের অফিসিয়াল পার্টনার বা প্রতিনিধি নয়।'] },
+    { h: '২. দাম ও পেমেন্ট', p: [`সব দাম বাংলাদেশি টাকায় (৳) দেখানো হয়। পেমেন্ট নেওয়া হয় ${PAY_METHODS} দিয়ে। পেমেন্ট সফলভাবে নিশ্চিত হওয়ার পরই অর্ডার প্রসেস করা হয়।`] },
+    { h: '৩. আপনার তথ্য', p: ['অর্ডারের সময় সঠিক নাম, ইমেইল ও WhatsApp নম্বর দিতে হবে। ভুল তথ্যের কারণে দেরি হলে তার দায় আমাদের নয়। যে লগইন তথ্য দেওয়া হয় তা নিজের কাছে গোপন রাখুন।'] },
+    { h: '৪. ওয়ারেন্টি', p: [WARRANTY, 'যে পণ্যে ওয়ারেন্টি লেখা নেই, সেটি ডেলিভারির সময় ঠিকমতো কাজ করলে পরে কোনো সমস্যার দায় আমরা নিতে পারি না।'] },
+    { h: '৫. পণ্যের ব্যবহার', p: ['মূল প্রতিষ্ঠানের নিয়ম মেনে পণ্য ব্যবহার করতে হবে। নিয়ম ভাঙলে (যেমন অ্যাকাউন্ট শেয়ার করা, পাসওয়ার্ড বা ইমেইল বদলানো, রিসেল বা অপব্যবহার) মূল প্রতিষ্ঠান অ্যাক্সেস বন্ধ করে দিতে পারে; সেক্ষেত্রে ওয়ারেন্টি বা রিফান্ড পাওয়া যাবে না।', 'মূল প্রতিষ্ঠান নিজের নিয়ম, ফিচার বা দাম যেকোনো সময় বদলাতে পারে। এটা আমাদের নিয়ন্ত্রণের বাইরে।'] },
+    { h: '৬. পরিবর্তন ও স্টক', p: ['আমরা যেকোনো সময় দাম, পণ্য ও এই শর্তাবলি বদলাতে পারি। অর্ডার দেওয়ার সময় যে দাম দেখানো হয়, সেই অর্ডারে সেটাই প্রযোজ্য। কোনো পণ্যের স্টক শেষ হলে টাকা ফেরত দেওয়া হবে।'] },
+    { h: '৭. যোগাযোগ', p: [contact] },
   ] },
-  refund: { title: 'Return & Refund Policy', intro: 'Because our products are digital, they cannot be physically returned. Refunds are handled as follows.', sections: [
-    { h: 'When you get a refund', p: ['• We could not deliver your order within 24 hours of payment verification.', '• The delivered product does not work and we cannot fix or replace it.', '• You paid twice or paid the wrong amount by mistake (the extra amount is returned).'] },
-    { h: 'When refunds are not given', p: ['• The product was delivered and works as described.', '• You changed your mind after delivery or bought the wrong product.', '• Access was lost because the provider’s rules were broken (sharing, password changes, misuse).'] },
-    { h: 'How to request', p: ['Contact us within 3 days of the order with your order number and transaction ID. We reply within 24 hours. Approved refunds are sent back to the same bKash/Nagad number within 3–7 working days.'] },
-    { h: 'Contact', p: [contact] },
+  refund: { title: 'রিটার্ন ও রিফান্ড নীতি (Return & Refund Policy)', intro: 'আমাদের সব পণ্য ডিজিটাল, তাই ফিজিক্যালি ফেরত দেওয়া যায় না। রিফান্ড দেওয়া হয় নিচের নিয়মে।', sections: [
+    { h: 'যখন রিফান্ড পাবেন', p: ['• পেমেন্ট নিশ্চিত হওয়ার পর পণ্যের পেজে লেখা ডেলিভারি সময়ের মধ্যে (লেখা না থাকলে ২৪ ঘণ্টার মধ্যে) আমরা ডেলিভারি দিতে পারিনি।', '• ডেলিভারির সময়েই পণ্যটি কাজ করছে না, ডেলিভারির ২৪ ঘণ্টার মধ্যে জানিয়েছেন, এবং আমরা ঠিক করে দিতে বা বদলে দিতে পারিনি।', '• পণ্যে ওয়ারেন্টি লেখা থাকলে, সেই ওয়ারেন্টির সময়ের মধ্যে সমস্যা হয়েছে এবং আমরা ঠিক করতে বা বদলে দিতে পারিনি।', '• ভুল করে দুইবার বা বেশি টাকা পেমেন্ট হয়েছে (বাড়তি টাকা ফেরত দেওয়া হবে)।'] },
+    { h: 'যখন রিফান্ড পাবেন না', p: ['• পণ্য ডেলিভারি হয়েছে এবং বিবরণ অনুযায়ী কাজ করেছে।', '• ওয়ারেন্টি নেই এমন পণ্যে ডেলিভারির ২৪ ঘণ্টা পরে সমস্যা হয়েছে, অথবা ওয়ারেন্টির সময় শেষ হয়ে গেছে।', '• কেনার পর মত বদলেছেন বা ভুল পণ্য কিনেছেন।', '• মূল প্রতিষ্ঠানের নিয়ম ভাঙার কারণে অ্যাক্সেস চলে গেছে (শেয়ার করা, পাসওয়ার্ড বা ইমেইল বদলানো, অপব্যবহার)।'] },
+    { h: 'কীভাবে রিফান্ড চাইবেন', p: ['অর্ডার নম্বর ও সমস্যার বিবরণ (সম্ভব হলে স্ক্রিনশট) দিয়ে WhatsApp-এ যোগাযোগ করুন। আমরা যাচাই করে জানাই। রিফান্ড অনুমোদন হলে সাধারণত ৩–১০ কর্মদিবসের মধ্যে যে মাধ্যমে পেমেন্ট করেছিলেন সেখানে, অথবা আপনার দেওয়া bKash/Nagad নম্বরে টাকা পাঠানো হয়। কিছু ক্ষেত্রে টাকা আসতে পেমেন্ট সেবাদাতার কারণে আরও সময় লাগতে পারে।'] },
+    { h: 'যোগাযোগ', p: [contact] },
   ] },
-  privacy: { title: 'Privacy Policy', intro: 'This policy explains what information 5xtools collects and how it is used.', sections: [
-    { h: 'Information we collect', p: ['When you create an account or place an order we collect your name, email address, WhatsApp number, the products you order and your payment transaction ID. We never ask for or store card or bKash/Nagad PIN details.'] },
-    { h: 'How we use it', p: ['To verify payments, deliver orders, show your order history, provide support and send important order messages. We do not sell your information.'] },
-    { h: 'Sign-in', p: ['Signing in keeps a secure session in your browser so you stay logged in. Account and order data is stored with our hosting and database provider.'] },
-    { h: 'Visitor statistics', p: ['We use Lovable’s analytics to understand how the site is used. It uses no cookies, stores nothing on your device, doesn’t keep IP addresses and doesn’t identify visitors. Lovable collects this data for us. Lovable’s privacy policy (https://lovable.dev/privacy) explains how it handles it.', 'It records the pages visited, where visitors came from, their country, browser, operating system and device type, how long they stay, how fast pages load, errors, and which buttons and links are clicked. Detailed data is kept for 90 days and daily summaries for a year. We record clicks and other actions for every visitor, unless your browser sends a Global Privacy Control signal.'] },
-    { h: 'Cookies', p: ['Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.'] },
-    { h: 'Your choices', p: ['You can ask us to correct or delete your information by contacting us. ' + contact] },
+  privacy: { title: 'গোপনীয়তা নীতি (Privacy Policy)', intro: '5xtools কী তথ্য নেয় এবং কীভাবে ব্যবহার করে, তা এই নীতিতে বলা আছে।', sections: [
+    { h: 'যে তথ্য আমরা নিই', p: ['অ্যাকাউন্ট খোলা বা অর্ডার দেওয়ার সময় আপনার নাম, ইমেইল, WhatsApp নম্বর, কোন পণ্য অর্ডার করেছেন এবং পেমেন্টের ট্রানজেকশন তথ্য নেওয়া হয়। পেমেন্ট হয় PayStation-এর পেজে; আপনার কার্ড নম্বর বা bKash/Nagad PIN আমরা কখনো চাই না বা সংরক্ষণ করি না।'] },
+    { h: 'তথ্য কীভাবে ব্যবহার হয়', p: ['পেমেন্ট যাচাই, অর্ডার ডেলিভারি, অর্ডারের ইতিহাস দেখানো, সাপোর্ট দেওয়া এবং অর্ডার সংক্রান্ত জরুরি বার্তা পাঠাতে। আমরা আপনার তথ্য বিক্রি করি না।'] },
+    { h: 'সাইন-ইন', p: ['সাইন-ইন করলে আপনার ব্রাউজারে একটি নিরাপদ সেশন রাখা হয়, যাতে আপনি লগইন থাকেন। অ্যাকাউন্ট ও অর্ডারের তথ্য আমাদের হোস্টিং ও ডেটাবেস সেবাদাতার কাছে সংরক্ষিত থাকে।'] },
+    { h: 'ভিজিটর পরিসংখ্যান', p: ['সাইট কীভাবে ব্যবহার হচ্ছে বুঝতে আমরা Lovable-এর analytics ব্যবহার করি। এটি কোনো কুকি ব্যবহার করে না, আপনার ডিভাইসে কিছু রাখে না, IP ঠিকানা রাখে না এবং ভিজিটরকে চিহ্নিত করে না। Lovable আমাদের হয়ে এই তথ্য সংগ্রহ করে; তারা কীভাবে তা ব্যবহার করে তা Lovable-এর গোপনীয়তা নীতিতে (https://lovable.dev/privacy) আছে।', 'এতে রেকর্ড হয়: কোন পেজ দেখা হয়েছে, ভিজিটর কোথা থেকে এসেছেন, দেশ, ব্রাউজার, অপারেটিং সিস্টেম, ডিভাইসের ধরন, কতক্ষণ ছিলেন, পেজ কত দ্রুত লোড হয়েছে, এরর, এবং কোন বাটন ও লিংকে ক্লিক হয়েছে। বিস্তারিত তথ্য ৯০ দিন এবং দৈনিক সারাংশ এক বছর রাখা হয়। আপনার ব্রাউজার Global Privacy Control সিগন্যাল পাঠালে ক্লিক ও অন্যান্য কাজ রেকর্ড করা হয় না।'] },
+    { h: 'কুকি', p: ['আমাদের হোস্টিং সেবাদাতা একটি একান্ত প্রয়োজনীয় কুকি রাখে, যাতে আপনি যে পেজই খোলেন তা সাইটের একই ভার্সন থেকে আসে। এতে আপনার কোনো তথ্য থাকে না এবং ৭ দিনের মধ্যে মেয়াদ শেষ হয়।'] },
+    { h: 'আপনার অধিকার', p: ['আপনার তথ্য সংশোধন বা মুছে ফেলতে আমাদের সাথে যোগাযোগ করুন। ' + contact] },
   ] },
-  delivery: { title: 'Delivery Policy', intro: 'All 5xtools products are digital and delivered online. Delivery is free.', sections: [
-    { h: 'Delivery time', p: ['Orders are usually delivered within 5–30 minutes after your payment is verified, and at most within 24 hours.'] },
-    { h: 'How you receive it', p: ['Download links, licence keys or account access are delivered to your My Orders page and, when needed, to your email or WhatsApp.'] },
-    { h: 'Delivery area', p: ['We serve customers across Bangladesh. No physical shipping is involved, so there is no delivery charge.'] },
-    { h: 'Delays', p: ['If you have not received your order within 24 hours of payment, contact us with your order number and you can request a refund under our Return & Refund Policy.'] },
-    { h: 'Contact', p: [contact] },
+  delivery: { title: 'ডেলিভারি নীতি (Delivery Policy)', intro: '5xtools-এর সব পণ্য ডিজিটাল এবং অনলাইনে ডেলিভারি দেওয়া হয়। ডেলিভারি চার্জ নেই।', sections: [
+    { h: 'ডেলিভারির সময়', p: ['ডেলিভারির সময় পণ্যভেদে আলাদা, এবং তা প্রতিটি পণ্যের পেজে লেখা থাকে। সময় গোনা শুরু হয় পেমেন্ট সফলভাবে নিশ্চিত হওয়ার পর থেকে। পেজে সময় লেখা না থাকলে আমরা ২৪ ঘণ্টার মধ্যে ডেলিভারি দেওয়ার চেষ্টা করি।'] },
+    { h: 'কীভাবে পাবেন', p: ['অ্যাকাউন্টের তথ্য, লাইসেন্স কী বা ডাউনলোড লিংক আপনার My Orders পেজে দেওয়া হয়। প্রয়োজনে আমরা WhatsApp বা ইমেইলেও যোগাযোগ করি।'] },
+    { h: 'ডেলিভারি এলাকা', p: ['সারা বাংলাদেশের গ্রাহকদের আমরা সেবা দিই। কোনো ফিজিক্যাল শিপিং নেই, তাই ডেলিভারি চার্জও নেই।'] },
+    { h: 'দেরি হলে', p: ['লেখা সময়ের মধ্যে অর্ডার না পেলে অর্ডার নম্বর দিয়ে WhatsApp-এ যোগাযোগ করুন। আমাদের রিটার্ন ও রিফান্ড নীতি অনুযায়ী আপনি রিফান্ড চাইতে পারবেন।'] },
+    { h: 'যোগাযোগ', p: [contact] },
   ] },
 };
 
@@ -47,7 +49,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   const d = DOCS[kind];
   return (
     <><main style={{ background: '#fbfaf6', color: '#242521', fontFamily: 'Geist, sans-serif', minHeight: '100vh', padding: '48px 20px' }}>
-      <article style={{ maxWidth: 760, margin: '0 auto', lineHeight: 1.7 }}>
+      <article lang="bn" style={{ maxWidth: 760, margin: '0 auto', lineHeight: 1.8 }}>
         <Link to="/" style={{ color: '#d94b25', fontWeight: 600, textDecoration: 'none' }}>← 5xtools</Link>
         <h1 style={{ fontSize: 36, margin: '20px 0 8px' }}>{d.title}</h1>
         <p style={{ color: '#71736a', fontSize: 17 }}>{d.intro}</p>
