@@ -36,4 +36,11 @@ describe('shared business footer', () => {
     expect(links.map(node => node.name)).toEqual(policyKeys.map(key => `Business footer / ${key}`));
     expect(scene.nodes.some(node => node.text === 'Privacy  ·  Terms  ·  Refund policy')).toBe(false);
   });
+
+  it('shows the PayStation payment banner in the footer on desktop and mobile', () => {
+    for (const source of [desktopSource, mobileSource]) {
+      const scene = withBusinessFooter(source as DesignScene);
+      expect(scene.nodes.some(node => node.name === 'Business footer / paystation')).toBe(true);
+    }
+  });
 });
