@@ -17,3 +17,11 @@
 Password reset now requests a real email and updates only a recovery session; requesting an actual recovery email and changing the owner's password were not exercised in this pass.
 
 Outside this correction pass: the demo CMS and support submissions still need full connection work. Live payment destinations and delivery files require the owner's real content.
+
+# PayStation gateway
+
+- [x] Admin PayStation settings (Sandbox/Live credentials, environment, charge option, connection test) in /pv-panel-bc4b658d-manage/settings.
+- [x] Hosted checkout, return page and IPN, with server-side status verification and idempotent order updates.
+- [x] Manual fallback: one-time transaction IDs, no checkout without a payment number, customer-friendly errors.
+- [ ] Lovable: apply the migration in docs/paystation.md.
+- [ ] Owner: enter live PayStation credentials and send PayStation the IPN URL.

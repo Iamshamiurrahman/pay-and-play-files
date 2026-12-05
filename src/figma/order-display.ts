@@ -12,8 +12,16 @@ export function orderReference(id: string) {
   return id.slice(0, 8).toUpperCase();
 }
 
+export function paymentLabel(method: string) {
+  if (method === 'nagad') return 'Nagad';
+  if (method === 'paystation') return 'PayStation';
+  if (method === 'paystation-sandbox') return 'PayStation (test)';
+  return 'bKash';
+}
+
 export function orderStatus(order: OrderView) {
   if (order.status === 'cancelled') return 'Cancelled';
+  if (order.status === 'test_paid') return 'Test payment (not delivered)';
   if (order.status === 'paid') return order.downloadUrl ? 'Download ready' : 'Delivery pending';
   return 'Payment checking';
 }
@@ -30,13 +38,13 @@ export function orderSceneText(text: string, order: OrderView) {
   if (['Payment received', 'Ready to use', 'READY TO USE'].includes(text)) return status;
   if (text === 'Copy details') return 'View delivery';
   if (text === 'Total paid') return paid ? 'Total paid' : 'Order total';
-  if (text === 'bKash') return order.payment_method === 'nagad' ? 'Nagad' : 'bKash';
+  if (text === 'bKash') return paymentLabel(order.payment_method);
   if (/login details|login information/i.test(text)) return paid ? 'Check My orders for your delivery. Contact support with your order number if needed.' : 'Delivery will be available after payment verification.';
   return text.replaceAll('TL-1048', orderReference(order.id)).replaceAll('Canva Pro', order.product_name).replaceAll('৳ 990', `৳ ${new Intl.NumberFormat('en-BD').format(order.amount)}`);
 }
 
 export function orderReceipt(order: OrderView) {
-  return `5xtools Order receipt\nOrder ${order.id}\n${order.product_name}\nOrder total ৳ ${new Intl.NumberFormat('en-BD').format(order.amount)}\nPayment method ${order.payment_method === 'nagad' ? 'Nagad' : 'bKash'}\nStatus ${orderStatus(order)}\nPlaced ${order.created_at}\n${order.status === 'paid' ? 'Payment verified.' : 'This is an order receipt, not proof of payment.'}`;
+  return `5xtools Order receipt\nOrder ${order.id}\n${order.product_name}\nOrder total ৳ ${new Intl.NumberFormat('en-BD').format(order.amount)}\nPayment method ${paymentLabel(order.payment_method)}\nStatus ${orderStatus(order)}\nPlaced ${order.created_at}\n${order.status === 'paid' ? 'Payment verified.' : 'This is an order receipt, not proof of payment.'}`;
 }
 
 export function downloadReceipt(order: OrderView) {

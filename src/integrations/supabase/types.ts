@@ -80,7 +80,10 @@ export type Database = {
           created_at: string
           customer_name: string
           email: string
+          gateway_method: string | null
           id: string
+          paid_at: string | null
+          payment_invoice: string | null
           payment_method: string
           phone: string
           product_id: string | null
@@ -93,7 +96,10 @@ export type Database = {
           created_at?: string
           customer_name: string
           email: string
+          gateway_method?: string | null
           id?: string
+          paid_at?: string | null
+          payment_invoice?: string | null
           payment_method: string
           phone: string
           product_id?: string | null
@@ -106,7 +112,10 @@ export type Database = {
           created_at?: string
           customer_name?: string
           email?: string
+          gateway_method?: string | null
           id?: string
+          paid_at?: string | null
+          payment_invoice?: string | null
           payment_method?: string
           phone?: string
           product_id?: string | null
@@ -123,6 +132,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_gateway_settings: {
+        Row: {
+          enabled: boolean
+          id: number
+          live_merchant_id: string
+          live_password: string
+          mode: string
+          pay_with_charge: boolean
+          sandbox_merchant_id: string
+          sandbox_password: string
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          id?: number
+          live_merchant_id?: string
+          live_password?: string
+          mode?: string
+          pay_with_charge?: boolean
+          sandbox_merchant_id?: string
+          sandbox_password?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          id?: number
+          live_merchant_id?: string
+          live_password?: string
+          mode?: string
+          pay_with_charge?: boolean
+          sandbox_merchant_id?: string
+          sandbox_password?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       products: {
         Row: {

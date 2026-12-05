@@ -6,14 +6,15 @@ import { settingsQuery } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PaymentGatewaySettings } from "@/components/admin/PaymentGatewaySettings";
 
 export const Route = createFileRoute("/_authenticated/pv-panel-bc4b658d-manage/settings")({ component: SettingsPage });
 
 const fields = [
   { k: "site_name", l: "সাইটের নাম" },
   { k: "announcement", l: "উপরের ঘোষণা বার" },
-  { k: "bkash_number", l: "bKash নম্বর" },
-  { k: "nagad_number", l: "Nagad নম্বর" },
+  { k: "bkash_number", l: "bKash নম্বর (PayStation বন্ধ থাকলে ক্রেতা এখানে Send Money করবে)" },
+  { k: "nagad_number", l: "Nagad নম্বর (PayStation বন্ধ থাকলে ক্রেতা এখানে Send Money করবে)" },
   { k: "whatsapp", l: "WhatsApp নম্বর (৮৮০ সহ)" },
   { k: "footer_text", l: "ফুটারের লেখা" },
 ] as const;
@@ -32,7 +33,7 @@ function SettingsPage() {
   }
   if (isLoading) return <p className="text-muted-foreground">লোড হচ্ছে...</p>;
   return (
-    <div className="max-w-xl">
+    <div className="max-w-3xl">
       <h1 className="text-2xl font-bold">সাইট সেটিংস</h1>
       <form onSubmit={save} className="mt-6 space-y-4 rounded-2xl border border-border bg-card p-6">
         {fields.map(({ k, l }) => (
@@ -40,6 +41,7 @@ function SettingsPage() {
         ))}
         <Button type="submit">সেভ করুন</Button>
       </form>
+      <PaymentGatewaySettings />
     </div>
   );
 }
