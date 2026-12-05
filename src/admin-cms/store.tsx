@@ -1,35 +1,40 @@
 // @ts-nocheck
-import {createContext,useContext,useEffect,useState,type ReactNode} from 'react';
-import seeds from './seed-records.json';
+// Admin CMS state. Records come from the server (getAdminSnapshot) and every change goes through
+// runAdminAction; only unsaved form drafts, the current selection and search live in the browser (in memory).
+import {createContext,useCallback,useContext,useMemo,useState,type ReactNode} from 'react';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {useServerFn} from '@tanstack/react-start';
+import {getAdminSnapshot,runAdminAction,type AdminAction} from '@/lib/admin-cms.functions';
+import {customerMessage} from '@/lib/paystation';
 import forms from './forms.json';
-export type CMSRecord={id:string;cells:string[]};
+export type CMSRecord={id:string;cells:string[];data?:Record<string,string>};
 export type Dataset={headers:string[];rows:CMSRecord[]};
 export type FieldSpec={id:string;label:string;value:string;textarea:boolean};
 export const formSpecs=forms as Record<string,FieldSpec[]>;
-export const demoPassword='5x-demo-2026';
-export const initialStockAvailable=seeds.stock.rows.filter(r=>r.cells[4]==='Available').length;
-export const KEY='5xtools-admin-cms-v1';
-export type CMSState={version:1;datasets:Record<string,Dataset>;drafts:Record<string,Record<string,string>>;settings:Record<string,boolean>;selected:Record<string,string>;session:boolean;verified:boolean;delivered:boolean;replaced:boolean;published:boolean;uploads:{id:string;name:string;url:string;type:string}[];audit:{id:string;action:string;time:string}[];sections:string[];role:string;deliveries:Record<string,{current:string;history:string[]}>};
-function initial():CMSState{return {version:1,datasets:structuredClone(seeds),drafts:{},settings:{},selected:{products:'PRD-001',stock:'ACC-026',orders:'TL-1049'},session:true,verified:true,delivered:false,replaced:false,published:false,uploads:[],audit:[],sections:['Hero','Brand strip','Featured products','Collections','How it works','FAQ block','Request CTA'],role:'Owner',deliveries:{'TL-1048':{current:`Email: demo@example.com\nPassword: ${demoPassword}\nLogin: canva.com/login`,history:[`Email: demo@example.com\nPassword: ${demoPassword}\nLogin: canva.com/login`]}}};}
-function restore(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');return raw?.version===1?{...initial(),...raw}:initial();}catch{return initial();}}
-function useCMSValue(){const [state,setState]=useState<CMSState>(restore),[notice,setNotice]=useState(''),[dialog,setDialog]=useState<string|null>(null),[search,setSearch]=useState('');useEffect(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch{setNotice('Browser storage is full. Export your records before refreshing.');}},[state]);
- const update=(recipe:(prev:CMSState)=>CMSState)=>setState(recipe);
- function audit(action:string){setState(s=>({...s,audit:[{id:crypto.randomUUID(),action,time:new Date().toISOString()},...s.audit]}));}
- function draft(group:string,label:string,value:string){setState(s=>({...s,drafts:{...s.drafts,[group]:{...s.drafts[group],[label]:value}}}));}
- function toggle(key:string,value:boolean){setState(s=>({...s,settings:{...s.settings,[key]:value}}));}
- function select(entity:string,id:string){setState(s=>({...s,selected:{...s.selected,[entity]:id}}));}
- function upsert(entity:string,record:CMSRecord,headers?:string[]){setState(s=>{const old=s.datasets[entity]||{headers:headers||['Name','Details','Plan','Amount','Status','Manage'],rows:[]},exists=old.rows.some(r=>r.id===record.id);const datasets={...s.datasets,[entity]:{...old,rows:exists?old.rows.map(r=>r.id===record.id?record:r):[record,...old.rows]}};if(entity==='products'&&datasets.categories)datasets.categories={...datasets.categories,rows:datasets.categories.rows.map(category=>({...category,cells:category.cells.map((v,i)=>i===2?datasets.products.rows.filter(product=>product.cells[1]===category.cells[0]&&product.cells[4]!=='Archived').length+' products':v)}))};return {...s,datasets};});audit(`${entity}: saved ${record.id}`);}
- function remove(entity:string,id:string){setState(s=>({...s,datasets:{...s.datasets,[entity]:{...s.datasets[entity],rows:s.datasets[entity].rows.filter(r=>r.id!==id)}}}));audit(`${entity}: removed ${id}`);}
- function reset(){setState(initial());setSearch('');setNotice('Demo data reset.');}
- function deliver(replacement=false,credential?:string,stockId='ACC-026'){if(!replacement&&state.delivered){setNotice('This order already has a delivered account.');return false;}const record=state.datasets.stock.rows.find(r=>r.id===stockId);if(!replacement&&record&&record.cells[4]!=='Available'){setNotice('Choose an available account.');return false;}const orderId=replacement?'TL-1048':'TL-1049',details=credential||`Email: new.gpt@example.com\nPassword: ${demoPassword}\nLogin: chatgpt.com`;setState(s=>{const ds=structuredClone(s.datasets),stock=ds.stock?.rows.find(r=>r.id===stockId);if(stock)stock.cells[4]='Assigned';const order=ds.orders?.rows.find(r=>r.id===orderId);if(order)order.cells[4]='Delivered';const previous=s.deliveries[orderId];return {...s,datasets:ds,delivered:replacement?s.delivered:true,replaced:replacement||s.replaced,deliveries:{...s.deliveries,[orderId]:{current:details,history:[...(previous?.history||[]),details]}}};});audit(replacement?'Replacement delivered; original history retained':stockId+' assigned and delivered to TL-1049');return true;}
+export const SNAPSHOT_KEY=['admin','cms-snapshot'];
+const emptySnapshot={datasets:{},stats:{weeks:[0,0,0,0,0,0]},products:[],categories:[],orders:[],stock:[],deliveries:{},notes:{},ui:{settings:{},sections:[],fields:{}},settings:null};
 
- return {state,update,notice,setNotice,dialog,setDialog,search,setSearch,draft,toggle,select,upsert,remove,reset,deliver,audit};
+function useCMSValue(remote=true){
+ const qc=useQueryClient(),load=useServerFn(getAdminSnapshot),call=useServerFn(runAdminAction);
+ const query=useQuery({queryKey:SNAPSHOT_KEY,queryFn:()=>load(),staleTime:15_000,refetchOnWindowFocus:true,enabled:remote,retry:1});
+ const snap=query.data||emptySnapshot;
+ const [drafts,setDrafts]=useState<Record<string,Record<string,string>>>({}),[selected,setSelected]=useState<Record<string,string>>({}),[localSettings,setLocalSettings]=useState<Record<string,boolean>>({});
+ const [notice,setNotice]=useState(''),[dialog,setDialog]=useState<string|null>(null),[search,setSearch]=useState(''),[busy,setBusy]=useState(false);
+ const state=useMemo(()=>({datasets:snap.datasets,drafts,selected,settings:{...snap.ui.settings,...localSettings},sections:snap.ui.sections,published:!!snap.ui.publishedAt,deliveries:snap.deliveries,role:'Owner'}),[snap,drafts,selected,localSettings]);
+ const refresh=useCallback(()=>qc.invalidateQueries({queryKey:SNAPSHOT_KEY}),[qc]);
+ /** Runs one server action, refreshes the data and reports errors in the toast. Returns null on failure. */
+ const run=useCallback(async(action:AdminAction,success?:string)=>{setBusy(true);try{const result=await call({data:action});await refresh();if(success)setNotice(success);return result||{};}catch(e){setNotice(customerMessage(e,'Could not save. Please try again.'));return null;}finally{setBusy(false);}},[call,refresh]);
+ function draft(group:string,label:string,value:string){setDrafts(d=>({...d,[group]:{...d[group],[label]:value}}));}
+ function clearDraft(group:string){setDrafts(d=>{const next={...d};delete next[group];return next;});}
+ function toggle(key:string,value:boolean){setLocalSettings(s=>({...s,[key]:value}));void call({data:{type:'ui.save',settings:{[key]:value}}}).catch(e=>setNotice(customerMessage(e,'Could not save this setting.')));}
+ function select(entity:string,id:string){setSelected(s=>({...s,[entity]:id}));}
+ function saveSections(sections:string[]){return run({type:'ui.save',sections},'Section order saved.');}
+ return {state,snap,query,run,refresh,busy,notice,setNotice,dialog,setDialog,search,setSearch,draft,clearDraft,toggle,select,saveSections};
 }
 const CMSContext=createContext<ReturnType<typeof useCMSValue>|null>(null);
-export function CMSProvider({children}:{children:ReactNode}){return <CMSContext.Provider value={useCMSValue()}>{children}</CMSContext.Provider>;}
+export function CMSProvider({children,remote=true}:{children:ReactNode;remote?:boolean}){return <CMSContext.Provider value={useCMSValue(remote)}>{children}</CMSContext.Provider>;}
 export function useCMS(){const value=useContext(CMSContext);if(!value)throw new Error('CMSProvider is required');return value;}
-export function draftGroup(number:number,selected:string){if([3,53].includes(number))return 'product:'+selected;if(number===4)return 'new-product';if(number===9)return 'add-stock';if(number===14)return 'deliver-order:TL-1049';if(number===50)return 'replace-order:TL-1048';if([26,27].includes(number))return 'homepage';return 'screen:'+number+':'+selected;}
-export function unmask(value:string){return value.replace(/(Password:\s*)[•…]+/gi,'$1'+demoPassword);}
+export function draftGroup(number:number,selected:string){if([3,53].includes(number))return 'product:'+selected;if(number===4)return 'new-product';if(number===9)return 'add-stock';if(number===10)return 'import-stock';if(number===14)return 'deliver-order:'+selected;if(number===50)return 'replace-order:'+selected;if([26,27].includes(number))return 'homepage';return 'screen:'+number+':'+selected;}
 export function mask(value:string){return value.replace(/(Password:\s*)[^\n]+/gi,'$1••••••••••••');}
-export function exportCSV(dataset:Dataset,name:string){const escape=(s:string)=>'"'+s.replace(/"/g,'""')+'"';const csv=[dataset.headers,...dataset.rows.map(r=>r.cells)].map(row=>row.map(escape).join(',')).join('\r\n'),url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='5xtools-'+name+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
+export function exportCSV(dataset:Dataset,name:string){const escape=(s:string)=>'"'+String(s??'').replace(/"/g,'""')+'"';const csv=[dataset.headers,...dataset.rows.map(r=>r.cells)].map(row=>row.map(escape).join(',')).join('\r\n'),url=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8;'}));const link=document.createElement('a');link.href=url;link.download='5xtools-'+name+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),500);}
 export function parseCSV(text:string){const rows:string[][]=[];let row:string[]=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(c===','&&!quoted){row.push(cell);cell='';}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell='';}else cell+=c;}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(quoted)throw new Error('Unclosed quotation mark in CSV.');return rows;}

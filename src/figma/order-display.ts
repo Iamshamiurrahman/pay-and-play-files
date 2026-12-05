@@ -6,6 +6,8 @@ export type OrderView = {
   created_at: string;
   payment_method: string;
   downloadUrl: string | null;
+  /** Account details the admin delivered to this paid order (Email / Password / Login block). */
+  accountDetails?: string | null;
 };
 
 export function orderReference(id: string) {
@@ -22,7 +24,7 @@ export function paymentLabel(method: string) {
 export function orderStatus(order: OrderView) {
   if (order.status === 'cancelled') return 'Cancelled';
   if (order.status === 'test_paid') return 'Test payment (not delivered)';
-  if (order.status === 'paid') return order.downloadUrl ? 'Download ready' : 'Delivery pending';
+  if (order.status === 'paid') return order.accountDetails ? 'Delivered' : order.downloadUrl ? 'Download ready' : 'Delivery pending';
   return 'Payment checking';
 }
 
@@ -30,8 +32,10 @@ export function orderSceneText(text: string, order: OrderView) {
   const paid = order.status === 'paid';
   const status = orderStatus(order);
   const date = new Date(order.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if ((text.startsWith('Email:') || /Password:/.test(text)) && paid && order.accountDetails) return order.accountDetails;
   if (text.startsWith('Email:') || /Password:/.test(text)) return paid ? 'Find your delivery in My orders.' : 'Delivery is unavailable until payment is verified.';
   if (text === 'Your purchase is ready.') return paid ? 'Your payment is confirmed.' : order.status === 'cancelled' ? 'Your order was cancelled.' : 'Your order is received.';
+  if (text === 'Payment received. Your login details are ready below.' && paid && order.accountDetails) return text;
   if (text === 'Payment received. Your login details are ready below.') return paid ? 'Open My orders to check your delivery.' : 'We will check your payment before delivery.';
   if (text.startsWith('Purchased 29 November')) return `Placed ${date} · ${status}`;
   if (text === '29 Nov 2026') return date;

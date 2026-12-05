@@ -12,10 +12,10 @@ describe('admin account navigation', () => {
   it('keeps admin account entry on the fixed secret admin URL', () => {
     expect(signInDestination('/pv-panel-bc4b658d')).toBe('/pv-panel-bc4b658d/sign-in');
     expect(signInDestination('/pv-panel-bc4b658d/overview')).toBe('/pv-panel-bc4b658d/sign-in');
-    expect(signInDestination('/pv-panel-bc4b658d-manage/orders')).toBe('/pv-panel-bc4b658d/sign-in');
   });
   it('does not send customer pages to admin login', () => {
     expect(signInDestination('/account/orders')).toBe('/auth');
     expect(signInDestination('/pv-panel-bc4b658d-other')).toBe('/auth');
+    expect(signInDestination('/pv-panel-bc4b658d-manage/orders')).toBe('/auth');
   });
 });

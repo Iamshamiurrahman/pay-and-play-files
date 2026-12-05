@@ -20,8 +20,16 @@ Outside this correction pass: the demo CMS and support submissions still need fu
 
 # PayStation gateway
 
-- [x] Admin PayStation settings (Sandbox/Live credentials, environment, charge option, connection test) in /pv-panel-bc4b658d-manage/settings.
+- [x] Admin PayStation settings (Sandbox/Live credentials, environment, charge option, connection test) on the Figma admin Payment settings screen.
 - [x] Hosted checkout, return page and IPN, with server-side status verification and idempotent order updates.
 - [x] Manual fallback: one-time transaction IDs, no checkout without a payment number, customer-friendly errors.
 - [ ] Lovable: apply the migration in docs/paystation.md.
 - [ ] Owner: enter live PayStation credentials and send PayStation the IPN URL.
+
+## Figma admin connected (Dec 2026)
+- [x] /pv-panel-bc4b658d screens read and write real data (tables + private Storage documents); old -manage panel removed.
+- [x] Account stock, delivery and replacement; buyers see delivered details in My orders.
+- [x] Contact and product-request forms reach the admin inbox.
+- [ ] Coupons are stored but not applied at checkout yet (needs server-side discount in createCartOrder/startGatewayPayment).
+- [ ] Homepage/navigation/FAQ/policy edits are stored but the Figma storefront still shows its designed copy.
+- [ ] No email sending provider: replies and delivery emails open the admin's mail app.

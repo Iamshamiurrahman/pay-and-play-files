@@ -56,6 +56,7 @@ export function MyOrders() {
               <p className="truncate font-medium">{o.product_name}</p>
               <Link to="/orders/$id" params={{ id: o.id }} className="text-sm text-primary underline">View order</Link>
               <p className="mt-1 text-sm text-[#71736a]">৳{o.amount.toLocaleString("en-IN")} · {new Date(o.created_at).toLocaleDateString("en-GB")} · #{o.id.slice(0, 8)}</p>
+              {o.accountDetails && <div className="mt-3 rounded-xl bg-[#F6F3EA] p-3"><pre className="whitespace-pre-wrap break-all font-sans text-sm">{o.accountDetails}</pre><button type="button" className="mt-2 text-sm text-[#D94B25] underline" onClick={() => void navigator.clipboard?.writeText(o.accountDetails ?? "")}>Copy details</button></div>}
             </div>
             <div className="shrink-0 text-right">
               {o.downloadUrl ? <a href={o.downloadUrl} target="_blank" rel="noreferrer" className="rounded-full bg-[#D94B25] px-4 py-2 text-sm text-white">Download</a>

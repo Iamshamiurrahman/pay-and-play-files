@@ -25,6 +25,11 @@ export const trackOrder = createServerFn({ method: "POST" })
         .maybeSingle();
       downloadUrl = p?.download_url ?? null;
     }
+    let accountDetails: string | null = null;
+    if (o.status === "paid") {
+      const { readDeliveries } = await import("./admin-cms.server");
+      accountDetails = (await readDeliveries(supabaseAdmin as any).catch(() => ({}) as Record<string, { current: string }>))[o.id]?.current ?? null;
+    }
     return {
       found: true as const,
       order: {
@@ -36,6 +41,7 @@ export const trackOrder = createServerFn({ method: "POST" })
         payment_method: o.payment_method,
       },
       downloadUrl,
+      accountDetails,
     };
   });
 
