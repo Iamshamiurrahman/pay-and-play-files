@@ -65,7 +65,48 @@ function RowLinks({entity,record,open,openLabel}:{entity:string;record:CMSRecord
  </div>;
 }
 
-export function LiveTable({entity,onOpen,rows:override,actionLabel,limit,bulk,actions=false}:Props){
+type TrashRow={id:string;cells:string[]};
+/** WordPress-style trash for one table: Restore or Delete permanently, one at a time or in bulk. */
+function TrashTable({entity}:{entity:string}){
+ const cms=useCMS(),[confirm,setConfirm]=useState<string[]|null>(null);
+ const items=(cms.snap.trash||[]).filter(t=>t.entity===entity);
+ const restoreOf=(id:string)=>entity==='orders'?{type:'order.restore',id}:{type:'record.restore',entity,id};
+ async function restore(ids:string[],clear?:()=>void){const r=await cms.runMany(ids.map(restoreOf));if(r.ok){clear?.();cms.setNotice(`${noun(entity,r.ok)} restored.`+(r.failed?' '+r.error:''));}else cms.setNotice(r.error);}
+ async function purge(ids:string[],clear?:()=>void){const r=await cms.runMany(ids.map(id=>({type:'trash.purge',entity,id})));setConfirm(null);if(r.ok){clear?.();cms.setNotice(`${noun(entity,r.ok)} deleted permanently.`);}else cms.setNotice(r.error);}
+ if(!items.length)return <p className="cms-muted" style={{padding:'24px 16px'}}>The trash is empty. Items you move to the trash stay here for 30 days.</p>;
+ const rows:TrashRow[]=items.map(t=>({id:t.id,cells:[t.label,t.at,t.by]}));
+ const columns:TableColumn<TrashRow>[]=[
+  {key:'0',label:'Item',sortValue:r=>r.cells[0],render:r=><div className="five-row-main"><span className="five-row-title" style={{cursor:'default'}}>{r.cells[0]}</span>
+   {confirm?.length===1&&confirm[0]===r.id
+    ?<div className="five-row-actions is-open"><span>Delete permanently? This cannot be undone.</span><button type="button" className="is-danger" disabled={cms.busy} onClick={()=>void purge([r.id])}>Yes</button><button type="button" onClick={()=>setConfirm(null)}>No</button></div>
+    :<div className="five-row-actions"><button type="button" disabled={cms.busy} onClick={()=>void restore([r.id])}>Restore</button><button type="button" className="is-danger" disabled={cms.busy} onClick={()=>setConfirm([r.id])}>Delete permanently</button></div>}</div>},
+  {key:'1',label:'Moved to trash',sortValue:r=>r.cells[1],render:r=>r.cells[1]},
+  {key:'2',label:'By',sortValue:r=>r.cells[2],render:r=>r.cells[2]},
+ ];
+ return <><div className="five-trash-note">Items in the trash are deleted for good after 30 days.
+   {confirm&&confirm.length>1
+    ?<><span>Empty the trash ({noun(entity,confirm.length)})? This cannot be undone.</span><Button density="admin" variant="primary" disabled={cms.busy} onClick={()=>void purge(confirm)}>Yes, empty trash</Button><Button density="admin" variant="ghost" onClick={()=>setConfirm(null)}>Cancel</Button></>
+    :<Button density="admin" variant="secondary" className="five-bulk-danger" disabled={cms.busy} onClick={()=>setConfirm(items.length>1?items.map(t=>t.id):[items[0].id])}>Empty trash</Button>}</div>
+  <DataTable rows={rows} columns={columns} pageSize={10} caption={entity+' trash'} bulk={(ids,clear)=><>
+   <Button density="admin" variant="secondary" disabled={cms.busy} onClick={()=>void restore(ids,clear)}>Restore</Button>
+   <Button density="admin" variant="secondary" className="five-bulk-danger" disabled={cms.busy} onClick={()=>void purge(ids,clear)}>Delete permanently</Button></>}/></>;
+}
+
+export function LiveTable(props:Props){
+ const cms=useCMS(),[view,setView]=useState<'all'|'trash'>('all');
+ const trashCount=props.actions?(cms.snap.trash||[]).filter(t=>t.entity===props.entity).length:0;
+ const total=cms.state.datasets[props.entity]?.rows.length??0;
+ if(!trashCount&&view==='all')return <Table {...props}/>;
+ return <div>
+  <nav className="five-subsubsub" aria-label="Show">
+   <button type="button" aria-current={view==='all'?'true':undefined} onClick={()=>setView('all')}>All <span>({total})</span></button>
+   <button type="button" aria-current={view==='trash'?'true':undefined} onClick={()=>setView('trash')}>Trash <span>({trashCount})</span></button>
+  </nav>
+  {view==='trash'?<TrashTable entity={props.entity}/>:<Table {...props}/>}
+ </div>;
+}
+
+function Table({entity,onOpen,rows:override,actionLabel,limit,bulk,actions=false}:Props){
  const cms=useCMS(),data=cms.state.datasets[entity];
  if(!data)return null;
  const last=data.headers.length-1;

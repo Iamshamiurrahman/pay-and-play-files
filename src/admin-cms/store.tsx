@@ -12,7 +12,7 @@ export type Dataset={headers:string[];rows:CMSRecord[]};
 export type FieldSpec={id:string;label:string;value:string;textarea:boolean};
 export const formSpecs=forms as Record<string,FieldSpec[]>;
 export const SNAPSHOT_KEY=['admin','cms-snapshot'];
-const emptySnapshot={datasets:{},stats:{weeks:[0,0,0,0,0,0]},products:[],categories:[],orders:[],stock:[],deliveries:{},notes:{},ui:{settings:{},sections:[],fields:{}},settings:null};
+const emptySnapshot={trash:[],datasets:{},stats:{weeks:[0,0,0,0,0,0]},products:[],categories:[],orders:[],stock:[],deliveries:{},notes:{},ui:{settings:{},sections:[],fields:{}},settings:null};
 
 function useCMSValue(remote=true){
  const qc=useQueryClient(),load=useServerFn(getAdminSnapshot),call=useServerFn(runAdminAction);
