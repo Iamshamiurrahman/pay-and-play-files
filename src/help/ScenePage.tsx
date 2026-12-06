@@ -46,9 +46,9 @@ function ScenePage({frame,kind}:{frame:string;kind:HelpKind}){
   if(n.component==='18:499')return {label:base,expanded:false,run:()=>store.setOpenQuestion(base)};
   if(n.type!=='TEXT'&&!buttons.has(n.component||'')&&!n.name.startsWith('Action /'))return null;
   if(base==='Send message'||base==='Send product request')return {label:base,run:submit};
-  if(['Contact support','Get help','Talk to our team'].includes(base))return {label:base,to:'/contact'};
+  if(['Contact support','Get help','Talk to our team'].includes(base))return {label:base,to:'/faq'};
   if(base==='Request a product')return {label:base,to:'/request-product'};
-  if(['Visit help centre','Help centre','FAQs','Read answers'].includes(base))return {label:base,to:'/help'};
+  if(['Visit help centre','Help centre','FAQs','Read answers'].includes(base))return {label:base,to:'/faq'};
   if(base==='About 5xtools')return {label:base,to:'/about'};
   if(['Privacy policy','Terms of service','Refund policy'].includes(base)&&n.id!==primary)return {label:base,to:base==='Privacy policy'?'/privacy-policy':base==='Terms of service'?'/terms-of-service':'/refund-policy'};
   if(/^0[1-5]\s{2}/.test(n.text||''))return {label:base,to:location.pathname+'#section-'+base.slice(0,2)};

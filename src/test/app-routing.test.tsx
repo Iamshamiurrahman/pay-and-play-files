@@ -31,7 +31,7 @@ describe("App routing", () => {
 
   it("matches every Help and information page and its source previews", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    const paths = ['/help', '/contact', '/request-product', '/about', '/privacy-policy', '/terms-of-service', '/refund-policy', '/delivery-policy', '/message-received'];
+    const paths = ['/faq', '/help', '/contact', '/request-product', '/about', '/privacy-policy', '/terms-of-service', '/refund-policy', '/delivery-policy', '/message-received'];
     for (const path of paths) expect(router.matchRoutes(path).at(-1)?.routeId).toBe(path);
     expect(router.matchRoutes('/help-centre').at(-1)?.routeId).toBe('/help-centre');
     expect(router.matchRoutes('/preview/21-400').at(-1)?.routeId).toBe('/preview/$frame');

@@ -229,3 +229,26 @@ body { font-family: "Inter", "Hind Siliguri", sans-serif; background: var(--back
 .legal-scene-footer { background: var(--footer-background); font-family: "Geist", sans-serif; overflow: hidden; }
 .legal-footer-viewport { position: relative; margin: 0 auto; }
 .legal-footer-canvas { position: relative; transform-origin: top left; }
+
+/* FAQ page (components/legal/FaqPage.tsx) */
+.faq-page { background: #fbfaf6; color: #242521; font-family: "Geist", sans-serif; min-height: 70vh; padding: 56px 20px 72px; }
+.faq-inner { max-width: 760px; margin: 0 auto; }
+.faq-eyebrow { color: var(--brand, #d94b25); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+.faq-page h1 { font-family: "DM Sans", sans-serif; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; font-weight: 500; letter-spacing: -1px; margin: 0 0 12px; }
+.faq-intro { color: #71736a; font-size: 16px; margin: 0 0 32px; }
+.faq-list { display: grid; gap: 10px; }
+.faq-item { background: #fff; border: 1px solid #dedfd7; border-radius: 12px; }
+.faq-item h2 { margin: 0; font-size: inherit; }
+.faq-item button { all: unset; box-sizing: border-box; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px; font-family: "DM Sans", sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; }
+.faq-item button:focus-visible { outline: 2px solid var(--brand, #d94b25); outline-offset: 2px; border-radius: 12px; }
+.faq-item button svg { flex-shrink: 0; transition: transform .2s ease; color: #71736a; }
+.faq-item.is-open button svg { transform: rotate(180deg); }
+.faq-answer { padding: 0 20px 18px; font-size: 15px; line-height: 1.7; color: #4a4c45; }
+.faq-answer p { margin: 0 0 8px; }
+.faq-answer a { color: var(--brand, #d94b25); font-weight: 500; text-decoration: none; }
+.faq-cta { margin-top: 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: #f3efe5; border-radius: 16px; padding: 24px; }
+.faq-cta h2 { font-family: "DM Sans", sans-serif; font-size: 22px; font-weight: 500; margin: 0 0 4px; }
+.faq-cta p { margin: 0; color: #71736a; font-size: 15px; }
+.faq-wa { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 999px; background: #25d366; color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.faq-wa:focus-visible { outline: 2px solid #242521; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .faq-item button svg { transition: none; } }

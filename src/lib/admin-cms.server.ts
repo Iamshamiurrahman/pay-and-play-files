@@ -186,8 +186,7 @@ async function defaultRows(entity: DocEntity): Promise<Rec[]> {
       ["Homepage", "/", "Storefront"],
       ["Shop", "/shop", "Catalogue"],
       ["About", "/about", "Content"],
-      ["Help centre", "/help", "Help"],
-      ["Contact", "/contact", "Help"],
+      ["FAQ", "/faq", "Help"],
       ["Request a product", "/request-product", "Help"],
     ].map(([name, url, template], i) => ({ id: "PAGE-" + (i + 1), cells: [name!, url!, template!, d, "Published", "Edit"] }));
   if (entity === "policies")

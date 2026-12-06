@@ -17,6 +17,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckEmailRouteImport } from './routes/check-email'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DeliveryPolicyRouteImport } from './routes/delivery-policy'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HelpCentreRouteImport } from './routes/help-centre'
 import { Route as MenuRouteImport } from './routes/menu'
@@ -96,6 +97,11 @@ const ContactRoute = ContactRouteImport.update({
 const DeliveryPolicyRoute = DeliveryPolicyRouteImport.update({
   id: '/delivery-policy',
   path: '/delivery-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HelpRoute = HelpRouteImport.update({
@@ -317,6 +323,7 @@ export interface FileRoutesByFullPath {
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/help-centre': typeof HelpCentreRoute
   '/menu': typeof MenuRoute
@@ -367,6 +374,7 @@ export interface FileRoutesByTo {
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/help-centre': typeof HelpCentreRoute
   '/menu': typeof MenuRoute
@@ -418,6 +426,7 @@ export interface FileRoutesById {
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
   '/delivery-policy': typeof DeliveryPolicyRoute
+  '/faq': typeof FaqRoute
   '/help': typeof HelpRoute
   '/help-centre': typeof HelpCentreRoute
   '/menu': typeof MenuRoute
@@ -470,6 +479,7 @@ export interface FileRouteTypes {
     | '/check-email'
     | '/contact'
     | '/delivery-policy'
+    | '/faq'
     | '/help'
     | '/help-centre'
     | '/menu'
@@ -520,6 +530,7 @@ export interface FileRouteTypes {
     | '/check-email'
     | '/contact'
     | '/delivery-policy'
+    | '/faq'
     | '/help'
     | '/help-centre'
     | '/menu'
@@ -570,6 +581,7 @@ export interface FileRouteTypes {
     | '/check-email'
     | '/contact'
     | '/delivery-policy'
+    | '/faq'
     | '/help'
     | '/help-centre'
     | '/menu'
@@ -622,6 +634,7 @@ export interface RootRouteChildren {
   CheckEmailRoute: typeof CheckEmailRoute
   ContactRoute: typeof ContactRoute
   DeliveryPolicyRoute: typeof DeliveryPolicyRoute
+  FaqRoute: typeof FaqRoute
   HelpRoute: typeof HelpRoute
   HelpCentreRoute: typeof HelpCentreRoute
   MenuRoute: typeof MenuRoute
@@ -718,6 +731,13 @@ declare module '@tanstack/react-router' {
       path: '/delivery-policy'
       fullPath: '/delivery-policy'
       preLoaderRoute: typeof DeliveryPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/help': {
@@ -1049,6 +1069,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckEmailRoute: CheckEmailRoute,
   ContactRoute: ContactRoute,
   DeliveryPolicyRoute: DeliveryPolicyRoute,
+  FaqRoute: FaqRoute,
   HelpRoute: HelpRoute,
   HelpCentreRoute: HelpCentreRoute,
   MenuRoute: MenuRoute,

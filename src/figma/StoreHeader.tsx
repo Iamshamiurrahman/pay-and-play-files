@@ -52,7 +52,7 @@ const LINKS = [
   { label: 'Shop', to: '/shop' },
   { label: 'Categories', to: '/#categories' },
   { label: 'How to order', to: '/#how-it-works' },
-  { label: 'FAQ', to: '/help' },
+  { label: 'FAQ', to: '/faq' },
 ];
 
 function CategoriesMenu() {

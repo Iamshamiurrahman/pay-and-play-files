@@ -9,7 +9,7 @@ import { whatsappLink } from '@/figma/SupportWidget';
 import { useStore } from '@/figma/store';
 import { BUSINESS, POLICY_LINKS } from './business';
 
-type FooterLink = { label: string; to: string; search?: Record<string, string> };
+type FooterLink = { label: string; to: string; search?: Record<string, string>; whatsapp?: boolean };
 const CATEGORIES = ['AI Assistants', 'AI Builders', 'Design & Creative', 'Entertainment', 'Productivity'];
 export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   { title: 'Quick links', links: [
@@ -21,8 +21,8 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
   ] },
   { title: 'Categories', links: CATEGORIES.map(c => ({ label: c, to: '/shop', search: { category: c } })) },
   { title: 'Customer support', links: [
-    { label: 'Help centre & FAQs', to: '/help' },
-    { label: 'Contact support', to: '/contact' },
+    { label: 'FAQs', to: '/faq' },
+    { label: 'WhatsApp support', to: '/faq', whatsapp: true },
     { label: 'My orders', to: '/account/orders' },
   ] },
   { title: 'Policies', links: POLICY_LINKS.map(p => ({ label: p.label, to: p.to })) },
@@ -70,7 +70,9 @@ export function SiteFooter({ style, mobile }: { style?: CSSProperties; mobile?: 
           <nav key={col.title} className="site-footer-col" aria-label={col.title}>
             <h3>{col.title}</h3>
             <ul>
-              {col.links.map(l => <li key={l.label}><Link className="site-footer-link" to={l.to} search={l.search}>{l.label}</Link></li>)}
+              {col.links.map(l => <li key={l.label}>{l.whatsapp
+                ? <a className="site-footer-link" href={wa} target="_blank" rel="noreferrer">{l.label}</a>
+                : <Link className="site-footer-link" to={l.to} search={l.search}>{l.label}</Link>}</li>)}
             </ul>
           </nav>
         ))}

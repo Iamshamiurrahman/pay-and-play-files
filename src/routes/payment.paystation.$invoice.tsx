@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useStore } from "@/figma/store";
+import { whatsappLink } from "@/figma/SupportWidget";
 import { verifyGatewayPayment } from "@/lib/payment.functions";
 import { invoicePattern } from "@/lib/paystation";
 
@@ -120,7 +121,7 @@ function PaymentReturn() {
               <Button onClick={() => setAttempt((a) => a + 1)}>Try again</Button>
             )}
             <Button asChild variant="outline">
-              <Link to="/contact">Contact support</Link>
+              <a href={whatsappLink(store.settings.whatsapp, `Hi 5xtools, I need help with payment ${invoice}.`)} target="_blank" rel="noopener noreferrer">WhatsApp support</a>
             </Button>
           </div>
         </>

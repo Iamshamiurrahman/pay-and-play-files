@@ -157,3 +157,6 @@ html,body{overflow-x:clip}
 .site-footer.is-mobile .site-footer-bottom small{max-width:300px}
 /* The phone layout's page frame clips its content; let the full-width header bars out sideways on tablets. */
 :has(> .store-topbar){overflow-x:visible!important;overflow-y:clip!important}
+
+/* Full-width footer: the footer's beige reaches both edges of wide windows, like the header bars. */
+.site-footer{box-shadow:0 0 0 100vmax #f3efe5;clip-path:inset(0 -100vmax)}

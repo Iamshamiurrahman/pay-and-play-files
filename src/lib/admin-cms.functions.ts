@@ -556,7 +556,8 @@ export const runAdminAction = createServerFn({ method: "POST" })
     return out;
   });
 
-// Public: contact and product-request forms from the help pages become support tickets / product requests.
+// Public: the product-request form becomes a product request. Support runs on WhatsApp, so the old contact
+// form no longer creates tickets.
 export const submitHelpRequest = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) =>
     z
@@ -576,19 +577,8 @@ export const submitHelpRequest = createServerFn({ method: "POST" })
     const cms = await import("./admin-cms.server");
     const sb = await cms.adminClient();
     const when = new Date().toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
-    if (data.kind === "contact") {
-      const rows = await cms.readRecords(sb, "tickets");
-      if (rows.length > 5000) throw new Error("Support is busy. Please message us on WhatsApp.");
-      const id = cms.shortId("SUP");
-      rows.unshift({
-        id,
-        cells: [id + "\n" + (data.subject || "Support request"), data.name + "\n" + data.email, data.order || "—", when, "Open", "Reply"],
-        data: { Message: data.message ?? "", email: data.email },
-        created_at: new Date().toISOString(),
-      });
-      await cms.writeRecords(sb, "tickets", rows);
-      return { id };
-    }
+    // Support runs on WhatsApp; the old contact form no longer creates tickets.
+    if (data.kind === "contact") throw new Error("Please message us on WhatsApp for support.");
     const rows = await cms.readRecords(sb, "requests");
     if (rows.length > 5000) throw new Error("Requests are busy. Please message us on WhatsApp.");
     const id = cms.shortId("REQ");

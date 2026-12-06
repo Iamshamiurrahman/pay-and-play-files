@@ -32,8 +32,7 @@ export function BusinessFooter() {
     const props = { style: n.style, key: n.id };
     if (text === '5xtools') return <Link {...props} to="/">{text}</Link>;
     if (text === 'My orders') return <Link {...props} to="/account/orders">{text}</Link>;
-    if (text === 'Contact support' || text === 'Get help') return <Link {...props} to="/contact">{text}</Link>;
-    if (text === 'FAQs') return <Link {...props} to="/help">{text}</Link>;
+    if (text === 'Contact support' || text === 'Get help' || text === 'FAQs') return <Link {...props} to="/faq">{text === 'FAQs' ? text : 'Help & FAQs'}</Link>;
     if (text === 'Request a product') return <Link {...props} to="/request-product">{text}</Link>;
     if (['All products', 'Shop all', 'AI Assistants', 'Design & Creative', 'Entertainment'].includes(text)) return <Link {...props} to="/shop" search={['All products', 'Shop all'].includes(text) ? {} : { category: text }}>{text}</Link>;
     if (text.includes('Privacy') && text.includes('Terms')) return null;
