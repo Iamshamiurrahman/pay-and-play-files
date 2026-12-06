@@ -155,6 +155,8 @@ const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("record.remove"), entity: docEntity, id: text(80).min(1) }),
   z.object({ type: z.literal("record.restore"), entity: docEntity, id: text(80).min(1) }),
   z.object({ type: z.literal("product.visibility"), id: z.string().uuid(), active: z.boolean() }),
+  z.object({ type: z.literal("order.trash"), id: z.string().uuid() }),
+  z.object({ type: z.literal("order.restore"), id: z.string().uuid() }),
   z.object({
     type: z.literal("settings.store"),
     site_name: text(120).optional(),
@@ -187,7 +189,14 @@ const Action = z.discriminatedUnion("type", [
 ]);
 export type AdminAction = z.input<typeof Action>;
 
-type TrashItem = { entity: string; rec: { id: string; cells: string[]; data?: Record<string, string>; created_at?: string }; at: string; by: string };
+type TrashItem = {
+  entity: string;
+  rec: { id: string; cells: string[]; data?: Record<string, string>; created_at?: string };
+  /** For orders: the database row, put back as it was on Undo. */
+  row?: Record<string, unknown>;
+  at: string;
+  by: string;
+};
 const emailOf = (c: string) => c.match(/Email:\s*([^\n]+)/i)?.[1]?.trim() ?? "";
 const dateNow = () =>
   new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
@@ -403,6 +412,31 @@ export const runAdminAction = createServerFn({ method: "POST" })
         if (!rows.some((r) => r.id === a.id)) await cms.writeRecords(sb, a.entity, [item.rec, ...rows]);
         await cms.writeDoc(sb, "trash", trash.filter((t) => t !== item));
         await log(`Restored ${a.entity.replace(/s$/, "")}`, (item.rec.cells[0] ?? a.id).split("\n")[0] ?? a.id);
+        break;
+      }
+      case "order.trash": {
+        // Only orders that were never paid: paid, refunded and delivered orders are the store's sales record.
+        const { data: o } = await sb.from("orders").select("*").eq("id", a.id).maybeSingle();
+        if (!o) throw new Error("This order no longer exists.");
+        if (["paid", "refunded"].includes(o.status) || (await cms.readDeliveries(sb))[a.id])
+          throw new Error("Paid, refunded or delivered orders are kept for your records.");
+        if (o.status === "pending" && Date.now() - Date.parse(o.created_at) < 60 * 60_000)
+          throw new Error("This order is less than an hour old and the buyer may still be paying. Try again later.");
+        const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
+        await cms.writeDoc(sb, "trash", [{ entity: "orders", rec: { id: o.id, cells: [], data: {} }, row: o, at: new Date().toISOString(), by: actor }, ...trash].slice(0, 300));
+        const r = await sb.from("orders").delete().eq("id", a.id);
+        if (r.error) throw new Error("Could not remove the order.");
+        await log("Moved order to trash", cms.orderRef(a.id));
+        break;
+      }
+      case "order.restore": {
+        const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
+        const item = trash.find((t) => t.entity === "orders" && t.rec.id === a.id && t.row);
+        if (!item) throw new Error("This order can no longer be restored.");
+        const r = await sb.from("orders").upsert(item.row as never, { onConflict: "id" });
+        if (r.error) throw new Error("Could not restore the order.");
+        await cms.writeDoc(sb, "trash", trash.filter((t) => t !== item));
+        await log("Restored order", cms.orderRef(a.id));
         break;
       }
       case "product.visibility": {

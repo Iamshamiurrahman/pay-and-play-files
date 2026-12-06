@@ -24,7 +24,10 @@ describe('admin table actions', () => {
     expect(del('categories').applies(row(['AI', '', '3 products', '1', 'Published', 'Edit']))).toBe(false);
     expect(del('categories').applies(row(['AI', '', '0 products', '1', 'Published', 'Edit']))).toBe(true);
     expect(del('stock').applies(row(['ACC-1', 'Canva', '', '', 'Assigned', 'View']))).toBe(false);
-    expect(tableActions('orders')).toEqual([]);
+    const trash = tableActions('orders').find((a) => a.key === 'delete')!;
+    expect(trash.applies(row(['#A1\nPending', 'x', 'Canva', '৳ 990', 'Awaiting payment', 'View']))).toBe(true);
+    expect(trash.applies(row(['#A1\nPaid', 'x', 'Canva', '৳ 990', 'Delivered', 'View']))).toBe(false);
+    expect(trash.applies(row(['#A1\nPaid', 'x', 'Canva', '৳ 990', 'Awaiting delivery', 'View']))).toBe(false);
   });
 
   it('names counts naturally', () => {
