@@ -25,9 +25,9 @@ function messages(text?: string) {
   return list.length ? list : DEFAULT_MESSAGES;
 }
 
-export function TopBar({ style }: { style: CSSProperties }) {
+export function TopBar({ style, mobile: compact }: { style: CSSProperties; mobile?: boolean }) {
   const store = useStore();
-  const mobile = Number(style.width) < 600;
+  const mobile = compact ?? Number(style.width) < 600;
   const list = messages(store.settings.announcement);
   const items = [...list, ...list];
   return (
@@ -87,9 +87,9 @@ function CategoriesMenu() {
   );
 }
 
-export function NavRow({ style }: { style: CSSProperties }) {
+export function NavRow({ style, mobile: compact }: { style: CSSProperties; mobile?: boolean }) {
   const store = useStore();
-  const mobile = Number(style.width) < 600;
+  const mobile = compact ?? Number(style.width) < 600;
   if (mobile) {
     return (
       <nav aria-label="Store" className="store-navrow store-navrow-mobile" style={{ ...style }}>
@@ -105,7 +105,7 @@ export function NavRow({ style }: { style: CSSProperties }) {
   }
   return (
     <nav aria-label="Store" className="store-navrow" style={{ ...style }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: 1248, margin: '0 auto', height: '100%' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: 1248, maxWidth: 'calc(100% - 48px)', margin: '0 auto', height: '100%' }}>
         <CategoriesMenu />
         <div style={{ display: 'flex', gap: 10 }}>
           {LINKS.map(l => <Link key={l.label} className="store-pill" {...urlParts(l.to)}>{l.label}</Link>)}
@@ -116,7 +116,7 @@ export function NavRow({ style }: { style: CSSProperties }) {
   );
 }
 
-function HeaderSearch({ style }: { style: CSSProperties }) {
+export function HeaderSearch({ style }: { style: CSSProperties }) {
   const navigate = useNavigate();
   const [q, setQ] = useState('');
   function submit(e) {
