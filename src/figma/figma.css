@@ -49,8 +49,9 @@ html{background:#f6f5f1;scroll-behavior:auto}body{margin:0;font-family:Geist,sys
 .store-topbar:hover .store-topbar-track{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.store-topbar-track{animation:none}}
 .store-navrow{background:#fbfaf6;border-top:1px solid #e7e6df;border-bottom:1px solid #e7e6df;font-family:Geist,sans-serif;box-sizing:border-box;z-index:20}
-.store-navrow-mobile{display:flex;align-items:center;gap:8px;padding:0 24px;overflow-x:auto;scrollbar-width:none}
-.store-navrow-mobile::-webkit-scrollbar{display:none}
+.store-navrow-mobile{display:flex;align-items:stretch}
+.store-navrow-scroll{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 24px;overflow-x:auto;scrollbar-width:none}
+.store-navrow-scroll::-webkit-scrollbar{display:none}
 .store-pill{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border:1px solid #e1e0d8;border-radius:999px;background:#fff;color:#242521;font-size:15px;font-weight:500;white-space:nowrap;text-decoration:none;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .store-navrow-mobile .store-pill{height:32px;padding:0 13px;font-size:13px}
 .store-pill:hover{border-color:var(--brand);color:var(--brand)}
@@ -154,3 +155,5 @@ html,body{overflow-x:clip}
 .site-footer.is-mobile .site-footer-pay{margin-top:32px;padding-top:24px}
 .site-footer.is-mobile .site-footer-pay p{font-size:10px;text-align:center}
 .site-footer.is-mobile .site-footer-bottom small{max-width:300px}
+/* The phone layout's page frame clips its content; let the full-width header bars out sideways on tablets. */
+:has(> .store-topbar){overflow-x:visible!important;overflow-y:clip!important}

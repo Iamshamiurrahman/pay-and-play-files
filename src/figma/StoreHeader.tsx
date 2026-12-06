@@ -93,10 +93,13 @@ export function NavRow({ style }: { style: CSSProperties }) {
   if (mobile) {
     return (
       <nav aria-label="Store" className="store-navrow store-navrow-mobile" style={{ ...style }}>
-        {[{ label: 'All products', to: '/shop' }, ...LINKS.filter(l => l.label !== 'Shop')].map(l => (
-          <Link key={l.label} className="store-pill" {...urlParts(l.to)}>{l.label}</Link>
-        ))}
-        <button type="button" className="store-pill" onClick={() => store.setSupportOpen(true)}>Get help</button>
+        {/* The pills scroll inside; the row itself stays unclipped so its background can run full width. */}
+        <div className="store-navrow-scroll">
+          {[{ label: 'All products', to: '/shop' }, ...LINKS.filter(l => l.label !== 'Shop')].map(l => (
+            <Link key={l.label} className="store-pill" {...urlParts(l.to)}>{l.label}</Link>
+          ))}
+          <button type="button" className="store-pill" onClick={() => store.setSupportOpen(true)}>Get help</button>
+        </div>
       </nav>
     );
   }
