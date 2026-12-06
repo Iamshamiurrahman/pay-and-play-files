@@ -71,11 +71,6 @@ export const screens = [
     "path": "/payment/not-completed"
   },
   {
-    "id": "22:1027",
-    "name": "15 / Activation guide",
-    "path": "/activation-guide"
-  },
-  {
     "id": "22:726",
     "name": "16 / Search results",
     "path": "/search?q=AI"

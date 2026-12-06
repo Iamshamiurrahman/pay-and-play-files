@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as R404RouteImport } from './routes/404'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ActivationGuideRouteImport } from './routes/activation-guide'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckEmailRouteImport } from './routes/check-email'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -77,11 +76,6 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ActivationGuideRoute = ActivationGuideRouteImport.update({
-  id: '/activation-guide',
-  path: '/activation-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -319,7 +313,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
@@ -370,7 +363,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
@@ -422,7 +414,6 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/404': typeof R404Route
   '/about': typeof AboutRoute
-  '/activation-guide': typeof ActivationGuideRoute
   '/auth': typeof AuthRoute
   '/check-email': typeof CheckEmailRoute
   '/contact': typeof ContactRoute
@@ -475,7 +466,6 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/about'
-    | '/activation-guide'
     | '/auth'
     | '/check-email'
     | '/contact'
@@ -526,7 +516,6 @@ export interface FileRouteTypes {
     | '/'
     | '/404'
     | '/about'
-    | '/activation-guide'
     | '/auth'
     | '/check-email'
     | '/contact'
@@ -577,7 +566,6 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/404'
     | '/about'
-    | '/activation-guide'
     | '/auth'
     | '/check-email'
     | '/contact'
@@ -630,7 +618,6 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   R404Route: typeof R404Route
   AboutRoute: typeof AboutRoute
-  ActivationGuideRoute: typeof ActivationGuideRoute
   AuthRoute: typeof AuthRoute
   CheckEmailRoute: typeof CheckEmailRoute
   ContactRoute: typeof ContactRoute
@@ -703,13 +690,6 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/activation-guide': {
-      id: '/activation-guide'
-      path: '/activation-guide'
-      fullPath: '/activation-guide'
-      preLoaderRoute: typeof ActivationGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1065,7 +1045,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   R404Route: R404Route,
   AboutRoute: AboutRoute,
-  ActivationGuideRoute: ActivationGuideRoute,
   AuthRoute: AuthRoute,
   CheckEmailRoute: CheckEmailRoute,
   ContactRoute: ContactRoute,

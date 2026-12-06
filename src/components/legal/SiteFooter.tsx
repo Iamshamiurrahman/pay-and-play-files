@@ -24,7 +24,6 @@ export const FOOTER_COLUMNS: { title: string; links: FooterLink[] }[] = [
     { label: 'Help centre & FAQs', to: '/help' },
     { label: 'Contact support', to: '/contact' },
     { label: 'My orders', to: '/account/orders' },
-    { label: 'Activation guide', to: '/activation-guide' },
   ] },
   { title: 'Policies', links: POLICY_LINKS.map(p => ({ label: p.label, to: p.to })) },
 ];
