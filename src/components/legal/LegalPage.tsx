@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from '@tanstack/react-router';
 import { BUSINESS } from './business';
 import { BusinessFooter } from './BusinessFooter';
+import { LegalHeader } from './LegalHeader';
 
 export type LegalKind = 'terms' | 'refund' | 'privacy' | 'delivery' | 'about';
 type Section = { h: string; p: string[] };
@@ -103,10 +103,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   };
   const d = bilingual && lang === 'en' ? EN[kind as Exclude<LegalKind, 'about'>] : DOCS[kind];
   return (
-    <><main style={{ background: '#fbfaf6', color: '#242521', fontFamily: 'Geist, sans-serif', minHeight: '100vh', padding: '48px 20px' }}>
+    <><LegalHeader /><main style={{ background: '#fbfaf6', color: '#242521', fontFamily: 'Geist, sans-serif', minHeight: '100vh', padding: '40px 20px 48px' }}>
       <article lang={lang} style={{ maxWidth: 760, margin: '0 auto', lineHeight: 1.8 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <Link to="/" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>← 5xtools</Link>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 12 }}>
           {bilingual && (
             <button type="button" onClick={() => choose(lang === 'en' ? 'bn' : 'en')} style={toggle}
               lang={lang === 'en' ? 'bn' : 'en'} aria-label={lang === 'en' ? 'বাংলায় পড়ুন (Read in Bangla)' : 'Read in English'}>
