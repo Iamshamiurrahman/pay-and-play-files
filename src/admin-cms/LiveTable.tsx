@@ -67,7 +67,7 @@ function RowLinks({entity,record,open,openLabel}:{entity:string;record:CMSRecord
 
 type TrashRow={id:string;cells:string[]};
 /** WordPress-style trash for one table: Restore or Delete permanently, one at a time or in bulk. */
-function TrashTable({entity}:{entity:string}){
+export function TrashTable({entity}:{entity:string}){
  const cms=useCMS(),[confirm,setConfirm]=useState<string[]|null>(null);
  const items=(cms.snap.trash||[]).filter(t=>t.entity===entity);
  const restoreOf=(id:string)=>entity==='orders'?{type:'order.restore',id}:{type:'record.restore',entity,id};
@@ -106,7 +106,7 @@ export function LiveTable(props:Props){
  </div>;
 }
 
-function Table({entity,onOpen,rows:override,actionLabel,limit,bulk,actions=false}:Props){
+export function Table({entity,onOpen,rows:override,actionLabel,limit,bulk,actions=false}:Props){
  const cms=useCMS(),data=cms.state.datasets[entity];
  if(!data)return null;
  const last=data.headers.length-1;

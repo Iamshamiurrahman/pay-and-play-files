@@ -14,3 +14,40 @@ body{margin:0;background:#f6f5f1;color:#242521;font-family:Geist,sans-serif;font
 @media (prefers-reduced-motion:reduce){.cms-viewport.is-compact .cms-canvas{transition:none}}
 
 .cms-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px}.cms-chip-count{font-size:11px;font-weight:500;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ecebe4;color:#5d5f57;display:inline-grid;place-items:center;box-sizing:border-box}.cms-chip.is-on .cms-chip-count{background:#ffffff2e;color:#fff}
+/* Admin layout (Shell.tsx): one fixed sidebar, content beside it; a slide-in menu below 1024px. */
+.adm-shell{display:flex;min-height:100vh;background:#f6f5f1}
+.adm-sidebar{position:sticky;top:0;height:100vh;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:8px;z-index:40}
+.adm-sidebar .five-admin-brand{padding:20px 0 28px}
+.adm-sidebar nav section{margin-top:20px}
+.adm-sidebar .five-admin-user{margin-top:28px}
+.adm-user-email{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.adm-main{flex:1;min-width:0}
+.adm-mobile-bar,.adm-scrim{display:none}
+.adm-menu-button{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid #dedfd7;border-radius:8px;background:#fff;font-size:13px;cursor:pointer;color:#242521}
+@media (max-width:1023px){
+ .adm-shell{display:block}
+ .adm-mobile-bar{display:flex;position:sticky;top:0;z-index:50;height:52px;align-items:center;gap:12px;padding:0 12px;background:#fff;border-bottom:1px solid #dedfd7;font-size:15px}
+ .adm-mobile-bar strong{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .adm-sidebar{position:fixed;left:0;top:0;bottom:0;height:auto;transform:translateX(-100%);transition:transform .22s ease;z-index:70;box-shadow:none}
+ .adm-shell.is-open .adm-sidebar{transform:none;box-shadow:0 0 40px rgba(36,37,33,.18)}
+ .adm-shell.is-open .adm-scrim{display:block;position:fixed;inset:0;z-index:65;border:0;background:rgba(36,37,33,.35);cursor:pointer}
+}
+@media (prefers-reduced-motion:reduce){.adm-sidebar{transition:none}}
+/* WordPress-style list pages (ListPage.tsx) in the Figma admin look. */
+.adm-page{max-width:1200px;padding:40px 40px 64px;box-sizing:border-box}
+.adm-page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+.adm-page-head h1{font-family:'DM Sans';font-size:34px;line-height:1.15;font-weight:500;letter-spacing:-.8px;margin:0 0 8px}
+.adm-page-head p{margin:0;color:#71736a;font-size:14px;line-height:22px;max-width:560px}
+.adm-page-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adm-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.adm-stats .five-stat{background:#fff;border:1px solid #dedfd7;border-radius:12px;margin:0;min-width:0}
+.adm-panel{background:#fff;border:1px solid #dedfd7;border-radius:12px;padding:16px 16px 8px;min-width:0}
+.adm-panel .five-data-table{border:0}
+.adm-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:12px}
+.adm-views{padding:0;flex-wrap:wrap;row-gap:6px}
+.adm-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid #dedfd7;border-radius:8px;background:#fbfaf6;color:#71736a;min-width:260px}
+.adm-search input{border:0;background:transparent;outline:0;font:inherit;font-size:13px;color:#242521;width:100%}
+.adm-search:focus-within{border-color:#242521}
+.adm-panel .five-data-table{overflow-x:auto}
+@media (max-width:1023px){.adm-page{padding:24px 16px 48px}.adm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.adm-page-head h1{font-size:28px}.adm-search{min-width:0;width:100%}.adm-stats{gap:10px}.adm-panel{padding:12px 8px 4px}}
