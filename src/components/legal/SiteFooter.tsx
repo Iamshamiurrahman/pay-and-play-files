@@ -82,7 +82,6 @@ export function SiteFooter({ style, mobile }: { style?: CSSProperties; mobile?: 
       </div>
       <div className="site-footer-bottom">
         <p>© {year} 5xtools. All rights reserved.</p>
-        <small>Trade License No: {BUSINESS.license} · {BUSINESS.postcode} Faridpur, {BUSINESS.country}</small>
       </div>
     </div>
   );
