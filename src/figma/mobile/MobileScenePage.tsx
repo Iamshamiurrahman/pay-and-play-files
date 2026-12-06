@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { withStoreChrome } from '@/figma/header-scene';
 import { HomeHero } from '../home/HomeHero';
+import { HOME_COPY } from '../home/copy';
 import { PopularProducts } from '../home/PopularProducts';
 import { ProductGrid } from '../home/ProductGrid';
 import { FooterSceneText } from '@/components/legal/FooterSceneText';
@@ -20,7 +21,7 @@ import { orderSceneText, downloadReceipt, type OrderView } from '../order-displa
 const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import:'default'});
 const buttonComponents=new Set(['3:190','3:192','3:194','29:96']);
 const categoryNames=['AI Builders','AI Assistants','Design & Creative','Entertainment','Productivity'];
-const faqAnswers=['Your purchased login information appears after payment and stays saved in My orders. Open the order and copy all details together.','Each product explains its access type. Read the product details to check whether a supplied account, profile or workspace seat is included.','Choose bKash or Nagad on the payment step. Prices are shown in Bangladeshi Taka.','Open My orders and contact our team with your order number. Never include your password in support messages.'];
+const faqAnswers=['After payment, your account details appear in My orders. Sign in with your checkout email to see them anytime.','It depends on the product. The product page says what you get. Ask us on WhatsApp before buying if unsure.','Pay with bKash, Nagad, Rocket, Upay or card through PayStation. Prices are in Bangladeshi Taka.','Message us on WhatsApp with your order number. Never share your card details or bKash/Nagad PIN.'];
 function matrix(s:CSSProperties){const m=String(s.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);return m?m[1].split(',').map(Number):[1,0,0,1,0,0];}
 function shift(s:CSSProperties,y:number){const a=matrix(s);a[5]+=y;return {...s,transform:`matrix(${a.join(',')})`};}
 function FittedText({width,text,children}:{width:number;text:string;children:ReactNode}){
@@ -81,7 +82,7 @@ export default function MobileScenePage({frame,order}:{frame:string;order?:Order
  if(frame==='19:1798'&&descH)expandRegion('19:1848',descH-(1694-947),false);
  if(frame==='3:666'){for(const [id,h] of Object.entries(homeH)){const node=graph.byId.get(id);if(node&&h)expandRegion(id,h-Number(node.style.height),false);}}
  const pageHeight=original.height+(heightDelta.get(frame)||0);
- function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
+ function displayText(n:DesignNode,product?:Product,quantity=1){let t=n.text||'';if(HOME_COPY[t])t=HOME_COPY[t];if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&isOrder)return orderSceneText(t,order);const a=ancestors(n),card=a.some(p=>p.component==='3:247');
   if(card&&product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}
   if(product&&a.some(p=>p.id==='19:1913')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*quantity);if(n.id.endsWith(';18:426'))return String(quantity);}
   if(frame==='19:1891'&&!card){if(t==='1 item in your cart'){const q=store.items.reduce((s,i)=>s+i.quantity,0)||1;return `${q} item${q===1?'':'s'} in your cart`;}if(t==='৳ 990')return money(n.id==='19:1948'?store.total||990:store.subtotal||990);}
