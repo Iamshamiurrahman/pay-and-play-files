@@ -152,7 +152,12 @@ export async function settleInvoice(invoice: string): Promise<InvoiceResult> {
   const base = { found: true, test: mode === "sandbox", orderIds, total };
   if (!mode) return { ...base, outcome: "mismatch" };
   const paidStatus = mode === "live" ? "paid" : "test_paid";
-  if (rows.every((r) => r.status === paidStatus)) return { ...base, outcome: "paid" };
+  if (rows.every((r) => r.status === paidStatus)) {
+    // Idempotent: catches a coupon use an earlier call could not record.
+    const { markCouponPaid } = await import("./coupons.server");
+    await markCouponPaid(supabaseAdmin, invoice);
+    return { ...base, outcome: "paid" };
+  }
 
   const config = configFor(await loadGatewaySettings(), mode);
   if (!config.merchantId) return { ...base, outcome: "pending" };
@@ -174,5 +179,7 @@ export async function settleInvoice(invoice: string): Promise<InvoiceResult> {
     .eq("status", "pending");
   if (updateError)
     throw new Error("Payment received but the order could not be updated. Please contact support.");
+  const { markCouponPaid } = await import("./coupons.server");
+  await markCouponPaid(supabaseAdmin, invoice);
   return { ...base, outcome: "paid" };
 }

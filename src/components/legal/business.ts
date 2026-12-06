@@ -2,6 +2,7 @@ export const BUSINESS = {
   name: '5XTOOLS',
   license: '26291103919001674',
   phone: '01317588986',
+  whatsapp: '01922889359',
   address: 'Mathara, Ward 06, Azimnagar, Bhanga, Faridpur',
   postcode: '7830',
   country: 'Bangladesh',

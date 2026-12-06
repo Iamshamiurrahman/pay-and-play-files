@@ -19,7 +19,30 @@ const checkoutSchema = z.object({
   name: z.string().trim().min(2).max(80),
   email: z.string().trim().email().max(120),
   phone: z.string().trim().min(6).max(20),
+  coupon: z.string().trim().max(40).optional(),
 });
+
+const itemsSchema = checkoutSchema.shape.items;
+
+// Checks a coupon for the cart (Apply in cart/checkout). The discount is computed again at payment.
+export const checkCoupon = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({ code: z.string().trim().min(1).max(40), items: itemsSchema }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { cartLines, quoteForCart } = await import("./coupons.server");
+    try {
+      const lines = await cartLines(supabaseAdmin, data.items);
+      const q = await quoteForCart(supabaseAdmin, data.code, lines.map((l) => l.line));
+      return q.ok
+        ? { ok: true as const, code: q.code, discount: q.discount, label: q.label }
+        : { ok: false as const, message: q.message };
+    } catch (e) {
+      console.error("[coupons] check failed:", e);
+      return { ok: false as const, message: "Could not check this coupon. Please try again." };
+    }
+  });
 
 // Creates pending orders (prices from the database) and returns PayStation's hosted checkout URL.
 export const startGatewayPayment = createServerFn({ method: "POST" })
@@ -32,34 +55,36 @@ export const startGatewayPayment = createServerFn({ method: "POST" })
     if (!gatewayReady(config))
       throw new Error("Online payment is not available right now. Please try again later.");
 
-    const { data: products } = await supabaseAdmin
-      .from("products")
-      .select("id,slug,name,price,active")
-      .in(
-        "slug",
-        data.items.map((i) => i.slug),
-      );
+    const coupons = await import("./coupons.server");
+    const lines = await coupons.cartLines(supabaseAdmin, data.items);
+    let quote: { code: string; discount: number; lines: Record<string, number> } | null = null;
+    if (data.coupon) {
+      const q = await coupons.quoteForCart(supabaseAdmin, data.coupon, lines.map((l) => l.line), data.email);
+      if (!q.ok) throw new Error(`Coupon: ${q.message}`);
+      quote = q;
+    }
     const invoice = newInvoiceNumber();
-    const rows = data.items.map((i) => {
-      const p = products?.find((r) => r.slug === i.slug && r.active);
-      if (!p) throw new Error("A product in your cart is no longer available.");
-      return {
-        product_id: p.id,
-        product_name: i.quantity > 1 ? `${p.name} × ${i.quantity}` : p.name,
-        amount: Number(p.price) * i.quantity,
-        customer_name: data.name,
-        email: data.email.toLowerCase(),
-        phone: data.phone,
-        payment_method: ps.methodForMode(config.mode),
-        trx_id: "",
-        payment_invoice: invoice,
-      };
-    });
+    const rows = lines.map(({ product: p, line }) => ({
+      product_id: p.id,
+      product_name: line.quantity > 1 ? `${p.name} × ${line.quantity}` : p.name,
+      // Coupon discount is taken off the products it applies to, so the rows add up to what is charged.
+      amount: line.price * line.quantity - (quote?.lines[line.slug] ?? 0),
+      customer_name: data.name,
+      email: data.email.toLowerCase(),
+      phone: data.phone,
+      payment_method: ps.methodForMode(config.mode),
+      trx_id: "",
+      payment_invoice: invoice,
+    }));
     const total = rows.reduce((s, r) => s + r.amount, 0);
     if (!(total > 0)) throw new Error("A product in your cart is no longer available.");
 
     const { data: created, error } = await supabaseAdmin.from("orders").insert(rows).select("id");
     if (error || !created) throw new Error("Could not place the order. Please try again.");
+    if (quote)
+      await coupons
+        .holdCouponUse(supabaseAdmin, invoice, { code: quote.code, email: data.email, discount: quote.discount })
+        .catch((e) => console.error("[coupons] hold failed:", e));
 
     const origin = new URL(getRequest().url).origin;
     let paymentUrl: string | null = null;
@@ -84,6 +109,7 @@ export const startGatewayPayment = createServerFn({ method: "POST" })
         .delete()
         .eq("payment_invoice", invoice)
         .eq("status", "pending");
+      if (quote) await coupons.releaseCouponUse(supabaseAdmin, invoice).catch(() => {});
       throw new Error("Could not open the payment page. Please try again in a moment.");
     }
     return {
@@ -91,6 +117,7 @@ export const startGatewayPayment = createServerFn({ method: "POST" })
       invoice,
       orderIds: created.map((o) => o.id),
       total,
+      discount: quote?.discount ?? 0,
       test: config.mode === "sandbox",
     };
   });
