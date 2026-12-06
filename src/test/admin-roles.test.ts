@@ -28,6 +28,9 @@ describe('admin roles', () => {
     expect(mayRun('Editor', { type: 'product.visibility' })).toBe(true);
     expect(mayRun('Manager', { type: 'order.trash' })).toBe(true);
     expect(mayRun('Support', { type: 'order.trash' })).toBe(false);
+    expect(mayRun('Manager', { type: 'trash.purge', entity: 'orders' })).toBe(true);
+    expect(mayRun('Editor', { type: 'trash.purge', entity: 'faqs' })).toBe(true);
+    expect(mayRun('Editor', { type: 'trash.purge', entity: 'orders' })).toBe(false);
     expect(mayRun('Support', { type: 'product.visibility' })).toBe(false);
     expect(mayRun('Editor', { type: 'record.restore', entity: 'faqs' })).toBe(true);
     expect(mayRun('Support', { type: 'record.restore', entity: 'coupons' })).toBe(false);

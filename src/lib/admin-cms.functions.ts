@@ -41,6 +41,7 @@ function forRole(snap: Awaited<ReturnType<typeof import("./admin-cms.server").bu
     deliveries: sees("orders", "stock") ? snap.deliveries : {},
     notes: sees("orders", "customers") ? snap.notes : {},
     settings: sees("settings") ? snap.settings : null,
+    trash: snap.trash.filter((t) => can(role, t.entity === "orders" ? "payments" : datasetArea[t.entity] ?? "settings")),
   };
 }
 
@@ -157,6 +158,7 @@ const Action = z.discriminatedUnion("type", [
   z.object({ type: z.literal("product.visibility"), id: z.string().uuid(), active: z.boolean() }),
   z.object({ type: z.literal("order.trash"), id: z.string().uuid() }),
   z.object({ type: z.literal("order.restore"), id: z.string().uuid() }),
+  z.object({ type: z.literal("trash.purge"), entity: z.union([docEntity, z.literal("orders")]), id: text(80).min(1) }),
   z.object({
     type: z.literal("settings.store"),
     site_name: text(120).optional(),
@@ -189,14 +191,7 @@ const Action = z.discriminatedUnion("type", [
 ]);
 export type AdminAction = z.input<typeof Action>;
 
-type TrashItem = {
-  entity: string;
-  rec: { id: string; cells: string[]; data?: Record<string, string>; created_at?: string };
-  /** For orders: the database row, put back as it was on Undo. */
-  row?: Record<string, unknown>;
-  at: string;
-  by: string;
-};
+type TrashItem = import("./admin-cms.server").TrashDoc;
 const emailOf = (c: string) => c.match(/Email:\s*([^\n]+)/i)?.[1]?.trim() ?? "";
 const dateNow = () =>
   new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
@@ -399,7 +394,7 @@ export const runAdminAction = createServerFn({ method: "POST" })
         // Removed records go to a trash list first, so "Undo" can bring them back.
         if (gone) {
           const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
-          await cms.writeDoc(sb, "trash", [{ entity: a.entity, rec: gone, at: new Date().toISOString(), by: actor }, ...trash].slice(0, 300));
+          await cms.writeDoc(sb, "trash", cms.freshTrash([{ entity: a.entity, rec: gone, at: new Date().toISOString(), by: actor }, ...trash]).slice(0, 300));
         }
         await log(`Removed ${a.entity.replace(/s$/, "")}`, (gone?.cells[0] ?? a.id).split("\n")[0] ?? a.id);
         break;
@@ -423,7 +418,7 @@ export const runAdminAction = createServerFn({ method: "POST" })
         if (o.status === "pending" && Date.now() - Date.parse(o.created_at) < 60 * 60_000)
           throw new Error("This order is less than an hour old and the buyer may still be paying. Try again later.");
         const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
-        await cms.writeDoc(sb, "trash", [{ entity: "orders", rec: { id: o.id, cells: [], data: {} }, row: o, at: new Date().toISOString(), by: actor }, ...trash].slice(0, 300));
+        await cms.writeDoc(sb, "trash", cms.freshTrash([{ entity: "orders", rec: { id: o.id, cells: [], data: {} }, row: o, at: new Date().toISOString(), by: actor }, ...trash]).slice(0, 300));
         const r = await sb.from("orders").delete().eq("id", a.id);
         if (r.error) throw new Error("Could not remove the order.");
         await log("Moved order to trash", cms.orderRef(a.id));
@@ -437,6 +432,13 @@ export const runAdminAction = createServerFn({ method: "POST" })
         if (r.error) throw new Error("Could not restore the order.");
         await cms.writeDoc(sb, "trash", trash.filter((t) => t !== item));
         await log("Restored order", cms.orderRef(a.id));
+        break;
+      }
+      case "trash.purge": {
+        const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
+        const item = trash.find((t) => t.entity === a.entity && t.rec.id === a.id);
+        await cms.writeDoc(sb, "trash", cms.freshTrash(trash.filter((t) => t !== item)));
+        await log("Deleted permanently from trash", a.entity === "orders" ? cms.orderRef(a.id) : (item?.rec.cells[0] ?? a.id).split("\n")[0] ?? a.id);
         break;
       }
       case "product.visibility": {

@@ -183,6 +183,8 @@ export function actionAreas(a: ActionLike): Area[] {
     case "category.save":
     case "category.delete":
       return ["catalog"];
+    case "trash.purge":
+      return a.entity === "orders" ? ["payments"] : [RECORD_AREA[a.entity ?? ""] ?? "settings"];
     case "order.trash":
     case "order.restore":
       return ["payments"]; // order records: owners, admins and managers

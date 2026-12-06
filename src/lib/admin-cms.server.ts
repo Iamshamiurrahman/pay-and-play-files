@@ -153,6 +153,18 @@ export async function readDoc<T>(sb: Admin, name: string, fallback: T): Promise<
 
 /** Saved team roles, keyed by lower-case email (see src/lib/admin-roles.ts). */
 export const ROLES_DOC = "team-roles";
+/** Removed records and orders, kept so they can be restored (see record.remove and order.trash). */
+export type TrashDoc = {
+  entity: string;
+  rec: { id: string; cells: string[]; data?: Record<string, string>; created_at?: string };
+  /** For orders: the database row, put back as it was on restore. */
+  row?: Record<string, unknown>;
+  at: string;
+  by: string;
+};
+/** Like WordPress, items stay in the trash for 30 days. */
+export const TRASH_DAYS = 30;
+export const freshTrash = (t: TrashDoc[]) => t.filter((x) => Date.now() - Date.parse(x.at) < TRASH_DAYS * 86_400_000);
 export function readRoles(sb: Admin) {
   return readDoc<Record<string, string>>(sb, ROLES_DOC, {});
 }
@@ -266,7 +278,7 @@ export const methodName = (m: string, gateway?: string | null) =>
 
 /** Everything the admin screens show, shaped as CMS datasets (headers + rows of display cells). */
 export async function buildSnapshot(sb: Admin) {
-  const [products, categories, orders, settings, roles, profiles, stock, deliveries, notes, ui, activity, savedRoles, ...docs] =
+  const [products, categories, orders, settings, roles, profiles, stock, deliveries, notes, ui, activity, savedRoles, trashDoc, ...docs] =
     await Promise.all([
       sb.from("products").select("*").order("sort"),
       sb.from("categories").select("*").order("sort"),
@@ -280,6 +292,7 @@ export async function buildSnapshot(sb: Admin) {
       readUi(sb),
       readActivity(sb),
       readRoles(sb).catch(() => ({}) as Record<string, string>),
+      readDoc<TrashDoc[]>(sb, "trash", []),
       ...DOC_ENTITIES.map((e) => readRecords(sb, e)),
     ]);
   for (const r of [products, categories, orders]) if (r.error) throw new Error("Could not load store data: " + r.error.message);
@@ -459,7 +472,18 @@ export async function buildSnapshot(sb: Admin) {
     weeks,
   };
 
+  // Trash (WordPress-style): what was removed in the last 30 days, newest first, with enough to recognise it.
+  const trash = trashDoc
+    .filter((t) => Date.now() - Date.parse(t.at) < TRASH_DAYS * 86_400_000)
+    .map((t) => {
+      const o = t.row as { customer_name?: string; product_name?: string; amount?: number } | undefined;
+      const label = t.entity === "orders"
+        ? `${orderRef(t.rec.id)} · ${o?.customer_name ?? ""} · ${o?.product_name ?? ""}${o?.amount != null ? " · " + taka(Number(o.amount)) : ""}`
+        : [(t.rec.cells[0] ?? t.rec.id).split("\n")[0], t.rec.cells[1]].filter(Boolean).join(" · ");
+      return { entity: t.entity, id: t.rec.id, label, at: stamp(t.at), by: t.by };
+    });
   return {
+    trash,
     datasets,
     stats,
     products: prod.map((p) => ({ ...p, price: Number(p.price), old_price: p.old_price == null ? null : Number(p.old_price) })),
