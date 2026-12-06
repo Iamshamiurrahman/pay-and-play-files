@@ -1,4 +1,4 @@
-.nf-viewport { position: relative; width: 100%; margin: 0 auto; overflow: hidden; }
+.nf-viewport { position: relative; width: 100%; margin: 0 auto; overflow-x: visible; overflow-y: clip; }
 .nf-canvas { position: absolute; left: 0; top: 0; transform-origin: top left; }
 .nf-box, .nf-text, .nf-action { box-sizing: border-box; }
 .nf-text { font-optical-sizing: none; font-variation-settings: 'opsz' 14; }
