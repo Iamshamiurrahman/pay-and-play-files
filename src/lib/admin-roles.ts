@@ -183,6 +183,9 @@ export function actionAreas(a: ActionLike): Area[] {
     case "category.save":
     case "category.delete":
       return ["catalog"];
+    case "order.trash":
+    case "order.restore":
+      return ["payments"]; // order records: owners, admins and managers
     case "order.status":
     case "order.deliver":
       return ["orders"];

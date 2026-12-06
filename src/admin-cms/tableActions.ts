@@ -45,6 +45,10 @@ export function tableActions(entity:string):TableAction[]{
   {key:'show',label:'Show in store',done:'shown in the store',applies:r=>status(r)!=='Published',action:r=>({type:'product.visibility',id:r.id,active:true}),undo:r=>({type:'product.visibility',id:r.id,active:false})},
   {key:'hide',label:'Hide from store',done:'hidden from the store',applies:r=>status(r)==='Published',action:r=>({type:'product.visibility',id:r.id,active:false}),undo:r=>({type:'product.visibility',id:r.id,active:true})},
  ];
+ if(entity==='orders')return [
+  // Only never-paid orders; the server also waits an hour after a pending order is created.
+  {key:'delete',label:'Delete',done:'moved to the trash',danger:true,applies:r=>['Awaiting payment','Cancelled','Test payment'].includes(status(r)),action:r=>({type:'order.trash',id:r.id}),undo:r=>({type:'order.restore',id:r.id})},
+ ];
  if(entity==='categories')return [
   {key:'delete',label:'Delete',done:'deleted',danger:true,applies:r=>/^0 products/.test(r.cells[2]||''),action:r=>({type:'category.delete',id:r.id})},
  ];
@@ -61,6 +65,7 @@ export function tableActions(entity:string):TableAction[]{
 /** Why an action skipped every selected row, e.g. "The selected coupons are already disabled." */
 export function nothingToDo(entity:string,a:TableAction){
  if(a.key==='delete'&&entity==='categories')return 'Only empty categories can be deleted. Move or hide their products first.';
+ if(a.key==='delete'&&entity==='orders')return 'Only unpaid, cancelled or test orders can be moved to the trash. Paid, refunded and delivered orders are kept for your records.';
  if(a.key==='delete'&&entity==='stock')return 'Accounts already delivered to an order stay in its history and cannot be deleted.';
  return `The selected ${NOUNS[entity]?.[1]||'items'} are already ${a.done.replace(/^(shown|hidden) .*/,'$1')}.`;
 }
