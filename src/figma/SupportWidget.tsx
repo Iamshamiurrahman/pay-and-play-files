@@ -61,7 +61,7 @@ export function SupportWidget() {
             <ChevronRight size={18} aria-hidden />
           </Link>
           <div style={{ borderTop: '1px solid #ecebe4', marginTop: 14, paddingTop: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, color: '#71736a', fontSize: 13 }}>
-            <Zap size={15} color="#f0a020" fill="#f0a020" aria-hidden /> We usually reply within a few minutes
+            <Zap size={15} color="#f0a020" fill="#f0a020" aria-hidden /> We reply as soon as we can
           </div>
         </div>
       )}
