@@ -8,7 +8,7 @@ import { getProductInfo, submitReview } from '@/lib/product-info.functions';
 import type { Product } from './products';
 
 type Info = { reviews: { id: string; name: string; rating: number; text: string; createdAt: string }[]; faqs: { question: string; answer: string }[] };
-const Stars = ({ n, size = 15 }: { n: number; size?: number }) => <span aria-label={`${n} out of 5`} style={{ color: '#d94b25', fontSize: size, letterSpacing: 1 }}>{'★★★★★'.slice(0, n)}<span style={{ color: '#d8d5cc' }}>{'★★★★★'.slice(n)}</span></span>;
+const Stars = ({ n, size = 15 }: { n: number; size?: number }) => <span aria-label={`${n} out of 5`} style={{ color: 'var(--brand)', fontSize: size, letterSpacing: 1 }}>{'★★★★★'.slice(0, n)}<span style={{ color: '#d8d5cc' }}>{'★★★★★'.slice(n)}</span></span>;
 
 const facts = [
   ['Delivered to My orders', 'After payment is confirmed, the account details appear on your order page.'],
@@ -19,7 +19,7 @@ const facts = [
 export function StockPill({ product }: { product: Product }) {
   if (product.available == null) return null;
   const n = product.available, on = n > 0;
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', background: on ? '#e3ecdf' : '#f3e1da', color: on ? '#2f5b2a' : '#8a2f17' }}>
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 12px', borderRadius: 999, fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', background: on ? '#e3ecdf' : 'var(--brand-50)', color: on ? '#2f5b2a' : 'var(--brand-800)' }}>
     <span aria-hidden style={{ width: 8, height: 8, borderRadius: '50%', background: on ? '#3d7a35' : '#b3401f' }} />
     {on ? `In stock · ${n} available` : 'Out of stock'}
   </span>;
@@ -73,10 +73,10 @@ export function ProductDescription({ product, style, compact = false, onHeight }
             </article>)}
             <form onSubmit={post} style={{ ...card, display: 'grid', gap: 12 }}>
               <b style={{ fontWeight: 500 }}>Write a review</b>
-              <div role="radiogroup" aria-label="Rating" style={{ display: 'flex', gap: 4 }}>{[1, 2, 3, 4, 5].map(v => <button key={v} type="button" role="radio" aria-checked={rating === v} aria-label={`${v} star${v > 1 ? 's' : ''}`} onClick={() => setRating(v)} style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 24, padding: 0, color: v <= rating ? '#d94b25' : '#d8d5cc' }}>★</button>)}</div>
+              <div role="radiogroup" aria-label="Rating" style={{ display: 'flex', gap: 4 }}>{[1, 2, 3, 4, 5].map(v => <button key={v} type="button" role="radio" aria-checked={rating === v} aria-label={`${v} star${v > 1 ? 's' : ''}`} onClick={() => setRating(v)} style={{ border: 0, background: 'none', cursor: 'pointer', fontSize: 24, padding: 0, color: v <= rating ? 'var(--brand)' : '#d8d5cc' }}>★</button>)}</div>
               <textarea required minLength={10} maxLength={1000} value={review} onChange={e => setReview(e.target.value)} placeholder="How was the account and the delivery?" rows={3} style={{ font: 'inherit', padding: '10px 12px', borderRadius: 10, border: '1px solid #dedfd7', resize: 'vertical' }} />
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                <button type="submit" disabled={busy} style={{ padding: '10px 18px', border: 0, borderRadius: 10, background: '#d94b25', color: '#fff', font: 'inherit', cursor: 'pointer' }}>{busy ? 'Posting…' : 'Post review'}</button>
+                <button type="submit" disabled={busy} style={{ padding: '10px 18px', border: 0, borderRadius: 10, background: 'var(--brand)', color: '#fff', font: 'inherit', cursor: 'pointer' }}>{busy ? 'Posting…' : 'Post review'}</button>
                 <span role="status" style={{ fontSize: 14, color: '#71736a' }}>{msg || 'Only buyers of this product can post, signed in with the email they ordered with.'}</span>
               </div>
             </form>
@@ -85,7 +85,7 @@ export function ProductDescription({ product, style, compact = false, onHeight }
             {info.faqs.length ? info.faqs.map((f, i) => <div key={f.question} style={{ ...card, padding: compact ? '16px 18px' : '18px 24px' }}>
               <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: 12, border: 0, background: 'none', padding: 0, font: 'inherit', fontSize: 16, fontWeight: 500, textAlign: 'left', cursor: 'pointer', color: '#242521' }}>{f.question}<span aria-hidden>{open === i ? '−' : '+'}</span></button>
               {open === i && <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#3c3e37', whiteSpace: 'pre-line' }}>{f.answer}</p>}
-            </div>) : <div style={card}>No questions yet. <Link to="/contact" style={{ color: '#d94b25' }}>Ask our team</Link>.</div>}
+            </div>) : <div style={card}>No questions yet. <Link to="/contact" style={{ color: 'var(--brand)' }}>Ask our team</Link>.</div>}
           </div>}
         </div>
       </div>

@@ -82,9 +82,28 @@ export function headerOffset(scene: DesignScene) {
 }
 
 /** Store header and business footer, for every customer-facing design. */
+const chrome = new WeakMap<DesignScene, DesignScene>();
+const BRAND_RGBA = /rgba\(217,\s*75,\s*37,\s*([\d.]+)\)/g;
+
+/** The design's orange (#D94B25) follows the --brand colour, so the whole store can be re-themed from one value. */
+export function withBrandColour<T extends DesignScene>(source: T): T {
+  let changed = false;
+  const nodes = source.nodes.map(n => {
+    const raw = JSON.stringify(n);
+    if (!raw.includes('217,75,37') && !raw.includes('217, 75, 37')) return n;
+    changed = true;
+    return JSON.parse(raw.replace(BRAND_RGBA, (_, a: string) =>
+      Number(a) >= 1 ? 'var(--brand)' : `color-mix(in srgb,var(--brand) ${Math.round(Number(a) * 100)}%,transparent)`));
+  });
+  return changed ? { ...source, nodes } : source;
+}
+
 export function withStoreChrome<T extends DesignScene>(source: T): T {
+  const cached = chrome.get(source);
+  if (cached) return cached as T;
   const headed = withStoreHeader(source);
-  const result = withBusinessFooter(headed);
+  const result = withBrandColour(withBusinessFooter(headed));
   offsets.set(result, headerOffset(headed));
+  chrome.set(source, result);
   return result;
 }

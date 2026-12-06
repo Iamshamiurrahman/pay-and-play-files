@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import appCss from "../styles.css?url";
 import figmaCss from "../figma/figma.css?url";
 import { StoreProvider } from "../figma/store";
+import { BRAND_BOOT_SCRIPT } from "../figma/brand";
 import { SupportWidget } from "../figma/SupportWidget";
 import { Feedback } from "../figma/Helpers";
 import { PayDialog } from "../figma/PayDialog";
@@ -106,8 +107,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="bn">
+    <html lang="bn" suppressHydrationWarning>
       <head>
+        {/* Brand colour before first paint (admin colour, or a ?brand= test colour). */}
+        <script dangerouslySetInnerHTML={{ __html: BRAND_BOOT_SCRIPT }} />
         <HeadContent />
         <meta name="robots" content="noindex, nofollow" />
       </head>

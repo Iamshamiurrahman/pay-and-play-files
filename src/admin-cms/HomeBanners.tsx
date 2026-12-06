@@ -6,6 +6,56 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Button, Input } from './components';
 import { useCMS } from './store';
 import { BANNER_GROUP, BANNER_SLOTS } from '@/figma/home/banners';
+import { BRAND_GROUP, DEFAULT_BRAND, facebookUrl, normalizeHex } from '@/figma/brand';
+
+const SHADES = [['50', 14, '#fff'], ['100', 26, '#fff'], ['300', 65, '#fff'], ['Main', 100, '#fff'], ['600', 88, '#000'], ['800', 62, '#000']] as const;
+const PRESETS = ['#d94b25', '#1f7a4d', '#2563eb', '#7c3aed', '#db2777', '#0f766e', '#ca8a04', '#242521'];
+
+/** Brand colour (every shade follows it) and the Facebook page shown in the footer. Saved in the "theme" group. */
+function BrandSettings() {
+  const cms = useCMS();
+  const saved: Record<string, string> = cms.snap.ui?.fields?.[BRAND_GROUP] || {};
+  const [colour, setColour] = useState(normalizeHex(saved.brand) || DEFAULT_BRAND);
+  const [facebook, setFacebook] = useState(saved.facebook || '');
+  useEffect(() => { const f = cms.snap.ui?.fields?.[BRAND_GROUP] || {}; setColour(normalizeHex(f.brand) || DEFAULT_BRAND); setFacebook(f.facebook || ''); }, [cms.snap.ui]);
+  const hex = normalizeHex(colour);
+  const dirty = (hex || DEFAULT_BRAND) !== (normalizeHex(saved.brand) || DEFAULT_BRAND) || facebook.trim() !== (saved.facebook || '');
+  async function save(brand = hex, message = 'Brand settings saved. The store uses them now.') {
+    if (!brand) { cms.setNotice('Enter a colour like #d94b25.'); return; }
+    if (facebook.trim() && !facebookUrl(facebook)) { cms.setNotice('Paste the full Facebook page link, like https://facebook.com/5xtools.'); return; }
+    await cms.run({ type: 'ui.save', group: BRAND_GROUP, fields: { brand: brand === DEFAULT_BRAND ? '' : brand, facebook: facebook.trim() } }, message);
+  }
+  return (
+    <div style={{ border: '1px solid #ecebe4', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div>
+        <strong style={{ fontSize: 14 }}>Brand colour</strong>
+        <p style={{ margin: '4px 0 0', fontSize: 12, color: '#71736a', lineHeight: 1.5 }}>Pick one main colour; buttons, links, badges and every lighter or darker shade follow it. "Try on store" opens the store in this colour without saving (only in your browser).</p>
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <input type="color" aria-label="Brand colour picker" value={hex || DEFAULT_BRAND} onChange={e => setColour(e.target.value)} style={{ width: 44, height: 36, padding: 0, border: '1px solid #dedfd7', borderRadius: 8, background: '#fff', cursor: 'pointer' }} />
+        <div style={{ width: 130 }}><Input density="admin" label="Hex" value={colour} onChange={e => setColour(e.target.value)} /></div>
+        <div style={{ display: 'flex', gap: 6 }} role="group" aria-label="Quick colours">
+          {PRESETS.map(p => <button key={p} type="button" title={p} aria-label={`Use ${p}`} onClick={() => setColour(p)} style={{ width: 22, height: 22, borderRadius: '50%', background: p, border: hex === p ? '2px solid #242521' : '2px solid #fff', boxShadow: '0 0 0 1px #dedfd7', cursor: 'pointer' }} />)}
+        </div>
+      </div>
+      <div style={{ display: 'flex', gap: 4 }} aria-label="Shades">
+        {SHADES.map(([name, pct, mix]) => (
+          <div key={name} style={{ flex: 1, textAlign: 'center' }}>
+            <div style={{ height: 30, borderRadius: 6, background: `color-mix(in oklab, ${hex || DEFAULT_BRAND} ${pct}%, ${mix})`, border: '1px solid #ecebe4' }} />
+            <span style={{ fontSize: 10, color: '#71736a' }}>{name}</span>
+          </div>
+        ))}
+      </div>
+      <Input density="admin" label="Facebook page link (footer icon)" placeholder="https://facebook.com/your-page" value={facebook} onChange={e => setFacebook(e.target.value)} />
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Button density="admin" disabled={cms.busy || !dirty || !hex} onClick={() => void save()}>Save brand settings</Button>
+        <Button density="admin" variant="secondary" disabled={!hex} onClick={() => window.open(`/?brand=${(hex || DEFAULT_BRAND).slice(1)}`, '_blank', 'noopener')}>Try on store</Button>
+        <Button density="admin" variant="secondary" onClick={() => window.open('/?brand=reset', '_blank', 'noopener')}>Stop trying</Button>
+        {normalizeHex(saved.brand) && <Button density="admin" variant="secondary" disabled={cms.busy} onClick={() => { setColour(DEFAULT_BRAND); void save(DEFAULT_BRAND, 'Brand colour reset to the original orange.'); }}>Reset to original</Button>}
+      </div>
+    </div>
+  );
+}
 
 const toBase64 = (file: File) => new Promise<string>((resolve, reject) => {
   const r = new FileReader();
@@ -51,6 +101,7 @@ export function HomeBannersEditor({ style }: { style: CSSProperties }) {
         <h2 style={{ margin: 0, fontSize: 20, fontWeight: 600 }}>Home page banners</h2>
         <p style={{ margin: '6px 0 0', fontSize: 13, color: '#71736a', lineHeight: 1.5 }}>Upload your own designs for the three banners at the top of the home page. Without an image the built-in design is shown. Up to 4 MB; WebP or JPG keeps pages fast.</p>
       </div>
+      <BrandSettings />
       {BANNER_SLOTS.map(slot => {
         const image = fields[`${slot.key}.image`] || '';
         return (

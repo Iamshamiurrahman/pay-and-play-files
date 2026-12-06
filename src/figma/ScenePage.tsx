@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { withStoreChrome, headerOffset } from '@/figma/header-scene';
+import { HOME_COPY } from './home/copy';
 import { HomeHero } from './home/HomeHero';
 import { PopularProducts } from './home/PopularProducts';
 import { ProductGrid, relatedTo } from './home/ProductGrid';
@@ -20,7 +21,8 @@ import { orderSceneText, downloadReceipt, type OrderView } from './order-display
 const modules=import.meta.glob<DesignScene>('./design/*.json',{eager:true,import:'default'});
 const buttonComponents=new Set(['3:190','3:192','3:194','29:96']);
 const categoryNames=['AI Builders','AI Assistants','Design & Creative','Entertainment','Productivity'];
-const faqAnswers=['Your purchased account details are saved in My orders. Open the purchase to copy the email, password and login website.','Each product lists its access type. Check whether your purchase supplies an account, a profile or a workspace seat.','Choose bKash or Nagad. Prices are displayed in Bangladeshi Taka.','Open My orders and contact our team with your order number. Never send your password through support forms.','Read the product-specific refund terms before purchasing. Contact our team with your order number for a review.'];
+const faqAnswers=['After payment, your account details appear in My orders. Sign in with the email you used at checkout to see them anytime.','It depends on the product. The product page says whether you get a ready account or an upgrade on your own account. Ask us on WhatsApp before buying if you are unsure.','Pay with bKash, Nagad, Rocket, Upay or Visa/Mastercard through PayStation’s secure page. Prices are in Bangladeshi Taka.','Message us on WhatsApp with your order number. Never share your card details or bKash/Nagad PIN with anyone.','Read our Return & Refund Policy. Accounts have no warranty unless the product description says so.'];
+
 function xy(s:CSSProperties){const m=String(s.transform||'matrix(1,0,0,1,0,0)').match(/matrix\(([^)]+)\)/);const a=m?m[1].split(',').map(Number):[1,0,0,1,0,0];return a;}
 function shift(s:CSSProperties,y:number,x=0){const a=xy(s);a[4]+=x;a[5]+=y;return {...s,transform:`matrix(${a.join(',')})`};}
 
@@ -49,7 +51,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const cartProduct=store.items[0]?.product||products[1];
  const orderProduct=frame==='27:1644'?products[0]:frame==='27:1690'?products[3]:store.lastOrder?products.find(p=>p.id===store.lastOrder?.product)||products[1]:products[1];
  const active=frame==='5:755'?selected:frame==='19:1477'||frame==='5:1140'?orderProduct:cartProduct;
- useEffect(()=>{setSearch(query||(frame==='22:400'?'AI':frame==='22:518'?'Something new':''));setTab('About this plan');setFaq(0);document.title=original.name.replace(' / Desktop','')+' | 5xtools';},[frame,query,original.name]);
+ useEffect(()=>{setSearch(query||(frame==='22:400'?'AI':frame==='22:518'?'Something new':''));setTab('About this plan');setFaq(0);},[frame,query,original.name]);
  useEffect(()=>{const root=viewport.current;if(frame!=='3:318'||!root||typeof IntersectionObserver==='undefined')return;const ids=['3:390','3:417','3:533','3:552','3:570','3:592','3:629','3:635'];const els=ids.map(id=>root.querySelector(`[data-node-id="${id}"]`)).filter(Boolean) as HTMLElement[];els.forEach(e=>e.classList.add('reveal'));const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});els.forEach(e=>io.observe(e));return()=>io.disconnect();},[frame]);
  useEffect(()=>{const el=viewport.current;if(!el)return;const resize=()=>setScale(Math.min(1,el.clientWidth/1440));resize();const observer=new ResizeObserver(resize);observer.observe(el);return()=>observer.disconnect();},[]);
  const graph=useMemo(()=>{const byId=new Map(original.nodes.map(n=>[n.id,n]));const children=new Map<string,DesignNode[]>();for(const n of original.nodes){if(n.parent){const a=children.get(n.parent)||[];a.push(n);children.set(n.parent,a);}}for(const a of children.values())a.sort((x,y)=>(x.order??0)-(y.order??0));const cache=new Map<string,string>();const text=(n:DesignNode):string=>{if(cache.has(n.id))return cache.get(n.id)!;const s=n.text??(children.get(n.id)||[]).map(text).join(' ').replace(/\s+/g,' ').trim();cache.set(n.id,s);return s;};return {byId,children,text};},[original]);
@@ -72,7 +74,7 @@ function DesktopScenePage({frame,order}:{frame:string;order?:OrderView}){
  const cartAncestors=new Set(cartRow?ancestors(cartRow).map(n=>n.id):[]);
 
  function displayText(n:DesignNode,product?:Product,amount=1){
-  let t=n.text||'';if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&['19:1477','5:1140'].includes(frame))return orderSceneText(t,order);const a=ancestors(n);const card=a.find(p=>p.component==='3:247');if(card){if(product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}return t;}
+  let t=n.text||'';if(HOME_COPY[t])t=HOME_COPY[t];t=t.replace(/^(Pay ৳ 990) with (bKash|Nagad|Cards)$/,'$1 securely');if(t==='Choose one method to pay ৳ 990.')t='Pay ৳ 990 securely with PayStation.';if(t.startsWith('You’ll continue to '))return store.settings.gateway_enabled?'You’ll continue to PayStation’s secure page to complete payment.':'Online payment is not available right now.';if(t==='Card payment coming soon'&&store.settings.gateway_enabled)return 'Visa & Mastercard via PayStation';if(order&&['19:1477','5:1140'].includes(frame))return orderSceneText(t,order);const a=ancestors(n);const card=a.find(p=>p.component==='3:247');if(card){if(product){if(n.id.endsWith(';3:250'))return product.category;if(n.id.endsWith(';3:258'))return product.name;if(n.id.endsWith(';3:259'))return product.description;if(n.id.endsWith(';3:261'))return product.access;if(n.id.endsWith(';3:266'))return money(product.price);}return t;}
   if(product&&a.some(p=>p.id==='19:977')){if(n.id.endsWith(';18:435'))return product.name;if(n.id.endsWith(';18:436'))return product.access;if(n.id.endsWith(';18:439'))return money(product.price*amount);if(n.id.endsWith(';18:426'))return String(amount);}
   if(frame==='19:944'){if(t==='1 item in your cart')return `${store.items.reduce((s,i)=>s+i.quantity,0)||1} item${store.items.reduce((s,i)=>s+i.quantity,0)>1?'s':''} in your cart`;if(t==='৳ 990')return money(n.id==='19:1023'?store.total||990:store.subtotal||990);}
   if(['5:996','63:1696','63:1810','63:1924'].includes(frame)){if(t==='Canva Pro')t=active.name+(store.items.length>1?' +'+(store.items.length-1)+' more':'');if(t==='Account access')t=active.access;t=t.replaceAll('৳ 990',money(store.total||990));if(t.startsWith('Your name\n')&&store.customer.email)t=`${store.customer.name}\n${store.customer.whatsapp}\n${store.customer.email}`;}
@@ -169,13 +171,15 @@ payment is verified.`;}
   if(n.id===frame)style=rootStyle;
   if(n.component==='5:434'){const selectedCategory=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===selectedCategory?'#F3EFE5':'transparent';}
   if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
-  if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='#D94B25';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
+  if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='var(--brand)';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
   if(searchExtra){if(searchAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+searchExtra;if(n.parent===frame&&n.name==='Footer / Desktop')style=shift(style,searchExtra);}
   if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
   if(contextProduct&&n.name==='Category badge')style.width=Math.max(Number(style.width),24+contextProduct.category.length*6.3);
   if(frame==='3:318'&&n.parent===frame){const y0=xy(n.style)[5];const d=homeShifts.reduce((a,s)=>a+(y0>s.y+0.5?s.d:0),0);if(d)style=shift(style,d);}
   if(frame==='3:318'&&n.id==='3:390')return null;
+  // No promo codes until a server-checked promotion system exists; the row only said "not available".
+  if(n.id==='19:1024')return null;
   if(frame==='3:318'&&n.id==='3:351')return <HomeHero key={n.id} style={style} onHeight={h=>setHomeH(o=>o['3:351']===h?o:{...o,'3:351':h})}/>;
   if(frame==='3:318'&&n.id==='3:417')return <PopularProducts key={n.id} style={style} onHeight={h=>setHomeH(o=>o['3:417']===h?o:{...o,'3:417':h})}/>;
   if(heroExtra&&n.id==='5:788')style.height=652+heroExtra;
@@ -195,7 +199,7 @@ payment is verified.`;}
    if(n.type==='TEXT'&&['Canva Pro','Ready to use','READY TO USE'].includes(n.text||'')){style.width=n.text==='Canva Pro'?260:140;style.whiteSpace='nowrap';}
    if(n.type==='TEXT'&&(n.text==='৳ 990'||n.text==='Payment received'))Object.assign(style,{left:'auto',right:0,transform:'none',width:'max-content',whiteSpace:'nowrap'});
   }
-  if(n.type==='TEXT'&&['About this plan','Activation & delivery','Support & refunds'].includes(n.text||''))style.color=tab===n.text?'#D94B25':'#71736A';
+  if(n.type==='TEXT'&&['About this plan','Activation & delivery','Support & refunds'].includes(n.text||''))style.color=tab===n.text?'var(--brand)':'#71736A';
   if(frame==='5:755'&&tab!=='About this plan'&&n.id==='5:838')return <h2 key={n.id} data-node-id={n.id} style={style}>{tab==='Activation & delivery'?'Your account, ready to use.':'A little help when you need it.'}</h2>;
   if(frame==='5:755'&&tab!=='About this plan'&&n.id==='5:839')return <p key={n.id} data-node-id={n.id} style={style}>{tab==='Activation & delivery'?'After payment, open My orders and copy your login information.\nUse the supplied login website to access your purchased account.':'Keep your order number ready when contacting our team.\nReview the product refund terms before completing your purchase.'}</p>;
   if(faqList&&n.id===faqList.id&&faq!==0){const questions=['How will I receive my subscription?','Will this work with my existing account?','Which payment methods can I use?','What if I need help with activation?','Where can I check the refund terms?'];return <div key={n.id} style={{...style,overflow:'visible'}}>{questions.map((q,i)=><div className="live-faq-row" key={q}><button type="button" aria-expanded={faq===i} onClick={()=>setFaq(faq===i?null:i)}>{q}{faq===i?<Minus size={20}/>:<Plus size={20}/>}</button>{faq===i&&<p>{faqAnswers[i]}</p>}</div>)}</div>;}

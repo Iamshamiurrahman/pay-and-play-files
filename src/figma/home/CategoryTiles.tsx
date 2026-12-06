@@ -8,7 +8,7 @@ import { useStore } from '../store';
 
 const TONES: Record<string, string> = {
   'AI Assistants': 'linear-gradient(150deg,#2f4a3a,#1f2420)',
-  'AI Builders': 'linear-gradient(150deg,#d94b25,#7a2410)',
+  'AI Builders': 'linear-gradient(150deg,var(--brand),#7a2410)',
   'Design & Creative': 'linear-gradient(150deg,#6b4fc4,#2b2350)',
   Entertainment: 'linear-gradient(150deg,#b3261e,#3a0d0a)',
   Productivity: 'linear-gradient(150deg,#3d5a80,#1b2a3d)',

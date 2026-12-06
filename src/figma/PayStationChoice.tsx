@@ -20,15 +20,15 @@ export function PayStationChoice({ style }: { style: CSSProperties }) {
       data-source-name="PayStation choice"
       role="radiogroup"
       aria-label="Payment method"
-      style={{ ...style, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: compact ? 10 : 12, boxSizing: 'border-box', padding: compact ? '14px 16px' : '16px 22px', borderRadius: 12, border: `1.5px solid ${on ? '#d94b25' : '#dedfd7'}`, background: on ? '#f3eee6' : '#fbfaf6', fontFamily: 'Geist, sans-serif', color: '#242521', overflow: 'hidden' }}
+      style={{ ...style, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: compact ? 10 : 12, boxSizing: 'border-box', padding: compact ? '14px 16px' : '16px 22px', borderRadius: 12, border: `1.5px solid ${on ? 'var(--brand)' : '#dedfd7'}`, background: on ? '#f3eee6' : '#fbfaf6', fontFamily: 'Geist, sans-serif', color: '#242521', overflow: 'hidden' }}
     >
       <div role="radio" aria-checked={on} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div>
           <div style={{ fontSize: compact ? 17 : 21, fontWeight: 500, lineHeight: 1.25 }}>Pay online with PayStation</div>
           <div style={{ fontSize: compact ? 13 : 14, color: s.gateway_test && on ? '#8a5a00' : '#71736a', marginTop: 3, lineHeight: 1.35 }}>{subtitle}</div>
         </div>
-        <span aria-hidden style={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${on ? '#d94b25' : '#c9cabf'}`, display: 'grid', placeItems: 'center', flex: 'none' }}>
-          {on && <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#d94b25' }} />}
+        <span aria-hidden style={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${on ? 'var(--brand)' : '#c9cabf'}`, display: 'grid', placeItems: 'center', flex: 'none' }}>
+          {on && <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--brand)' }} />}
         </span>
       </div>
       <img src={PAYSTATION_BANNER} alt={PAYSTATION_BANNER_ALT} loading="lazy" style={{ display: 'block', width: '100%', maxHeight: compact ? 70 : 112, objectFit: 'contain', objectPosition: 'left center', background: '#fff', borderRadius: 8, opacity: on ? 1 : 0.6 }} />

@@ -8,7 +8,7 @@ import { useStore } from './store';
 import { money } from './products';
 
 const muted={color:'#71736a',lineHeight:1.5,margin:'0 0 16px'};
-const primary={flex:1,padding:'12px',borderRadius:8,border:0,background:'#d94b25',color:'#fff',cursor:'pointer'};
+const primary={flex:1,padding:'12px',borderRadius:8,border:0,background:'var(--brand)',color:'#fff',cursor:'pointer'};
 const secondary={padding:'12px 18px',borderRadius:8,border:'1px solid #dedfd7',background:'transparent'};
 
 function PayInner(){
@@ -46,7 +46,7 @@ function PayInner(){
     <label style={{display:'block',marginBottom:12}}>Full name<input required minLength={2} value={name} onChange={e=>setName(e.target.value)} style={field}/></label>
     <label style={{display:'block',marginBottom:12}}>WhatsApp number<input required minLength={6} value={phone} onChange={e=>setPhone(e.target.value)} style={field}/></label>
     <label style={{display:'block',marginBottom:12}}>Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} style={field}/></label>
-    <label style={{display:'flex',gap:8,alignItems:'flex-start',fontSize:14,lineHeight:1.5}}><input type="checkbox" required checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4}}/><span>I have read and agree to the <a href="/terms-of-service" style={{color:'#d94b25'}} target="_blank" rel="noopener">Terms & Conditions</a>, <a href="/refund-policy" style={{color:'#d94b25'}} target="_blank" rel="noopener">Return & Refund Policy</a> and <a href="/privacy-policy" style={{color:'#d94b25'}} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <label style={{display:'flex',gap:8,alignItems:'flex-start',fontSize:14,lineHeight:1.5}}><input type="checkbox" required checked={agree} onChange={e=>setAgree(e.target.checked)} style={{marginTop:4}}/><span>I have read and agree to the <a href="/terms-of-service" style={{color:'var(--brand)'}} target="_blank" rel="noopener">Terms & Conditions</a>, <a href="/refund-policy" style={{color:'var(--brand)'}} target="_blank" rel="noopener">Return & Refund Policy</a> and <a href="/privacy-policy" style={{color:'var(--brand)'}} target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
     {error&&<p role="alert" style={{color:'#b3261e'}}>{error}</p>}
   </>;
 
