@@ -5,6 +5,7 @@
 // which only the service role can read. Never import this file from browser code.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { roleFor } from "./admin-roles";
 
 type Admin = SupabaseClient<Database>;
 export const CMS_BUCKET = "admin-cms";
@@ -150,6 +151,12 @@ export async function readDoc<T>(sb: Admin, name: string, fallback: T): Promise<
   }
 }
 
+/** Saved team roles, keyed by lower-case email (see src/lib/admin-roles.ts). */
+export const ROLES_DOC = "team-roles";
+export function readRoles(sb: Admin) {
+  return readDoc<Record<string, string>>(sb, ROLES_DOC, {});
+}
+
 export async function writeDoc(sb: Admin, name: string, value: unknown) {
   await ensureBuckets(sb);
   const body = new Blob([JSON.stringify(value)], { type: "application/json" });
@@ -259,7 +266,7 @@ export const methodName = (m: string, gateway?: string | null) =>
 
 /** Everything the admin screens show, shaped as CMS datasets (headers + rows of display cells). */
 export async function buildSnapshot(sb: Admin) {
-  const [products, categories, orders, settings, roles, profiles, stock, deliveries, notes, ui, activity, ...docs] =
+  const [products, categories, orders, settings, roles, profiles, stock, deliveries, notes, ui, activity, savedRoles, ...docs] =
     await Promise.all([
       sb.from("products").select("*").order("sort"),
       sb.from("categories").select("*").order("sort"),
@@ -272,6 +279,7 @@ export async function buildSnapshot(sb: Admin) {
       readNotes(sb),
       readUi(sb),
       readActivity(sb),
+      readRoles(sb).catch(() => ({}) as Record<string, string>),
       ...DOC_ENTITIES.map((e) => readRecords(sb, e)),
     ]);
   for (const r of [products, categories, orders]) if (r.error) throw new Error("Could not load store data: " + r.error.message);
@@ -405,9 +413,10 @@ export async function buildSnapshot(sb: Admin) {
               cells: [
                 profiles.data?.find((p) => p.id === u.id)?.name || (u.email ?? "").split("@")[0] || "Admin",
                 u.email ?? "",
-                "Admin",
-                u.last_sign_in_at ? stamp(u.last_sign_in_at) : "Never",
-                "Active",
+                roleFor(u.email ?? "", savedRoles),
+                u.last_sign_in_at ? stamp(u.last_sign_in_at) : "Not signed in yet",
+                // Invited people have an account (created by the invite) but have not signed in yet.
+                u.last_sign_in_at ? "Active" : "Invited",
                 "Manage",
               ],
             },

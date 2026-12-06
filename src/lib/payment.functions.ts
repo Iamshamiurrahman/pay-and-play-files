@@ -138,6 +138,12 @@ async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId
     _role: "admin",
   });
   if (error || !data) throw new Error("Only an admin can change payment settings.");
+  // Team roles (src/lib/admin-roles.ts): only owners see or change the gateway settings.
+  const email = String((context as { claims?: { email?: string } }).claims?.email ?? "").toLowerCase();
+  const cms = await import("./admin-cms.server");
+  const { can, roleFor } = await import("./admin-roles");
+  if (!can(roleFor(email, await cms.readRoles(await cms.adminClient())), "payment-settings"))
+    throw new Error("Only the store owner can change payment settings.");
 }
 
 const mask = (v: string) => (v ? "••••" + v.slice(-2) : "");

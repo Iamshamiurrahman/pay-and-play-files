@@ -1,23 +1,55 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { can, isRole, mayRun, REMOVE_ACCESS, roleFor, type Role } from "./admin-roles";
 
 // Admin CMS (/pv-panel-bc4b658d) server functions. Every call checks the admin role on the server;
 // writes use the service role after that check. See src/lib/admin-cms.server.ts for where data lives.
 
 type Ctx = { supabase: any; userId: string; claims?: { email?: string } };
-async function requireAdmin(context: Ctx) {
+/** Checks the admin role and returns who is acting and their team role (Owner, Admin, Manager, …). */
+async function requireAdmin(context: Ctx): Promise<{ email: string; role: Role }> {
   const { data, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (error || !data) throw new Error("Only an admin can do this.");
-  return String(context.claims?.email ?? "Admin");
+  const email = String(context.claims?.email ?? "").toLowerCase();
+  const cms = await import("./admin-cms.server");
+  const saved = await cms.readRoles(await cms.adminClient());
+  return { email: email || "Admin", role: roleFor(email, saved) };
+}
+
+/** Removes what a role may not see from the admin data, so it never reaches that member's browser. */
+function forRole(snap: Awaited<ReturnType<typeof import("./admin-cms.server").buildSnapshot>>, role: Role) {
+  const datasetArea: Record<string, Parameters<typeof can>[1]> = {
+    products: "catalog", plans: "catalog", categories: "catalog", stock: "stock", orders: "orders",
+    customers: "customers", payments: "payments", refunds: "refunds", coupons: "coupons", pages: "website",
+    navigation: "website", media: "website", faqs: "website", policies: "website", tickets: "support",
+    requests: "support", reports: "reports", rules: "settings", notifications: "settings", team: "team",
+    roles: "team", activity: "activity",
+  };
+  const datasets = Object.fromEntries(
+    Object.entries(snap.datasets).filter(([k]) => !datasetArea[k] || can(role, datasetArea[k]!)),
+  ) as typeof snap.datasets;
+  const sees = (...areas: Parameters<typeof can>[1][]) => areas.some((x) => can(role, x));
+  const money = sees("orders", "payments", "reports");
+  return {
+    ...snap,
+    datasets,
+    stats: money ? snap.stats : { ...snap.stats, revenue6w: 0, weeks: snap.stats.weeks.map(() => 0) },
+    orders: sees("orders", "payments", "customers", "reports", "refunds") ? snap.orders : [],
+    stock: sees("stock", "orders") ? snap.stock : [],
+    deliveries: sees("orders", "stock") ? snap.deliveries : {},
+    notes: sees("orders", "customers") ? snap.notes : {},
+    settings: sees("settings") ? snap.settings : null,
+  };
 }
 
 export const getAdminSnapshot = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    await requireAdmin(context as Ctx);
+    const me = await requireAdmin(context as Ctx);
     const cms = await import("./admin-cms.server");
-    return cms.buildSnapshot(await cms.adminClient());
+    return { ...forRole(await cms.buildSnapshot(await cms.adminClient()), me.role), me };
   });
 
 const text = (max = 2000) => z.string().trim().max(max);
@@ -158,11 +190,13 @@ export const runAdminAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => Action.parse(d))
   .handler(async ({ data: a, context }) => {
-    const actor = await requireAdmin(context as Ctx);
+    const me = await requireAdmin(context as Ctx);
+    if (!mayRun(me.role, a)) throw new Error(`Your role (${me.role}) cannot do this. Ask the store owner.`);
+    const actor = me.email;
     const cms = await import("./admin-cms.server");
     const sb = await cms.adminClient();
     const log = (action: string, target: string) => cms.logActivity(sb, actor, action, target);
-    const out: { id?: string; url?: string; count?: number } = {};
+    const out: { id?: string; url?: string; count?: number; message?: string } = {};
 
     switch (a.type) {
       case "product.save": {
@@ -370,20 +404,72 @@ export const runAdminAction = createServerFn({ method: "POST" })
         break;
       }
       case "team.invite": {
-        const rows = await cms.readRecords(sb, "team");
+        const role = a.role === REMOVE_ACCESS ? REMOVE_ACCESS : isRole(a.role) ? a.role : "Admin";
+        const saved = await cms.readRoles(sb);
         const { data: list } = await sb.auth.admin.listUsers({ perPage: 1000 });
-        const user = list?.users.find((u) => u.email?.toLowerCase() === a.email);
-        if (user) {
-          const r = await sb.from("user_roles").upsert({ user_id: user.id, role: "admin" }, { onConflict: "user_id,role" });
-          if (r.error) throw new Error("Could not grant admin access.");
+        const users = list?.users ?? [];
+        const { data: roleRows } = await sb.from("user_roles").select("user_id").eq("role", "admin");
+        const adminEmails = users
+          .filter((u) => roleRows?.some((r: { user_id: string }) => r.user_id === u.id))
+          .map((u) => (u.email ?? "").toLowerCase())
+          .filter(Boolean);
+        // The first time roles are changed, write down who the owners are (every current admin), so that
+        // saving a role for someone new never takes owner access away from the people running the store.
+        if (!Object.values(saved).includes("Owner")) for (const e of adminEmails) saved[e] ??= "Owner";
+        const owners = () => adminEmails.filter((e) => saved[e] === "Owner");
+        const user = users.find((u) => u.email?.toLowerCase() === a.email);
+        const team = await cms.readRecords(sb, "team");
+        const others = team.filter((r) => r.cells[1]?.toLowerCase() !== a.email);
+
+        if (role === REMOVE_ACCESS) {
+          if (a.email === me.email) throw new Error("You cannot remove your own access.");
+          if (saved[a.email] === "Owner" && owners().length <= 1) throw new Error("The store needs at least one owner.");
+          if (user) {
+            const r = await sb.from("user_roles").delete().eq("user_id", user.id).eq("role", "admin");
+            if (r.error) throw new Error("Could not remove admin access.");
+          }
+          delete saved[a.email];
+          await cms.writeDoc(sb, cms.ROLES_DOC, saved);
+          await cms.writeRecords(sb, "team", others);
+          await log("Removed admin access", a.email);
+          out.message = `${a.email} can no longer open the admin.`;
+          break;
         }
-        const rec = {
-          id: cms.shortId("TEAM"),
-          cells: [a.name, a.email, a.role || "Admin", user ? "Has an account" : "Not yet signed up", user ? "Active" : "Invited", "Manage"],
-        };
-        await cms.writeRecords(sb, "team", [rec, ...rows.filter((r) => r.cells[1]?.toLowerCase() !== a.email)]);
-        await log(user ? "Granted admin access" : "Recorded team invitation", a.email);
-        out.id = rec.id;
+        if (a.email === me.email && role !== "Owner" && saved[a.email] === "Owner" && owners().length <= 1)
+          throw new Error("You are the only owner. Make someone else an owner first.");
+
+        const origin = new URL(getRequest().url).origin;
+        let userId = user?.id;
+        if (!user) {
+          // New person: Supabase creates the account and emails them a link to set a password.
+          const inv = await sb.auth.admin.inviteUserByEmail(a.email, {
+            redirectTo: `${origin}/new-password?invite=1`,
+            data: { name: a.name },
+          });
+          if (inv.error || !inv.data.user)
+            throw new Error(
+              /rate|limit/i.test(inv.error?.message ?? "")
+                ? "Too many emails were sent just now. Please try again in an hour."
+                : "Could not send the invitation email.",
+            );
+          userId = inv.data.user.id;
+          out.message = `Invitation email sent to ${a.email}. They set a password from the link, then sign in to the admin.`;
+        } else if (!adminEmails.includes(a.email)) {
+          // Has a customer account already: email a link to set a password they can use for the admin.
+          const r = await sb.auth.resetPasswordForEmail(a.email, { redirectTo: `${origin}/new-password` });
+          out.message = r.error
+            ? `${a.email} has admin access as ${role}. The email could not be sent: they can sign in with their current password or use "Forgot password".`
+            : `${a.email} already had an account. Admin access given as ${role}, and an email was sent to set a password.`;
+        } else {
+          out.message = `${a.email} is now ${role}.`;
+        }
+        const r = await sb.from("user_roles").upsert({ user_id: userId!, role: "admin" }, { onConflict: "user_id,role" });
+        if (r.error) throw new Error("Could not grant admin access.");
+        saved[a.email] = role;
+        await cms.writeDoc(sb, cms.ROLES_DOC, saved);
+        await cms.writeRecords(sb, "team", others);
+        await log(user ? `Set role to ${role}` : `Invited as ${role}`, a.email);
+        out.id = "U:" + userId;
         break;
       }
       case "media.upload": {
