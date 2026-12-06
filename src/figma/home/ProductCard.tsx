@@ -14,7 +14,7 @@ export function Badges({ product, compact }: { product: Product; compact?: boole
   return (
     <>
       {product.featured && <span style={{ position: 'absolute', top: inset, left: inset, padding: pad, borderRadius: 999, background: '#fff', color: '#242521', fontSize: size, fontWeight: 700, letterSpacing: '.06em', boxShadow: '0 2px 8px rgba(0,0,0,.12)' }}>POPULAR</span>}
-      {off > 0 && <span style={{ position: 'absolute', top: inset, right: inset, padding: pad, borderRadius: 999, background: '#d94b25', color: '#fff', fontSize: size, fontWeight: 700 }}>-{off}%</span>}
+      {off > 0 && <span style={{ position: 'absolute', top: inset, right: inset, padding: pad, borderRadius: 999, background: 'var(--brand)', color: '#fff', fontSize: size, fontWeight: 700 }}>-{off}%</span>}
     </>
   );
 }
@@ -45,7 +45,7 @@ export function ProductCard({ product, compact }: { product: Product; compact?: 
         <Badges product={product} compact={compact} />
       </Link>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: compact ? '10px 10px 12px' : '14px 16px 16px' }}>
-        <div style={{ color: '#d94b25', fontSize: compact ? 9.5 : 11, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.category}</div>
+        <div style={{ color: 'var(--brand)', fontSize: compact ? 9.5 : 11, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{product.category}</div>
         <Link {...urlParts(to)} style={{ marginTop: 4, fontSize: compact ? 14 : 17, fontWeight: 600, lineHeight: 1.25, color: '#242521', textDecoration: 'none', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', minHeight: compact ? 35 : 42 }}>{product.name}</Link>
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: compact ? '2px 8px' : '2px 12px', marginTop: compact ? 4 : 6 }}>
           <span style={meta(compact)}><Star size={compact ? 11 : 13} fill={product.rating != null ? '#f0a020' : 'none'} color="#f0a020" aria-hidden /> {product.rating != null ? product.rating.toFixed(1) : 'New'}</span>

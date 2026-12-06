@@ -152,7 +152,7 @@ payment is verified.`;}
   if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(false&&dynamicShop&&n.component==='3:247'){const index=filteredCards.findIndex(c=>c.id===n.id);style.transform=`matrix(1,0,0,1,24,${matrix(sourceCards[0].style)[5]+index*405})`;}
   if(n.component==='5:434'){const c=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===c?'#F3EFE5':'transparent';}
-  const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='#D94B25';
+  const categoryParent=ancestors(n).find(p=>p.component==='5:434');if(n.type==='TEXT'&&categoryParent&&graph.text(categoryParent).startsWith(category))style.color='var(--brand)';
   const categoryAll=ancestors(n).find(p=>p.name==='All products selected');if(category!=='All products'&&categoryAll&&n.type==='TEXT')style.color='#242521';if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
   const label=displayText(n,contextProduct,quantity);

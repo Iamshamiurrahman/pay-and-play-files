@@ -169,7 +169,7 @@ payment is verified.`;}
   if(n.id===frame)style=rootStyle;
   if(n.component==='5:434'){const selectedCategory=categoryNames.find(c=>graph.text(n).startsWith(c));style.backgroundColor=category===selectedCategory?'#F3EFE5':'transparent';}
   if(n.name==='All products selected'&&category!=='All products')style.backgroundColor='transparent';
-  if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='#D94B25';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
+  if(n.type==='TEXT'){const parentCategory=ancestors(n).find(a=>a.component==='5:434');if(parentCategory&&graph.text(parentCategory).startsWith(category))style.color='var(--brand)';if(category!=='All products'&&ancestors(n).some(a=>a.name==='All products selected'))style.color='#242521';}
   if(searchExtra){if(searchAncestors.has(n.id)&&n.id!==frame)style.height=Number(style.height)+searchExtra;if(n.parent===frame&&n.name==='Footer / Desktop')style=shift(style,searchExtra);}
   if(n.name.startsWith('Business footer / ')||n.name.startsWith('Store header / '))return <FooterSceneText key={n.id} node={n} style={style}/>;
   if(contextProduct&&n.name==='Product artwork')style.backgroundColor=contextProduct.background;
@@ -195,7 +195,7 @@ payment is verified.`;}
    if(n.type==='TEXT'&&['Canva Pro','Ready to use','READY TO USE'].includes(n.text||'')){style.width=n.text==='Canva Pro'?260:140;style.whiteSpace='nowrap';}
    if(n.type==='TEXT'&&(n.text==='৳ 990'||n.text==='Payment received'))Object.assign(style,{left:'auto',right:0,transform:'none',width:'max-content',whiteSpace:'nowrap'});
   }
-  if(n.type==='TEXT'&&['About this plan','Activation & delivery','Support & refunds'].includes(n.text||''))style.color=tab===n.text?'#D94B25':'#71736A';
+  if(n.type==='TEXT'&&['About this plan','Activation & delivery','Support & refunds'].includes(n.text||''))style.color=tab===n.text?'var(--brand)':'#71736A';
   if(frame==='5:755'&&tab!=='About this plan'&&n.id==='5:838')return <h2 key={n.id} data-node-id={n.id} style={style}>{tab==='Activation & delivery'?'Your account, ready to use.':'A little help when you need it.'}</h2>;
   if(frame==='5:755'&&tab!=='About this plan'&&n.id==='5:839')return <p key={n.id} data-node-id={n.id} style={style}>{tab==='Activation & delivery'?'After payment, open My orders and copy your login information.\nUse the supplied login website to access your purchased account.':'Keep your order number ready when contacting our team.\nReview the product refund terms before completing your purchase.'}</p>;
   if(faqList&&n.id===faqList.id&&faq!==0){const questions=['How will I receive my subscription?','Will this work with my existing account?','Which payment methods can I use?','What if I need help with activation?','Where can I check the refund terms?'];return <div key={n.id} style={{...style,overflow:'visible'}}>{questions.map((q,i)=><div className="live-faq-row" key={q}><button type="button" aria-expanded={faq===i} onClick={()=>setFaq(faq===i?null:i)}>{q}{faq===i?<Minus size={20}/>:<Plus size={20}/>}</button>{faq===i&&<p>{faqAnswers[i]}</p>}</div>)}</div>;}

@@ -48,7 +48,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
   return (
     <><main style={{ background: '#fbfaf6', color: '#242521', fontFamily: 'Geist, sans-serif', minHeight: '100vh', padding: '48px 20px' }}>
       <article style={{ maxWidth: 760, margin: '0 auto', lineHeight: 1.7 }}>
-        <Link to="/" style={{ color: '#d94b25', fontWeight: 600, textDecoration: 'none' }}>← 5xtools</Link>
+        <Link to="/" style={{ color: 'var(--brand)', fontWeight: 600, textDecoration: 'none' }}>← 5xtools</Link>
         <h1 style={{ fontSize: 36, margin: '20px 0 8px' }}>{d.title}</h1>
         <p style={{ color: '#71736a', fontSize: 17 }}>{d.intro}</p>
         {d.sections.map((s) => (

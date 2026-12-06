@@ -7,6 +7,7 @@ import { urlParts } from '../Helpers';
 import { useStore } from '../store';
 import { ProductCard } from './ProductCard';
 import { useHeight } from './useHeight';
+import { CustomerReviews } from './CustomerReviews';
 
 /** Featured products first, then the rest in catalogue order. */
 export function homeProducts() {
@@ -18,7 +19,7 @@ export function SectionTitle({ title, subtitle, compact, action }: { title: stri
     <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: compact ? 18 : 30 }}>
       <div>
         <h2 style={{ display: 'flex', alignItems: 'center', gap: compact ? 10 : 14, margin: 0, fontSize: compact ? 26 : 42, fontWeight: 500, letterSpacing: '-.02em', lineHeight: 1.1 }}>
-          <span aria-hidden style={{ width: compact ? 4 : 5, height: compact ? 24 : 36, borderRadius: 4, background: '#d94b25' }} />{title}
+          <span aria-hidden style={{ width: compact ? 4 : 5, height: compact ? 24 : 36, borderRadius: 4, background: 'var(--brand)' }} />{title}
         </h2>
         {subtitle && <p style={{ margin: compact ? '8px 0 0' : '12px 0 0', color: '#71736a', fontSize: compact ? 14 : 17 }}>{subtitle}</p>}
       </div>
@@ -37,6 +38,7 @@ export function PopularProducts({ style, compact, onHeight }: { style: CSSProper
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compact ? 2 : 5}, minmax(0, 1fr))`, gap: compact ? 12 : 20 }}>
         {list.map(p => <ProductCard key={p.id} product={p} compact={compact} />)}
       </div>
+      <CustomerReviews compact={compact} />
     </section>
   );
 }

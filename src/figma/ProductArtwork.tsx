@@ -23,7 +23,7 @@ export function ProductArtwork({ product, style }: { product: Product; style: CS
     <div data-source-name="Product image" style={{ ...style, position: 'absolute', overflow: 'hidden', borderRadius: 20, background: '#f3efe5', boxShadow: '0 1px 0 #e6e4dc' }}>
       <div role="img" aria-label={product.name} style={{ position: 'absolute', inset: 0 }}><ProductArt product={product} logo="36%" fit="contain" /></div>
       {product.featured && <span style={{ ...badge, left: 16, background: '#fff', color: '#242521', border: '1px solid #e6e4dc' }}>POPULAR</span>}
-      {off > 0 && <span style={{ ...badge, right: 16, background: '#d94b25', color: '#fff' }}>-{off}%</span>}
+      {off > 0 && <span style={{ ...badge, right: 16, background: 'var(--brand)', color: '#fff' }}>-{off}%</span>}
     </div>
   );
 }

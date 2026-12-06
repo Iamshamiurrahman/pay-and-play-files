@@ -158,7 +158,15 @@
 }
 
 /* Store theme: warm minimalist cream */
+/* Brand colour: change --brand (or admin → Store settings → Brand colour, or ?brand=hex to try one)
+ * and every shade below follows it. */
 :root {
+  --brand: #d94b25;
+  --brand-50: color-mix(in oklab, var(--brand) 14%, #fff);
+  --brand-100: color-mix(in oklab, var(--brand) 26%, #fff);
+  --brand-300: color-mix(in oklab, var(--brand) 65%, #fff);
+  --brand-600: color-mix(in oklab, var(--brand) 88%, #000);
+  --brand-800: color-mix(in oklab, var(--brand) 62%, #000);
   --background: oklch(0.965 0.012 85);
   --footer-muted: #71736a;
   --footer-background: #f3efe5;
@@ -167,7 +175,7 @@
   --card-foreground: oklch(0.22 0.015 60);
   --popover: oklch(0.99 0.005 85);
   --popover-foreground: oklch(0.22 0.015 60);
-  --primary: oklch(0.62 0.19 38);
+  --primary: var(--brand);
   --primary-foreground: oklch(0.99 0.005 85);
   --secondary: oklch(0.925 0.02 80);
   --secondary-foreground: oklch(0.22 0.015 60);
@@ -177,8 +185,8 @@
   --accent-foreground: oklch(0.22 0.015 60);
   --border: oklch(0.88 0.018 80);
   --input: oklch(0.88 0.018 80);
-  --ring: oklch(0.62 0.19 38);
-  --accent-glow: oklch(0.62 0.19 38);
+  --ring: var(--brand);
+  --accent-glow: var(--brand);
   --peach: oklch(0.86 0.06 50);
   --lilac: oklch(0.86 0.05 295);
   --sage: oklch(0.88 0.05 145);

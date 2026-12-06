@@ -37,7 +37,7 @@ export function TopBar({ style }: { style: CSSProperties }) {
           const Icon = ICONS[i % list.length % ICONS.length];
           return (
             <span key={i} aria-hidden={i >= list.length} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: mobile ? '0 18px' : '0 28px', whiteSpace: 'nowrap' }}>
-              <Icon size={mobile ? 13 : 15} color="#f08a64" aria-hidden />
+              <Icon size={mobile ? 13 : 15} color="var(--brand-300)" aria-hidden />
               {m}
               <span aria-hidden style={{ marginLeft: mobile ? 18 : 28, opacity: 0.35 }}>•</span>
             </span>
@@ -76,11 +76,11 @@ function CategoriesMenu() {
         <div role="menu" className="store-menu">
           {CATEGORY_NAMES.map(c => { const Icon = CATEGORY_ICONS[c]; return (
             <Link key={c} role="menuitem" {...urlParts('/shop?category=' + encodeURIComponent(c))} onClick={() => setOpen(false)}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}><Icon size={17} color="#d94b25" aria-hidden />{c}</span>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}><Icon size={17} color="var(--brand)" aria-hidden />{c}</span>
               <span style={{ color: '#71736a', fontSize: 12 }}>{products.filter(p => p.category === c).length}</span>
             </Link>
           ); })}
-          <Link role="menuitem" {...urlParts('/shop')} onClick={() => setOpen(false)} style={{ fontWeight: 600, color: '#d94b25' }}>All products</Link>
+          <Link role="menuitem" {...urlParts('/shop')} onClick={() => setOpen(false)} style={{ fontWeight: 600, color: 'var(--brand)' }}>All products</Link>
         </div>
       )}
     </div>
