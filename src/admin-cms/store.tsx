@@ -20,7 +20,7 @@ function useCMSValue(remote=true){
  const snap=query.data||emptySnapshot;
  const [drafts,setDrafts]=useState<Record<string,Record<string,string>>>({}),[selected,setSelected]=useState<Record<string,string>>({}),[localSettings,setLocalSettings]=useState<Record<string,boolean>>({});
  const [notice,setNotice]=useState(''),[dialog,setDialog]=useState<string|null>(null),[search,setSearch]=useState(''),[busy,setBusy]=useState(false);
- const state=useMemo(()=>({datasets:snap.datasets,drafts,selected,settings:{...snap.ui.settings,...localSettings},sections:snap.ui.sections,published:!!snap.ui.publishedAt,deliveries:snap.deliveries,role:'Owner'}),[snap,drafts,selected,localSettings]);
+ const state=useMemo(()=>({datasets:snap.datasets,drafts,selected,settings:{...snap.ui.settings,...localSettings},sections:snap.ui.sections,published:!!snap.ui.publishedAt,deliveries:snap.deliveries,role:snap.me?.role??'Owner'}),[snap,drafts,selected,localSettings]);
  const refresh=useCallback(()=>qc.invalidateQueries({queryKey:SNAPSHOT_KEY}),[qc]);
  /** Runs one server action, refreshes the data and reports errors in the toast. Returns null on failure. */
  const run=useCallback(async(action:AdminAction,success?:string)=>{setBusy(true);try{const result=await call({data:action});await refresh();if(success)setNotice(success);return result||{};}catch(e){setNotice(customerMessage(e,'Could not save. Please try again.'));return null;}finally{setBusy(false);}},[call,refresh]);
