@@ -25,5 +25,9 @@ describe('admin roles', () => {
     expect(mayRun('Support', { type: 'ui.save', settings: {} } as never)).toBe(true);
     expect(actionAreas({ type: 'ui.save', group: 'store' })).toEqual(['website', 'settings']);
     expect(mayRun('Manager', { type: 'something.new' })).toBe(false);
+    expect(mayRun('Editor', { type: 'product.visibility' })).toBe(true);
+    expect(mayRun('Support', { type: 'product.visibility' })).toBe(false);
+    expect(mayRun('Editor', { type: 'record.restore', entity: 'faqs' })).toBe(true);
+    expect(mayRun('Support', { type: 'record.restore', entity: 'coupons' })).toBe(false);
   });
 });

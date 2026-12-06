@@ -12,3 +12,5 @@ body{margin:0;background:#f6f5f1;color:#242521;font-family:Geist,sans-serif;font
 .cms-menu-button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #dedfd7;border-radius:8px;background:#f6f5f1;color:#242521;font:inherit;font-size:14px;cursor:pointer}
 .cms-menu-button:focus-visible{outline:2px solid #d94b25;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.cms-viewport.is-compact .cms-canvas{transition:none}}
+
+.cms-chip{display:inline-flex;align-items:center;justify-content:center;gap:6px}.cms-chip-count{font-size:11px;font-weight:500;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#ecebe4;color:#5d5f57;display:inline-grid;place-items:center;box-sizing:border-box}.cms-chip.is-on .cms-chip-count{background:#ffffff2e;color:#fff}
