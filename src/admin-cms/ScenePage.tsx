@@ -14,6 +14,7 @@ import {screens,screenByNumber,sidebarRoutes,entityForScreen,entityEditor,dropdo
 import {useCMS,formSpecs,draftGroup,mask,exportCSV,type CMSRecord} from './store';
 import {bindings,current,orderScreens,stockScreens,ref,fmt} from './bindings';
 import {LiveTable} from './LiveTable';
+import {useInShell} from './Shell';
 import {TeamBulk} from './TeamBulk';
 import {HomeBannersEditor} from './HomeBanners';
 import {BRAND_GROUP,DEFAULT_BRAND,normalizeHex} from '@/figma/brand';
@@ -86,7 +87,9 @@ function Canvas({screen,scene,source,restricted}:{screen:Screen;scene:DesignScen
  // Screens narrower than the design: the 240px sidebar moves behind a Menu button, so the 1200px workspace
  // fills the width (a tablet shows the workspace at ~64% instead of ~53%; phones can pinch to zoom).
  const hasSidebar=!source&&(graph.children.get(scene.id)||[]).some(c=>c.name==='Admin sidebar');
- useEffect(()=>{const el=viewport.current;if(!el)return;const measure=()=>{const c=hasSidebar&&el.clientWidth<scene.width-SIDEBAR_W;setCompact(c);setScale(Math.min(1,el.clientWidth/(c?scene.width-SIDEBAR_W:scene.width)));};measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[scene.width,hasSidebar]);
+ // Inside the admin layout (Shell.tsx) the real sidebar is drawn once; the screen shows only its workspace.
+ const embedded=useInShell()&&hasSidebar;
+ useEffect(()=>{const el=viewport.current;if(!el)return;const measure=()=>{const c=embedded||hasSidebar&&el.clientWidth<scene.width-SIDEBAR_W;setCompact(c);setScale(Math.min(1,el.clientWidth/(c?scene.width-SIDEBAR_W:scene.width)));};measure();const observer=new ResizeObserver(measure);observer.observe(el);return()=>observer.disconnect();},[scene.width,hasSidebar,embedded]);
  useEffect(()=>{setMenuOpen(false);},[screen.id]);
  useEffect(()=>{if(!compact)setMenuOpen(false);},[compact]);
  useEffect(()=>{if(!menuOpen)return;const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setMenuOpen(false);};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey);},[menuOpen]);
@@ -259,6 +262,7 @@ function Canvas({screen,scene,source,restricted}:{screen:Screen;scene:DesignScen
   if(hiddenIds.has(node.id))return null;
   if(!source&&n===26&&node.id==='49:6210')return <HomeBannersEditor key={node.id} style={style}/>;
   if(!source&&n===7&&node.id==='46:2155')return <CategoryImagePanel key={node.id} style={style}/>;
+  if(embedded&&node.name==='Admin sidebar'&&node.parent===scene.id)return null;
   if(!source&&stick.h&&node.name==='Admin sidebar'&&node.parent===scene.id){const m=matrixOf(style.transform);if(m){m[5]=stick.y;style.transform=`matrix(${m.join(',')})`;}Object.assign(style,{height:stick.h,overflowY:'auto',overflowX:'hidden',zIndex:5});}
   const nativeProps={inert:!source&&n===53&&node.parent===scene.id&&['Admin sidebar','Admin workspace'].includes(node.name)||undefined,role:!source&&n===53&&node.name==='Archive product dialog'?'dialog':undefined,'aria-modal':!source&&n===53&&node.name==='Archive product dialog'?true:undefined,'data-node-id':node.id,'data-source-name':node.name,style,className:'cms-native-node'};
   const te=tableEntity[n]||entity;
@@ -306,6 +310,6 @@ function Canvas({screen,scene,source,restricted}:{screen:Screen;scene:DesignScen
   return <div key={node.id} {...nativeProps} style={!source&&node.type==='TEXT'?{...style,overflow:'hidden'}:style}>{content}</div>;
  }
  const shift=compact&&!menuOpen?-SIDEBAR_W:0;
- return <main className={'cms-viewport'+(compact?' is-compact':'')} ref={viewport} data-screen={screen.id} data-mode={source?'source':'interactive'} style={{maxWidth:scene.width,height:(scene.height+Math.max(0,extraHeight))*scale+(compact?COMPACT_BAR:0)}} onClickCapture={e=>{if(!menuOpen)return;const r=form.current?.getBoundingClientRect();if(r&&e.clientX-r.left>SIDEBAR_W*scale){e.preventDefault();e.stopPropagation();setMenuOpen(false);}}}><h1 className="five-sr">{screen.label}</h1>{compact&&<div className="cms-compact-bar"><button type="button" className="cms-menu-button" aria-expanded={menuOpen} aria-label={menuOpen?'Close admin menu':'Open admin menu'} onClick={()=>setMenuOpen(o=>!o)}><span aria-hidden>{menuOpen?'✕':'☰'}</span>{menuOpen?'Close':'Menu'}</button><b>{screen.label}</b></div>}<form ref={form} noValidate onSubmit={e=>{e.preventDefault();if([45,47].includes(n)){const root=graph.map.get(scene.id);if(root)action(n===45?'Sign in to admin':'Send reset link',root);}else void save();}} className="cms-canvas" style={{width:scene.width,height:scene.height+Math.max(0,extraHeight),transform:`scale(${scale}) translateX(${shift}px)`,marginTop:compact?COMPACT_BAR:0}}>{render(graph.map.get(scene.id)!)}</form><span role="status" className="five-sr">{copied?'Account details copied':''}</span></main>;
+ return <main className={'cms-viewport'+(compact?' is-compact':'')} ref={viewport} data-screen={screen.id} data-mode={source?'source':'interactive'} style={{maxWidth:embedded?scene.width-SIDEBAR_W:scene.width,height:(scene.height+Math.max(0,extraHeight))*scale+(compact&&!embedded?COMPACT_BAR:0)}} onClickCapture={e=>{if(!menuOpen)return;const r=form.current?.getBoundingClientRect();if(r&&e.clientX-r.left>SIDEBAR_W*scale){e.preventDefault();e.stopPropagation();setMenuOpen(false);}}}><h1 className="five-sr">{screen.label}</h1>{compact&&!embedded&&<div className="cms-compact-bar"><button type="button" className="cms-menu-button" aria-expanded={menuOpen} aria-label={menuOpen?'Close admin menu':'Open admin menu'} onClick={()=>setMenuOpen(o=>!o)}><span aria-hidden>{menuOpen?'✕':'☰'}</span>{menuOpen?'Close':'Menu'}</button><b>{screen.label}</b></div>}<form ref={form} noValidate onSubmit={e=>{e.preventDefault();if([45,47].includes(n)){const root=graph.map.get(scene.id);if(root)action(n===45?'Sign in to admin':'Send reset link',root);}else void save();}} className="cms-canvas" style={{width:scene.width,height:scene.height+Math.max(0,extraHeight),transform:`scale(${scale}) translateX(${shift}px)`,marginTop:compact&&!embedded?COMPACT_BAR:0}}>{render(graph.map.get(scene.id)!)}</form><span role="status" className="five-sr">{copied?'Account details copied':''}</span></main>;
 }
 function MeasuredTable({children,onHeight}:{children:ReactNode;onHeight:(height:number)=>void}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{const el=ref.current;if(!el)return;const observer=new ResizeObserver(()=>onHeight(el.offsetHeight));observer.observe(el);return()=>observer.disconnect();},[onHeight]);return <div ref={ref}>{children}</div>;}
