@@ -85,7 +85,7 @@ export function ProductDescription({ product, style, compact = false, onHeight }
             {info.faqs.length ? info.faqs.map((f, i) => <div key={f.question} style={{ ...card, padding: compact ? '16px 18px' : '18px 24px' }}>
               <button type="button" aria-expanded={open === i} onClick={() => setOpen(open === i ? null : i)} style={{ width: '100%', display: 'flex', justifyContent: 'space-between', gap: 12, border: 0, background: 'none', padding: 0, font: 'inherit', fontSize: 16, fontWeight: 500, textAlign: 'left', cursor: 'pointer', color: '#242521' }}>{f.question}<span aria-hidden>{open === i ? '−' : '+'}</span></button>
               {open === i && <p style={{ margin: '10px 0 0', lineHeight: 1.6, color: '#3c3e37', whiteSpace: 'pre-line' }}>{f.answer}</p>}
-            </div>) : <div style={card}>No questions yet. <Link to="/contact" style={{ color: 'var(--brand)' }}>Ask our team</Link>.</div>}
+            </div>) : <div style={card}>No questions yet. <Link to="/faq" style={{ color: 'var(--brand)' }}>See the FAQ or message us on WhatsApp</Link>.</div>}
           </div>}
         </div>
       </div>

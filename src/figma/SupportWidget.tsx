@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Floating support: WhatsApp chat and Help & FAQs. Support runs on WhatsApp, not a ticket form.
+// Floating support: WhatsApp chat and FAQs. Support runs on WhatsApp, not a ticket form.
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from '@tanstack/react-router';
 import { ChevronRight, CircleHelp, ExternalLink, MessageCircle, X, Zap } from 'lucide-react';
@@ -55,7 +55,7 @@ export function SupportWidget() {
             <span style={{ flex: 1 }}><b>WhatsApp live support</b><small>Chat with us for quick help</small></span>
             <ExternalLink size={18} aria-hidden />
           </a>
-          <Link {...urlParts('/help')} className="support-option" onClick={close}>
+          <Link {...urlParts('/faq')} className="support-option" onClick={close}>
             <span className="support-option-icon" style={{ background: '#f3efe5', color: '#242521' }}><CircleHelp size={22} aria-hidden /></span>
             <span style={{ flex: 1 }}><b>Help & FAQs</b><small>Quick answers to common questions</small></span>
             <ChevronRight size={18} aria-hidden />

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/account/store';
+import { useStore as useShopStore } from '@/figma/store';
 import type { DesignNode, DesignScene } from './scene-types';
 
 const modules = import.meta.glob<DesignScene>('./design/*.json', { eager: true, import: 'default' });
@@ -25,6 +26,7 @@ function FittedText({ width, text, children }: { width: number; text: string; ch
 
 export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
   const store = useStore();
+  const shop = useShopStore();
   const [mobile, setMobile] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -93,7 +95,8 @@ export function NotFoundView({ layout }: { layout?: 'desktop' | 'mobile' }) {
     if (['AI Assistants', 'Design & Creative', 'Entertainment'].includes(text)) return { label: text, to: '/shop', category: text };
     if (text === 'Sign in') return { label: text, to: store.signedIn ? '/account' : '/sign-in' };
     if (text === 'My orders') return { label: text, to: '/account/orders' };
-    if (['Contact support', 'Get help', 'Request a product'].includes(text)) return { label: text, run: () => store.setDialog({ kind: 'support', title: text }) };
+    if (['Contact support', 'Get help'].includes(text)) return { label: text, run: () => shop.setSupportOpen(true) };
+    if (text === 'Request a product') return { label: text, run: () => store.setDialog({ kind: 'support', title: text }) };
     if (text === 'FAQs') return { label: text, run: () => store.setDialog({ kind: 'faq', title: 'A little clarity' }) };
     if (text.includes('Refund policy') && (text.includes('Privacy') || text.includes('Terms'))) return { label: 'Store policies', run: () => store.setDialog({ kind: 'policy', title: 'Store policies' }) };
     return null;

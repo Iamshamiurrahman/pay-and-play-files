@@ -1,8 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { HelpPage } from '@/help/ScenePage';
-import { helpHead } from '@/help/metadata';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 
+// The help centre and the contact form were replaced by the FAQ page; support runs on WhatsApp.
 export const Route = createFileRoute('/contact')({
-  head: () => helpHead('Contact support', 'Contact the 5xtools team for help with an order, payment, account or product activation.'),
-  component: () => <HelpPage kind="contact" />,
+  beforeLoad: () => {
+    throw redirect({ to: '/faq', statusCode: 301 });
+  },
 });
