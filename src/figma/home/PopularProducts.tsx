@@ -30,11 +30,11 @@ export function SectionTitle({ title, subtitle, compact, action }: { title: stri
 export function PopularProducts({ style, compact, onHeight }: { style: CSSProperties; compact?: boolean; onHeight?: (h: number) => void }) {
   useStore();
   const ref = useHeight<HTMLElement>(onHeight);
-  const list = homeProducts().slice(0, compact ? 6 : 8);
+  const list = homeProducts().slice(0, compact ? 6 : 10);
   return (
     <section ref={ref} aria-label="Popular products" style={{ ...style, height: 'auto', fontFamily: 'Geist, sans-serif', color: '#242521', padding: compact ? '40px 24px' : '72px 96px', boxSizing: 'border-box' }}>
       <SectionTitle compact={compact} title="Popular products" subtitle={`Showing ${list.length} of ${products.length} products`} action={{ label: compact ? 'View all' : 'View all products', to: '/shop' }} />
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compact ? 2 : 4}, minmax(0, 1fr))`, gap: compact ? 12 : 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${compact ? 2 : 5}, minmax(0, 1fr))`, gap: compact ? 12 : 20 }}>
         {list.map(p => <ProductCard key={p.id} product={p} compact={compact} />)}
       </div>
     </section>
