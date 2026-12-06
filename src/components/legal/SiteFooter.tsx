@@ -48,7 +48,7 @@ const showNumber = (n: string) => {
 
 export function SiteFooter({ style, mobile }: { style?: CSSProperties; mobile?: boolean }) {
   const store = useStore();
-  const number = store.settings.whatsapp || BUSINESS.phone;
+  const number = store.settings.whatsapp || BUSINESS.whatsapp;
   const wa = whatsappLink(store.settings.whatsapp);
   const facebook = store.settings.facebook;
   const year = new Date().getFullYear();

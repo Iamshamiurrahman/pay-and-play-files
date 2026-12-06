@@ -9,7 +9,7 @@ import { useStore } from './store';
 
 /** wa.me link for the store WhatsApp (admin Store settings → WhatsApp number), else the business phone. */
 export function whatsappLink(number?: string, text = 'Hi 5xtools, I need help.') {
-  let digits = String(number || BUSINESS.phone).replace(/\D/g, '');
+  let digits = String(number || BUSINESS.whatsapp).replace(/\D/g, '');
   if (digits.startsWith('0')) digits = '88' + digits;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

@@ -6,6 +6,7 @@ import { startGatewayPayment } from '@/lib/payment.functions';
 import { customerMessage } from '@/lib/paystation';
 import { useStore } from './store';
 import { money } from './products';
+import { PromoCode } from './PromoCode';
 
 const muted={color:'#71736a',lineHeight:1.5,margin:'0 0 16px'};
 const primary={flex:1,padding:'12px',borderRadius:8,border:0,background:'var(--brand)',color:'#fff',cursor:'pointer'};
@@ -30,7 +31,7 @@ function PayInner(){
     setBusy(true);
     try{
       {
-        const r=await startOnline({data:{items,name,email,phone}});
+        const r=await startOnline({data:{items,name,email,phone,...(store.coupon?{coupon:store.coupon.code}:{})}});
         store.setCustomer(details);
         store.savePendingOrder(r.test?'PayStation (test)':'PayStation',r.orderIds,r.total,details);
         // Let the saved order reach browser storage before leaving for PayStation.
@@ -54,6 +55,14 @@ function PayInner(){
   if(online){
     title='Pay '+money(store.total)+' securely';
     body=<>
+      <div style={{margin:'0 0 16px',fontSize:14}}>
+        {store.discount>0&&<div style={{display:'grid',gap:4,marginBottom:10}}>
+          <div style={{display:'flex',justifyContent:'space-between'}}><span>Subtotal</span><span>{money(store.subtotal)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',color:'#1f6b3b'}}><span>Coupon {store.coupon.code}</span><span>− {money(store.discount)}</span></div>
+          <div style={{display:'flex',justifyContent:'space-between',fontWeight:600}}><span>Total</span><span>{money(store.total)}</span></div>
+        </div>}
+        <PromoCode compact/>
+      </div>
       <p style={muted}>You’ll continue to PayStation’s secure payment page to pay <b>{money(store.total)}</b> with bKash, Nagad, Rocket, Upay or a Visa/Mastercard card. Your order is confirmed automatically once the payment succeeds.</p>
       {s.gateway_test&&<p role="note" style={{background:'#fff4d6',border:'1px solid #f0d48a',borderRadius:8,padding:'8px 12px',fontSize:14,margin:'0 0 16px'}}>Test mode: payments here are simulated and no order will be delivered.</p>}
       {customerFields}

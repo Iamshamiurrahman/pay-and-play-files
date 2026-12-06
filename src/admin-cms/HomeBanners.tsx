@@ -24,6 +24,8 @@ function BrandSettings() {
     if (!brand) { cms.setNotice('Enter a colour like #d94b25.'); return; }
     if (facebook.trim() && !facebookUrl(facebook)) { cms.setNotice('Paste the full Facebook page link, like https://facebook.com/5xtools.'); return; }
     await cms.run({ type: 'ui.save', group: BRAND_GROUP, fields: { brand: brand === DEFAULT_BRAND ? '' : brand, facebook: facebook.trim() } }, message);
+    // Keep Store settings → Primary colour showing the same colour.
+    await cms.run({ type: 'ui.save', group: 'store', fields: { 'Primary colour': brand.toUpperCase() } });
   }
   return (
     <div style={{ border: '1px solid #ecebe4', borderRadius: 14, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>

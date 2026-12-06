@@ -4,3 +4,11 @@ body{margin:0;background:#f6f5f1;color:#242521;font-family:Geist,sans-serif;font
 
 .cms-field .five-textarea{resize:none}
 .cms-chip{appearance:none;width:100%;height:100%;padding:0 16px;border:1px solid #dedfd7;border-radius:999px;background:transparent;color:#5d5f57;font:inherit;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}.cms-chip:hover{background:#fbfaf6;color:#242521}.cms-chip.is-on{background:#242521;border-color:#242521;color:#fff}.cms-chip:focus-visible{outline:2px solid #d94b25;outline-offset:2px}.cms-header-actions{position:absolute;top:0;right:0;height:100%;display:flex;gap:12px;white-space:nowrap}.cms-header-actions>*{height:100%}
+
+/* Narrow screens: sidebar behind a Menu button (ScenePage compact mode). */
+.cms-viewport.is-compact .cms-canvas{transition:transform .22s ease}
+.cms-compact-bar{position:fixed;top:0;left:0;right:0;z-index:60;height:52px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#fff;border-bottom:1px solid #dedfd7;font-size:15px}
+.cms-compact-bar b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cms-menu-button{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #dedfd7;border-radius:8px;background:#f6f5f1;color:#242521;font:inherit;font-size:14px;cursor:pointer}
+.cms-menu-button:focus-visible{outline:2px solid #d94b25;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.cms-viewport.is-compact .cms-canvas{transition:none}}
