@@ -49,7 +49,10 @@ export const getAdminSnapshot = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const me = await requireAdmin(context as Ctx);
     const cms = await import("./admin-cms.server");
-    return { ...forRole(await cms.buildSnapshot(await cms.adminClient()), me.role), me };
+    const sb = await cms.adminClient();
+    const saved = await cms.readRoles(sb);
+    const ownerEmail = Object.keys(saved).find((e) => saved[e] === "Owner") ?? "";
+    return { ...forRole(await cms.buildSnapshot(sb), me.role), me: { ...me, ownerEmail } };
   });
 
 const text = (max = 2000) => z.string().trim().max(max);
