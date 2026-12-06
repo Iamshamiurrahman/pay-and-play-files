@@ -14,7 +14,6 @@ export const screens = [
  {id:'27:1644',name:'12 / Order details / ChatGPT Plus',path:'/orders/TL-1049'},
  {id:'27:1690',name:'13 / Order details / Spotify Premium',path:'/orders/TL-1050'},
  {id:'19:1578',name:'14 / Payment / Not completed',path:'/payment/not-completed'},
- {id:'22:939',name:'15 / Activation guide',path:'/activation-guide'},
  {id:'22:400',name:'16 / Search results',path:'/search?q=AI'},
  {id:'22:518',name:'17 / Search / No results',path:'/search/empty?q=Something+new'},
 ] as const;
