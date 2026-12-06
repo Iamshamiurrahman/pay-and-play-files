@@ -105,6 +105,15 @@ a.home-banner:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(36,37
 .store-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:#242521}
 .store-search button{width:38px;height:38px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
 .store-search button:hover{background:var(--brand-600)}
+/* Real orders panel inside the account layout (src/account/OrdersPanel.tsx) */
+.acct-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;box-sizing:border-box;border-radius:14px;border:1px solid #DEDFD7;background:#fff;color:#242521;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
+.acct-btn:hover{border-color:var(--brand)}
+.acct-btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.acct-btn-primary:hover{background:var(--brand-600)}
+.acct-link{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:0;color:var(--brand);font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}
+.acct-chip{height:50px;padding:0 24px;border-radius:999px;border:1px solid #DEDFD7;background:transparent;color:#242521;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.acct-chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.acct-btn:focus-visible,.acct-link:focus-visible,.acct-chip:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 
 /* Full-width header: the page is drawn at a fixed width and centred, but the announcement bar and the
    category row reach both edges of the window. html clips the sideways overflow so no scrollbar appears. */
