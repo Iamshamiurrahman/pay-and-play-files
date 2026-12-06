@@ -153,6 +153,8 @@ const Action = z.discriminatedUnion("type", [
     data: z.record(z.string(), text(20000)).optional(),
   }),
   z.object({ type: z.literal("record.remove"), entity: docEntity, id: text(80).min(1) }),
+  z.object({ type: z.literal("record.restore"), entity: docEntity, id: text(80).min(1) }),
+  z.object({ type: z.literal("product.visibility"), id: z.string().uuid(), active: z.boolean() }),
   z.object({
     type: z.literal("settings.store"),
     site_name: text(120).optional(),
@@ -185,6 +187,7 @@ const Action = z.discriminatedUnion("type", [
 ]);
 export type AdminAction = z.input<typeof Action>;
 
+type TrashItem = { entity: string; rec: { id: string; cells: string[]; data?: Record<string, string>; created_at?: string }; at: string; by: string };
 const emailOf = (c: string) => c.match(/Email:\s*([^\n]+)/i)?.[1]?.trim() ?? "";
 const dateNow = () =>
   new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
@@ -382,8 +385,30 @@ export const runAdminAction = createServerFn({ method: "POST" })
       }
       case "record.remove": {
         const rows = await cms.readRecords(sb, a.entity);
+        const gone = rows.find((r) => r.id === a.id);
         await cms.writeRecords(sb, a.entity, rows.filter((r) => r.id !== a.id));
-        await log(`Removed ${a.entity.replace(/s$/, "")}`, a.id);
+        // Removed records go to a trash list first, so "Undo" can bring them back.
+        if (gone) {
+          const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
+          await cms.writeDoc(sb, "trash", [{ entity: a.entity, rec: gone, at: new Date().toISOString(), by: actor }, ...trash].slice(0, 300));
+        }
+        await log(`Removed ${a.entity.replace(/s$/, "")}`, (gone?.cells[0] ?? a.id).split("\n")[0] ?? a.id);
+        break;
+      }
+      case "record.restore": {
+        const trash = await cms.readDoc<TrashItem[]>(sb, "trash", []);
+        const item = trash.find((t) => t.entity === a.entity && t.rec.id === a.id);
+        if (!item) throw new Error("This item can no longer be restored.");
+        const rows = await cms.readRecords(sb, a.entity);
+        if (!rows.some((r) => r.id === a.id)) await cms.writeRecords(sb, a.entity, [item.rec, ...rows]);
+        await cms.writeDoc(sb, "trash", trash.filter((t) => t !== item));
+        await log(`Restored ${a.entity.replace(/s$/, "")}`, (item.rec.cells[0] ?? a.id).split("\n")[0] ?? a.id);
+        break;
+      }
+      case "product.visibility": {
+        const r = await sb.from("products").update({ active: a.active }).eq("id", a.id).select("name").single();
+        if (r.error) throw new Error("Could not change the product.");
+        await log(a.active ? "Showed product in store" : "Hid product from store", r.data.name);
         break;
       }
       case "settings.store": {

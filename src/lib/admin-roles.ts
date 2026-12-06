@@ -179,6 +179,7 @@ export function actionAreas(a: ActionLike): Area[] {
   switch (a.type) {
     case "product.save":
     case "product.archive":
+    case "product.visibility":
     case "category.save":
     case "category.delete":
       return ["catalog"];
@@ -194,6 +195,7 @@ export function actionAreas(a: ActionLike): Area[] {
       return String(a.key).startsWith("customer:") ? ["customers"] : ["orders"];
     case "record.save":
     case "record.remove":
+    case "record.restore":
       return [RECORD_AREA[a.entity ?? ""] ?? "settings"];
     case "settings.store":
       return ["settings"];

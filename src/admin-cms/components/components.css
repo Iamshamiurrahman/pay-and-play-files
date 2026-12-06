@@ -22,3 +22,17 @@ button:disabled{opacity:.45;cursor:not-allowed!important}button:focus-visible,a:
 .five-bulk-bar strong{margin-right:6px}
 .five-bulk-bar select{height:36px;padding:0 10px;border:1px solid #dedfd7;border-radius:8px;background:#fff;font:inherit}
 .five-bulk-bar .five-bulk-danger{color:#b3261e;border-color:#f0c8c3}
+.five-toast .five-toast-action{font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+.five-row-main{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.five-row-title{border:0;background:none;padding:0;margin:0;font:inherit;font-weight:500;color:var(--five-ink);text-align:left;white-space:pre-line;cursor:pointer}
+.five-row-title:hover{color:var(--five-orange)}
+.five-row-title:focus-visible,.five-row-actions button:focus-visible{outline:2px solid var(--five-orange);outline-offset:2px;border-radius:4px}
+.five-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0;font-size:12px;opacity:0;transition:opacity .12s}
+.five-data-table tr:hover .five-row-actions,.five-data-table tr:focus-within .five-row-actions,.five-row-actions.is-open{opacity:1}
+@media (hover:none){.five-row-actions{opacity:1}}
+.five-row-actions>button{border:0;background:none;padding:0;font:inherit;color:#9a3f1c;cursor:pointer}
+.five-row-actions>button:hover{text-decoration:underline}
+.five-row-actions>button+button::before{content:"|";color:#c9c6bb;margin:0 8px;display:inline-block;text-decoration:none}
+.five-row-actions>button.is-danger{color:#b3261e}
+.five-row-actions>button:disabled{opacity:.5;cursor:default}
+.five-row-actions>span{color:var(--five-muted);margin-right:8px}

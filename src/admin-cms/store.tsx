@@ -19,17 +19,21 @@ function useCMSValue(remote=true){
  const query=useQuery({queryKey:SNAPSHOT_KEY,queryFn:()=>load(),staleTime:15_000,refetchOnWindowFocus:true,enabled:remote,retry:1});
  const snap=query.data||emptySnapshot;
  const [drafts,setDrafts]=useState<Record<string,Record<string,string>>>({}),[selected,setSelected]=useState<Record<string,string>>({}),[localSettings,setLocalSettings]=useState<Record<string,boolean>>({});
- const [notice,setNotice]=useState(''),[dialog,setDialog]=useState<string|null>(null),[search,setSearch]=useState(''),[busy,setBusy]=useState(false);
+ const [notice,setNoticeText]=useState(''),[undo,setUndo]=useState<null|{label:string;run:()=>void}>(null),[dialog,setDialog]=useState<string|null>(null),[search,setSearch]=useState(''),[busy,setBusy]=useState(false);
  const state=useMemo(()=>({datasets:snap.datasets,drafts,selected,settings:{...snap.ui.settings,...localSettings},sections:snap.ui.sections,published:!!snap.ui.publishedAt,deliveries:snap.deliveries,role:snap.me?.role??'Owner'}),[snap,drafts,selected,localSettings]);
  const refresh=useCallback(()=>qc.invalidateQueries({queryKey:SNAPSHOT_KEY}),[qc]);
+ /** Shows a message; with `undoAction` the message gets an Undo button (like WordPress "Moved to the Trash. Undo"). */
+ const setNotice=useCallback((message:string,undoAction?:{label:string;run:()=>void}|null)=>{setNoticeText(message);setUndo(undoAction||null);},[]);
  /** Runs one server action, refreshes the data and reports errors in the toast. Returns null on failure. */
  const run=useCallback(async(action:AdminAction,success?:string)=>{setBusy(true);try{const result=await call({data:action});await refresh();if(success)setNotice(success);return result||{};}catch(e){setNotice(customerMessage(e,'Could not save. Please try again.'));return null;}finally{setBusy(false);}},[call,refresh]);
+ /** Runs several actions (one per selected row), refreshing once at the end. Returns how many worked and the first error. */
+ const runMany=useCallback(async(actions:AdminAction[])=>{setBusy(true);let ok=0,error='';try{for(const a of actions){try{await call({data:a});ok++;}catch(e){error||=customerMessage(e,'Could not save. Please try again.');}}await refresh();}finally{setBusy(false);}return {ok,failed:actions.length-ok,error};},[call,refresh]);
  function draft(group:string,label:string,value:string){setDrafts(d=>({...d,[group]:{...d[group],[label]:value}}));}
  function clearDraft(group:string){setDrafts(d=>{const next={...d};delete next[group];return next;});}
  function toggle(key:string,value:boolean){setLocalSettings(s=>({...s,[key]:value}));void call({data:{type:'ui.save',settings:{[key]:value}}}).catch(e=>setNotice(customerMessage(e,'Could not save this setting.')));}
  function select(entity:string,id:string){setSelected(s=>({...s,[entity]:id}));}
  function saveSections(sections:string[]){return run({type:'ui.save',sections},'Section order saved.');}
- return {state,snap,query,run,refresh,busy,notice,setNotice,dialog,setDialog,search,setSearch,draft,clearDraft,toggle,select,saveSections};
+ return {state,snap,query,run,runMany,refresh,busy,notice,undo,setNotice,dialog,setDialog,search,setSearch,draft,clearDraft,toggle,select,saveSections};
 }
 const CMSContext=createContext<ReturnType<typeof useCMSValue>|null>(null);
 export function CMSProvider({children,remote=true}:{children:ReactNode;remote?:boolean}){return <CMSContext.Provider value={useCMSValue(remote)}>{children}</CMSContext.Provider>;}
