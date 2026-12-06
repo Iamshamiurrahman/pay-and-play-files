@@ -17,3 +17,8 @@ button:disabled{opacity:.45;cursor:not-allowed!important}button:focus-visible,a:
 @media(prefers-reduced-motion:reduce){.five-spinner{animation:none}*{scroll-behavior:auto!important;transition:none!important}}
 
 .five-radio:focus-within{outline:2px solid var(--five-orange);outline-offset:3px}
+
+.five-bulk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px;background:#fff7f2;border-bottom:1px solid #f1d9cc;font-size:14px}
+.five-bulk-bar strong{margin-right:6px}
+.five-bulk-bar select{height:36px;padding:0 10px;border:1px solid #dedfd7;border-radius:8px;background:#fff;font:inherit}
+.five-bulk-bar .five-bulk-danger{color:#b3261e;border-color:#f0c8c3}
